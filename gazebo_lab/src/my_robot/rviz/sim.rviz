@@ -32,17 +32,6 @@ Visualization Manager:
       Topic:
         Value: /scan
         Reliability Policy: Best Effort
-    - Class: rviz_default_plugins/Map
-      Name: Map
-      Enabled: true
-      Topic:
-        Value: /map
-        Durability Policy: Transient Local
-    - Class: rviz_default_plugins/Path
-      Name: Plan
-      Enabled: true
-      Topic:
-        Value: /plan
     - Class: rviz_default_plugins/Image
       Name: Camera
       Enabled: true
