@@ -1,0 +1,11 @@
+# docker compose up -d --build    then open http://localhost:6080
+services:
+  lab:
+    build: .
+    image: ros2-gazebo-lab
+    container_name: gazebo_lab
+    ports: ["6080:80"]
+    shm_size: 1g
+    security_opt: ["seccomp=unconfined"]
+    volumes:
+      - ./src:/gazebo_ws/src      # edit these files on your own computer

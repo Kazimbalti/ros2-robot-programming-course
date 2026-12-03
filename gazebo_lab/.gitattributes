@@ -1,0 +1,6 @@
+# Linux line endings, also when cloned on Windows (the files run inside Docker)
+* text=auto eol=lf
+*.stl binary
+*.dae text eol=lf
+*.jpg binary
+*.pgm binary

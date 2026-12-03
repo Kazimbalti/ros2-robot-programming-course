@@ -183,7 +183,7 @@ html[data-theme="dark"] .coursenav a:hover{background:#262a45;color:#aab1ff;}
 
   <div class="cover">
     <div class="cover-art" aria-hidden="true">🔌</div>
-    <div class="kicker">Projects · after Lecture 14 &nbsp;·&nbsp; Project 2 of 3 — Build Your Own Robot "Forge"</div>
+    <div class="kicker">Projects · after Lecture 15 &nbsp;·&nbsp; Project 2 of 3 — Build Your Own Robot "Forge"</div>
     <h1>Project 2: Build Your Own Robot II — ROS 2 Driver, CAD, URDF, LiDAR &amp; Camera</h1>
     <div class="subtitle">Giving Forge a nervous system, a body it can describe, and senses it can trust</div>
     <div class="meta-row">
@@ -259,7 +259,7 @@ flowchart TB
 
     <p>
       Nothing here works in isolation. The URDF gives the LiDAR and camera a place to live in the TF tree, exactly
-      the way Lecture 12 taught you for LIMO. The driver node's odometry is what the EKF from Lecture 12
+      the way Lecture 13 taught you for LIMO. The driver node's odometry is what the EKF from Lecture 13
       would consume. The bringup file is what Project 3 mirrors in simulation. This session is where all the
       separate strands of the course finally converge on one machine.
     </p>
@@ -898,7 +898,7 @@ if __name__ == "__main__":
       <tr><td><code>__init__</code></td><td>Parses launch arguments; declares the parameters that make this driver reusable (<code>encoder_cpr</code>, <code>loop_rate</code>, <code>serial_port</code>, <code>baud_rate</code>, <code>wheel_diameter</code>, <code>wheel_separation</code>); creates the <code>/cmd_vel</code> subscription and the <code>motor_vels</code>, <code>encoder_vals</code> and <code>odom</code> publishers; starts a 10&nbsp;Hz timer; and opens the serial connection to the Nano.</td></tr>
       <tr><td><code>cmd_vel_callback</code></td><td>The whole of §13.4 in about twenty lines: extract <code>v</code> and <code>&omega;</code>, split into wheel speeds, divide by radius, scale to counts per loop, send <code>m</code>.</td></tr>
       <tr><td><code>check_encoders</code></td><td>Runs from the timer at 10&nbsp;Hz: sends <code>e</code>, differences the counts against the previous read, converts to rad/s using the elapsed time, and publishes <code>MotorVels</code> and <code>EncoderVals</code>.</td></tr>
-      <tr><td><code>publish_odometry</code></td><td>Dead reckoning: integrates wheel distances into an <code>(x, y, θ)</code> pose and publishes <code>nav_msgs/Odometry</code>. This is the same wheel odometry you fused with an IMU in Lecture 12.</td></tr>
+      <tr><td><code>publish_odometry</code></td><td>Dead reckoning: integrates wheel distances into an <code>(x, y, θ)</code> pose and publishes <code>nav_msgs/Odometry</code>. This is the same wheel odometry you fused with an IMU in Lecture 13.</td></tr>
       <tr><td><code>send_command</code></td><td>The only place that touches the serial port, guarded by a <code>Lock</code>. That mutex is essential: with a multi-threaded executor, the <code>/cmd_vel</code> callback and the encoder timer can fire simultaneously, and two interleaved writes to one serial port produce garbage.</td></tr>
     </table>
     </div>
@@ -921,7 +921,7 @@ if __name__ == "__main__":
         measured metre by hand-timed teleop and compare the reported <code>pose.position.x</code> against a tape
         measure. Any error you find traces back to one of three numbers: <code>encoder_cpr</code>,
         <code>wheel_diameter</code>, or <code>wheel_separation</code>. Which one would you suspect first if the
-        <em>straight-line distance</em> is wrong, and which if only the <em>turns</em> are wrong? (Lecture 14,
+        <em>straight-line distance</em> is wrong, and which if only the <em>turns</em> are wrong? (Lecture 15,
         §11.5 asked you exactly this about LIMO.)
       </p>
     </div>
@@ -1436,7 +1436,7 @@ install(
         <ol style="margin-top:10px; margin-bottom:0;">
           <li>Both joints name their parent as <code>base</code>, not <code>base_link</code> — a link that doesn't exist. <code>check_urdf</code> catches this immediately.</li>
           <li>The joints are <code>type="revolute"</code>, which requires <code>&lt;limit&gt;</code> tags. A wheel has no reason to stop at any particular angle, so it should be <code>type="continuous"</code>.</li>
-          <li>Both wheels share <code>axis xyz="0 1 0"</code>. Depending on how the wheels are oriented, the two sides often need opposite signs — and getting that wrong doesn't error, it just makes the robot drive in a slow circle. Lecture 9 warned you about exactly this on LIMO.</li>
+          <li>Both wheels share <code>axis xyz="0 1 0"</code>. Depending on how the wheels are oriented, the two sides often need opposite signs — and getting that wrong doesn't error, it just makes the robot drive in a slow circle. Lecture 10 warned you about exactly this on LIMO.</li>
         </ol>
       </details>
     </div>
@@ -1445,7 +1445,7 @@ install(
       <div class="level">Exercise · Easy</div>
       <p>
         Save the snippet as <code>two_wheeled_robot.urdf</code>, fix all three bugs, and validate with
-        <code>check_urdf two_wheeled_robot.urdf</code> — the same tool Lecture 9 used on LIMO's expanded Xacro.
+        <code>check_urdf two_wheeled_robot.urdf</code> — the same tool Lecture 10 used on LIMO's expanded Xacro.
         Confirm it reports a clean link tree before moving on.
       </p>
     </div>
@@ -1543,7 +1543,7 @@ flowchart LR
     <p>
       <code>fastbot_description</code> follows the ROS convention of a dedicated <code>*_description</code> package
       as the single centralized home for a robot's kinematic structure, physical properties and appearance —
-      exactly the role <code>limo_description</code> played back in Lecture 9.
+      exactly the role <code>limo_description</code> played back in Lecture 10.
     </p>
 
     <h3>Step 3 — The config file</h3>
@@ -1686,7 +1686,7 @@ flowchart TD
     <p>
       A URDF sitting on disk does nothing. <strong><code>robot_state_publisher</code></strong> is the node that loads
       it, listens for joint angles on <code>/joint_states</code>, and broadcasts the resulting TF tree — the same
-      role it played for LIMO in Lecture 9. This is what lets RViz draw Forge, and what lets a LiDAR scan be
+      role it played for LIMO in Lecture 10. This is what lets RViz draw Forge, and what lets a LiDAR scan be
       interpreted relative to the chassis rather than floating in space.
     </p>
     <div class="term">
@@ -2103,7 +2103,7 @@ average rate: 9.980   min: 0.099s max: 0.104s std dev: 0.00117s window: 31</span
       <p>
         Place Forge a measured 1.00&nbsp;m from a flat wall, facing it squarely. Echo <code>/scan</code>, find the
         range reading nearest 0°, and compare it to your tape measure. Is it within the datasheet's ±3&nbsp;cm? If
-        not, what would you check first — the sensor, the mounting, or your measurement? (Lecture 14 asked you the
+        not, what would you check first — the sensor, the mounting, or your measurement? (Lecture 15 asked you the
         same question about LIMO's LiDAR, deliberately.)
       </p>
     </div>
@@ -2248,7 +2248,7 @@ average rate: 9.980   min: 0.099s max: 0.104s std dev: 0.00117s window: 31</span
     <div class="box mistake">
       <div class="box-title">⚠️ A clean launch is not a working sensor</div>
       <p>
-        This is precisely the habit Lecture 14 built around LIMO's <code>error_code</code> field, and the same
+        This is precisely the habit Lecture 15 built around LIMO's <code>error_code</code> field, and the same
         pattern as the commented-out <code>publish_odometry()</code> in §13.5: <strong>a system reporting no error
         is not the same as a system that is working.</strong> Zero log output from a camera node means "nothing
         crashed," not "images are flowing." Verify actual data, every time — the same
@@ -2353,7 +2353,7 @@ start_x=1                   &lt;-- add this</code></pre>
     </div>
     <p>
       ✅ Forge now publishes <code>Image</code> and <code>CompressedImage</code> messages. View them from your
-      workstation with <code>rqt_image_view</code> — the same tool you used on LIMO in Lecture 11.
+      workstation with <code>rqt_image_view</code> — the same tool you used on LIMO in Lecture 12.
     </p>
 
     <div class="exercise">
@@ -2370,7 +2370,7 @@ start_x=1                   &lt;-- add this</code></pre>
     <div class="assignment">
       <div class="label">Assignment</div>
       <p>
-        Write a bring-up checklist for Forge, explicitly modelled on Lecture 14's LIMO physical bring-up checklist:
+        Write a bring-up checklist for Forge, explicitly modelled on Lecture 15's LIMO physical bring-up checklist:
         visual inspection first, then power, then a wheels-off-ground motor test, then sensor sanity checks last.
         Adapt each step to Forge's own components from this session and Project 1. For every sensor step, state
         the <em>specific command</em> that verifies real data flow rather than mere absence of errors — and explain
@@ -2468,7 +2468,7 @@ start_x=1                   &lt;-- add this</code></pre>
       <dt>ROS 2 driver</dt><dd>A node that exposes a piece of hardware through ROS 2 topics, services and actions instead of its native protocol.</dd>
       <dt>Differential drive</dt><dd>A two-wheel drive arrangement with no steering mechanism; heading changes come from the difference between wheel speeds.</dd>
       <dt>Wheel separation (<code>L</code>)</dt><dd>The distance between the two driven wheels' contact points. Errors here show up as turn-angle errors in odometry.</dd>
-      <dt>Dead reckoning</dt><dd>Estimating position by integrating measured motion from a known start, with no external reference. Drifts without bound — which is why Lecture 12's EKF and Lecture 13's AMCL exist.</dd>
+      <dt>Dead reckoning</dt><dd>Estimating position by integrating measured motion from a known start, with no external reference. Drifts without bound — which is why Lecture 13's EKF and Lecture 14's AMCL exist.</dd>
       <dt>Namespacing</dt><dd>Prefixing every topic, frame and node name with a shared identifier so multiple instances can coexist on one ROS 2 graph.</dd>
       <dt>Bringup package</dt><dd>The package holding the single top-level launch file that starts a robot's whole software stack.</dd>
       <dt>Mate (CAD)</dt><dd>A geometric constraint between parts in a CAD assembly. Its name and type determine the exported URDF joint's name and type.</dd>
@@ -2498,7 +2498,7 @@ start_x=1                   &lt;-- add this</code></pre>
   </section>
 
   
-<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Project 2 check</b></div><div class="kc-q" data-a="0"><p>A diff-drive robot must drive at v = 0.2 m/s and ω = 0. What are the wheel speeds?</p><div class="kc-opts"><button>Left 0.2, right 0.2 m/s</button><button>Left 0, right 0.4</button><button>Left −0.2, right 0.2</button><button>Both 0</button></div><div class="kc-why">With no rotation both wheels move at v.</div></div><div class="kc-q" data-a="1"><p>Which topics does a mobile-base driver node usually use?</p><div class="kc-opts"><button>/scan in, /map out</button><button>/cmd_vel in, /odom (+ TF) out</button><button>/image in, /cmd_vel out</button><button>only services</button></div><div class="kc-why">Exactly the interface the LIMO gave you in Lecture 8.</div></div><div class="kc-q" data-a="0"><p>Why write udev rules for USB sensors?</p><div class="kc-opts"><button>To give each device a fixed, predictable name like /dev/lidar</button><button>To speed up USB</button><button>To install drivers</button><button>For Wi-Fi</button></div><div class="kc-why">/dev/ttyUSB0 can change order after every reboot.</div></div></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Project 2 check</b></div><div class="kc-q" data-a="0"><p>A diff-drive robot must drive at v = 0.2 m/s and ω = 0. What are the wheel speeds?</p><div class="kc-opts"><button>Left 0.2, right 0.2 m/s</button><button>Left 0, right 0.4</button><button>Left −0.2, right 0.2</button><button>Both 0</button></div><div class="kc-why">With no rotation both wheels move at v.</div></div><div class="kc-q" data-a="1"><p>Which topics does a mobile-base driver node usually use?</p><div class="kc-opts"><button>/scan in, /map out</button><button>/cmd_vel in, /odom (+ TF) out</button><button>/image in, /cmd_vel out</button><button>only services</button></div><div class="kc-why">Exactly the interface the LIMO gave you in Lecture 9.</div></div><div class="kc-q" data-a="0"><p>Why write udev rules for USB sensors?</p><div class="kc-opts"><button>To give each device a fixed, predictable name like /dev/lidar</button><button>To speed up USB</button><button>To install drivers</button><button>For Wi-Fi</button></div><div class="kc-why">/dev/ttyUSB0 can change order after every reboot.</div></div></div>
 
 <div class="footer-nav">
     <a href="12-diy-robot-motors-power-compute.html">&larr; Project 1: Build Your Own Robot I</a>

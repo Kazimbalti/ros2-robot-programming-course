@@ -61,7 +61,7 @@
     <tr><td>A1</td><td>Workspace &amp; a Python drive node <em>(completed)</em></td><td>L1</td><td>Wk 3 (14 Sep)</td><td>Wk 4 (21 Sep)</td><td>2.5</td></tr>
     <tr><td>A2</td><td>Topics &amp; services: the resettable number counter</td><td><a href="L03-topics.html">L3</a>, <a href="L04-services.html">L4</a></td><td>Wk 6 (5 Oct)</td><td>Wk 7 (12 Oct)</td><td>2.5</td></tr>
     <tr><td>A3</td><td>Custom interfaces + launch: the smart LED panel</td><td><a href="L05-custom-interfaces.html">L5</a>, <a href="L06-launch-project.html">L6</a></td><td>Wk 8 (19 Oct)</td><td>Wk 9 (26 Oct)</td><td>2.5</td></tr>
-    <tr><td>A4</td><td>LIMO sensors: the safe red-object follower</td><td><a href="L08-drive-limo.html">L8</a>, <a href="L10-limo-lidar-imu.html">L10</a>, <a href="L11-limo-camera-vision.html">L11</a></td><td>Wk 13 (23 Nov)</td><td>Wk 14 (30 Nov)</td><td>2.5</td></tr>
+    <tr><td>A4</td><td>LIMO sensors: the safe red-object follower</td><td><a href="L09-drive-limo.html">L9</a>, <a href="L11-limo-lidar-imu.html">L11</a>, <a href="L12-limo-camera-vision.html">L12</a></td><td>Wk 13 (23 Nov)</td><td>Wk 14 (30 Nov)</td><td>2.5</td></tr>
   </table>
   </div>
   <p style="font-size:.9em;color:var(--muted)">The remaining marks in this component come from short in-class quizzes (the lecture exit tickets) at the start of Weeks 6, 9, 12 and 14.</p>
@@ -94,12 +94,12 @@
   <p><strong>Deliverable:</strong> both packages + report with <code>ros2 interface show</code> output, the YAML file and a capture of <code>/led_states</code> changing.</p>
 
   <h3 id="a4">A4 — LIMO sensors: the safe red-object follower <span class="tag due">Wk 13 → Wk 14</span></h3>
-  <p><strong>Objective (CLO5):</strong> turn LiDAR and camera data into safe behaviour on the LIMO in Gazebo. Builds on Lectures 8, 10 and 11.</p>
+  <p><strong>Objective (CLO5):</strong> turn LiDAR and camera data into safe behaviour on the LIMO in Gazebo. Builds on Lectures 9, 11 and 12.</p>
   <p><strong>Tasks:</strong></p>
   <ol>
     <li>In <code>limo_lab</code>: <code>color_tracker</code> (publishes the red object's horizontal error and area) and <code>red_follower</code> (searches, turns toward, and approaches the object).</li>
     <li>Add the LiDAR safety layer: never drive forward if anything is closer than a <code>safety_distance</code> parameter in the front ±20° sector.</li>
-    <li>Make every driving node publish a zero <code>Twist</code> on exit (safe <code>main()</code> from Lecture 14).</li>
+    <li>Make every driving node publish a zero <code>Twist</code> on exit (safe <code>main()</code> from Lecture 15).</li>
     <li>Test with the red box and an obstacle placed between the robot and the box; report what the robot does.</li>
   </ol>
   <p><strong>Deliverable:</strong> the <code>limo_lab</code> package + report with annotated camera/mask screenshots and a ≤60 s clip of the behaviour in Gazebo.</p>
@@ -110,7 +110,7 @@
   <p>
     The capstone has two parts. <strong>Part 1</strong> is the <a href="L06-launch-project.html#project">Catch Them All</a> (Lecture 6) project
     from Lecture 6: everything from the ROS 2 Bootcamp in one system. <strong>Part 2</strong> is the
-    <a href="L14-real-limo-mission.html#mission">LIMO Delivery</a> final mission, done in teams of 3–4 on the real LIMO
+    <a href="L15-real-limo-mission.html#mission">LIMO Delivery</a> final mission, done in teams of 3–4 on the real LIMO
     (or in simulation if robot time is not available). One written report covers both.
   </p>
 
@@ -119,7 +119,7 @@
   <table>
     <tr><th>When</th><th>Milestone</th><th>What's assessed</th><th>Marks</th></tr>
     <tr><td>Wk 10 (2 Nov) → Wk 11 (9 Nov)</td><td>Part 1 — Catch Them All demo</td><td>Milestones M1–M6: go-to-goal controller, spawner with <code>/alive_turtles</code>, catching through a custom service, closest-turtle strategy, parameters + one launch file, plus a <code>ros2 bag</code> of a run (rubric in <a href="L06-launch-project.html#project">Lecture 6</a>)</td><td>10</td></tr>
-    <tr><td>Wk 13 (23 Nov) → Wk 15 (7 Dec)</td><td>Part 2 — LIMO Delivery demo</td><td>Map the arena, visit Stations A and B, find and stop at the red object at Station C, return home, with no collisions and a <code>/mission_status</code> topic (rubric in <a href="L14-real-limo-mission.html#mission">Lecture 14</a>)</td><td>15</td></tr>
+    <tr><td>Wk 13 (23 Nov) → Wk 15 (7 Dec)</td><td>Part 2 — LIMO Delivery demo</td><td>Map the arena, visit Stations A and B, find and stop at the red object at Station C, return home, with no collisions and a <code>/mission_status</code> topic (rubric in <a href="L15-real-limo-mission.html#mission">Lecture 15</a>)</td><td>15</td></tr>
     <tr><td>Wk 15 (7 Dec)</td><td>Report + short oral defence</td><td>Report on both parts (node graphs, what went wrong, three measured sim-to-real differences) and a 5-minute Q&amp;A per team</td><td>5</td></tr>
   </table>
   </div>

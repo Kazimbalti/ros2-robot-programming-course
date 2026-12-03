@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<robot name="rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Same numbers as cad/rover_parts.py, now in metres -->
+  <xacro:property name="L" value="0.160"/>
+  <xacro:property name="W" value="0.110"/>
+  <xacro:property name="H" value="0.040"/>
+  <xacro:property name="axle_x" value="0.120"/>
+  <xacro:property name="wheel_r" value="0.033"/>
+  <xacro:property name="wheel_w" value="0.020"/>
+  <xacro:property name="wheel_y" value="${W/2 + 0.004 + wheel_w/2}"/>
+  <xacro:property name="caster_r" value="0.010"/>
+  <xacro:property name="mesh" value="file://$(find my_robot)/meshes"/>
+
+  <material name="orange"><color rgba="1.0 0.45 0.1 1"/></material>
+  <material name="dark"><color rgba="0.15 0.15 0.18 1"/></material>
+  <material name="blue"><color rgba="0.1 0.4 0.9 1"/></material>
+
+  <!-- Reusable inertia formulas -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <mass value="${m}"/>
+    <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}" izz="${m*(x*x+y*y)/12}"
+             ixy="0" ixz="0" iyz="0"/>
+  </xacro:macro>
+  <xacro:macro name="cylinder_inertia" params="m r h">
+    <mass value="${m}"/>
+    <inertia ixx="${m*(3*r*r+h*h)/12}" iyy="${m*(3*r*r+h*h)/12}" izz="${m*r*r/2}"
+             ixy="0" ixz="0" iyz="0"/>
+  </xacro:macro>
+
+  <!-- base_footprint sits on the floor, base_link on the wheel axle -->
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_r}"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <geometry><mesh filename="${mesh}/chassis.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="${L/2 - axle_x} 0 0"/>
+      <geometry><box size="${L} ${W} ${H}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="${L/2 - axle_x} 0 0"/>
+      <xacro:box_inertia m="0.8" x="${L}" y="${W}" z="${H}"/>
+    </inertial>
+  </link>
+
+  <link name="lid_link">
+    <visual>
+      <geometry><mesh filename="${mesh}/lid.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <inertial><xacro:box_inertia m="0.04" x="${L}" y="${W}" z="0.002"/></inertial>
+  </link>
+  <joint name="lid_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lid_link"/>
+    <origin xyz="${L/2 - axle_x} 0 ${H/2}"/>
+  </joint>
+
+  <!-- One wheel macro, used twice -->
+  <xacro:macro name="wheel" params="side y">
+    <link name="${side}_wheel">
+      <visual>
+        <geometry><mesh filename="${mesh}/wheel.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <!-- A sphere touches the floor at one point, so odometry stays accurate in turns -->
+      <collision>
+        <geometry><sphere radius="${wheel_r}"/></geometry>
+      </collision>
+      <inertial><xacro:cylinder_inertia m="0.05" r="${wheel_r}" h="${wheel_w}"/></inertial>
+    </link>
+    <!-- The wheel is printed flat (axis z), so roll it by -90 deg onto its edge -->
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel"/>
+      <origin xyz="0 ${y} 0" rpy="${-pi/2} 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel side="left"  y="${wheel_y}"/>
+  <xacro:wheel side="right" y="${-wheel_y}"/>
+
+  <!-- Rear ball caster: a low-friction sphere touching the floor -->
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_r}"/></geometry><material name="blue"/>
+    </visual>
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="${0.02 - axle_x} 0 ${caster_r - wheel_r}"/>
+  </joint>
+
+  <xacro:include filename="$(find my_robot)/urdf/rover.gazebo.xacro"/>
+</robot>

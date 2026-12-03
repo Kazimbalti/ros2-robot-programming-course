@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<robot name="kuka_kr6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find robot_gallery)/robots/kr6/kr6r900sixx_macro.xacro"/>
+  <xacro:kuka_kr6r900sixx prefix=""/>
+
+  <ros2_control name="IgnitionSystem" type="system">
+    <hardware><plugin>ign_ros2_control/IgnitionSystem</plugin></hardware>
+    <joint name="joint_a1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_a2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_a3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_a4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_a5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_a6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <parameters>$(find robot_gallery)/config/kr6_controllers.yaml</parameters>
+    </plugin>
+    <!-- A simple "gripper": glue the lemon to the last link, or let it go -->
+    <plugin filename="ignition-gazebo-detachable-joint-system" name="ignition::gazebo::systems::DetachableJoint">
+      <parent_link>link_6</parent_link>
+      <child_model>lemon</child_model>
+      <child_link>link</child_link>
+      <detach_topic>/lemon/detach</detach_topic>
+      <attach_topic>/lemon/attach</attach_topic>
+    </plugin>
+  </gazebo>
+</robot>

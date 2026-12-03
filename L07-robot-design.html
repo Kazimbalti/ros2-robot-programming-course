@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 7 — Design Your Robot: CAD, 3D Print &amp; URDF</title>
+<meta name="description" content="Hands-on Lecture 7: draw robot parts in FreeCAD or Fusion 360, prepare them for 3D printing, and turn them into a URDF model in RViz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>Lecture 7 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+    <div class="cover-art" aria-hidden="true">🛠️</div>
+  <div class="kicker">Design &amp; simulate your own robot · Lecture 7 of 15</div>
+  <h1>Design Your Robot: CAD, 3D Print &amp; URDF</h1>
+  <div class="subtitle">Draw a small robot, get it ready for the 3D printer, and bring the same parts to life in RViz.</div>
+  <div class="meta-row"><div class="chip">⏱ 3 h · mostly hands-on</div><div class="chip">✏️ FreeCAD or Fusion 360</div><div class="chip">🐳 Docker · ROS 2 Humble</div></div>
+  <div class="skill-path" aria-label="Course path"><a class="done" href="01-installation-vmware-ros2-limo-intro.html">L1 · Install</a><a class="done" href="L02-first-node.html">L2 · Nodes</a><a class="done" href="L03-topics.html">L3 · Topics</a><a class="done" href="L04-services.html">L4 · Services &amp; Actions</a><a class="done" href="L05-custom-interfaces.html">L5 · Interfaces &amp; Params</a><a class="done" href="L06-launch-project.html">L6 · Launch + Project</a><a class="now" href="L07-robot-design.html">L7 · Design</a><a class="" href="L08-gazebo-sim.html">L8 · Gazebo</a><a class="" href="L09-drive-limo.html">L9 · Drive</a><a class="" href="L10-limo-urdf-tf-rviz.html">L10 · URDF/TF</a><a class="" href="L11-limo-lidar-imu.html">L11 · LiDAR/IMU</a><a class="" href="L12-limo-camera-vision.html">L12 · Vision</a><a class="" href="L13-limo-slam-localization.html">L13 · SLAM</a><a class="" href="L14-limo-nav2.html">L14 · Nav2</a><a class="" href="L15-real-limo-mission.html">L15 · Real LIMO</a><a href="projects.html">+ Projects</a></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Draw a robot part in <strong>FreeCAD</strong> or <strong>Fusion 360</strong>.</li><li>Export a <strong>watertight STL</strong> and slice it for a 3D printer.</li><li>Write a <strong>URDF/Xacro</strong> link with visual, collision and inertia.</li><li>See your own robot move in <strong>RViz</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ Today's route</h3><a href="#idea"><span>7.1</span>One design, three uses</a><a href="#lab1"><span>Lab 1</span>Start the design desktop</a><a href="#lab2"><span>Lab 2</span>Draw the wheel in CAD</a><a href="#lab3"><span>Lab 3</span>Prepare it for the 3D printer</a><a href="#lab4"><span>Lab 4</span>Turn the meshes into a robot</a><a href="#challenge"><span>7.2</span>Challenge</a><a href="#fix"><span>7.3</span>When things go wrong</a></div>
+</div>
+
+
+<h2 id="idea"><span class="num">7.1</span>The idea: one design, three uses</h2>
+<div class="analogy"><div class="emoji">🧩</div><div>
+  <p><strong>Draw the part once.</strong> The same STL file goes to the 3D printer, to RViz and to Gazebo. If the drawing is right, the plastic robot and the simulated robot match.</p>
+</div></div>
+<div class="mermaid">flowchart LR
+C["✏️ CAD<br/>FreeCAD or Fusion 360"] --> S["📦 STL mesh"]
+S --> P["🖨️ 3D printer<br/>real part"]
+S --> U["🤖 URDF<br/>links + joints"]
+U --> R["👁️ RViz<br/>today"]
+U --> G["🌍 Gazebo<br/>Lecture 8"]
+</div>
+<figure class="figure-card"><img src="images/gazebo/rover_exploded.jpg" alt="Rover, the robot you build today: a chassis, a lid and two wheels are printed. The LiDAR and the rear ball caster are bought." loading="lazy"><figcaption><b>Rover</b>, the robot you build today: a chassis, a lid and two wheels are printed. The LiDAR and the rear ball caster are bought.</figcaption></figure>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Start the design desktop</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>Everything runs in one Docker container</h3></div>
+  <div class="step" id="d1-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Get the files and start the container</span></div>
+    <p>Docker must already work (<a href="docker.html">Docker guide</a>). The first build is a big download and needs about 40 GB of free disk space, so <strong>do this before class</strong>.</p><div class="cmd"><div class="cmd-h">💻 Terminal on your own computer</div><pre><code>git clone --depth 1 https://github.com/Kazimbalti/ros2-robot-programming-course.git
+cd ros2-robot-programming-course/gazebo_lab
+docker compose up -d --build</code></pre></div>
+  </div>
+  <div class="step" id="d1-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Open the desktop and build the workspace</span></div>
+    <p>Open <a href="http://localhost:6080">localhost:6080</a> in your browser. In that desktop, open a terminal:</p><div class="cmd"><div class="cmd-h">💻 Terminal in the browser desktop</div><pre><code>cd /gazebo_ws
+colcon build --symlink-install
+source install/setup.bash</code></pre></div><div class="out"><div class="out-h">✅ You should see</div><pre>Summary: 3 packages finished</pre></div><p>The folder <code>gazebo_lab/src</code> on your computer <em>is</em> <code>/gazebo_ws/src</code> in the container. Edit in VS Code, run in the desktop.</p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Draw the wheel in CAD</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 45 min</span><h3>Same part, two programs: pick one column</h3></div>
+  <div class="step" id="d2-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Draw, cut, repeat</span></div>
+    <p>Units are <strong>millimetres</strong>. FreeCAD is already in the container (type <code>freecad</code>). Fusion 360 runs on your own computer.</p><div class="table-wrap"><table><tr><th>Step</th><th>FreeCAD</th><th>Fusion 360</th></tr><tr><td>1. New part</td><td>Workbench <b>Part Design</b> → <b>Create body</b> → <b>Create sketch</b> → XY plane</td><td><b>Create Sketch</b> → XY plane</td></tr><tr><td>2. Circle, 66 mm wide</td><td>Draw a circle at the origin, constrain its radius to <b>33</b>, <b>Close</b></td><td>Press <b>C</b>, diameter <b>66</b>, <b>Finish Sketch</b></td></tr><tr><td>3. Make it solid</td><td><b>Pad</b> → 20 mm</td><td>Press <b>E</b> (Extrude) → 20 mm</td></tr><tr><td>4. One hole, 14 mm wide</td><td>Sketch on the top face: circle radius <b>7</b>, centre 20 mm from the middle → <b>Pocket</b>, Through all</td><td>Sketch on the top face: circle diameter <b>14</b>, centre 20 mm from the middle → <b>Extrude</b>, Cut, All</td></tr><tr><td>5. Repeat it 5 times</td><td>Select the pocket → <b>Polar pattern</b> → 5</td><td><b>Create → Pattern → Circular Pattern</b> → 5</td></tr><tr><td>6. Save the mesh</td><td>Select the body → <b>File → Export</b> → STL</td><td>Right-click the body → <b>Save As Mesh</b> → STL</td></tr></table></div>
+  </div>
+  <div class="step" id="d2-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Now let one script draw all the parts</span></div>
+    <p>Open the dimensions at the top of the macro. Change a number, run it, and every part follows.</p><div class="cmd file"><div class="cmd-h">📄 gazebo_lab/src/my_robot/cad/rover_parts.py</div><pre><code>LENGTH, WIDTH, HEIGHT = 160, 110, 40   # chassis box
+WALL = 2                               # wall and floor thickness
+AXLE_X = 120                           # back edge to wheel axle
+WHEEL_R, WHEEL_W = 33, 20              # wheel radius and width</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd /gazebo_ws/src/my_robot/cad
+freecadcmd rover_parts.py | grep volume</code></pre></div><div class="out"><div class="out-h">✅ You should see</div><pre>chassis  volume   85.6 cm3  solid=True  watertight=True
+lid      volume   34.7 cm3  solid=True  watertight=True
+wheel    volume   52.6 cm3  solid=True  watertight=True</pre></div><p>It writes <code>.stl</code> files for printing and <code>.step</code> files. In Fusion 360, use <b>File → Open</b> on the STEP file to edit the same part.</p>
+  </div>
+</div>
+<p>🎬 <strong>Watch later:</strong> <a href="https://www.youtube.com/watch?v=PlGnoA8XTgc">Fusion 360 for beginners</a> · <a href="https://www.youtube.com/watch?v=r2FiSIw8oDo">Chassis in Fusion 360</a> · <a href="https://www.youtube.com/watch?v=AxgZSOZQeog">Assembly and exploded view</a></p><h2 id="lab3"><span class="num">L3</span>Lab 3: Prepare it for the 3D printer</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 30 min</span><h3>Slice before you print: it finds problems for free</h3></div>
+  <div class="step" id="d3-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Slice one part</span></div>
+    <p>Install <a href="https://www.prusa3d.com/prusaslicer/">PrusaSlicer</a> (or your printer's own slicer), drag in <code>wheel.stl</code>, choose your printer, then <b>Slice now</b>.</p><div class="table-wrap"><table><tr><th>Part</th><th>On the bed</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>100 g</td><td>8 h 20 min</td></tr><tr><td>Lid</td><td>flat</td><td>38 g</td><td>3 h 20 min</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>28 g each</td><td>1 h 35 min each</td></tr></table></div><p>These are slicer estimates for PLA, 0.28 mm layers, 20% infill and PrusaSlicer's default speeds. A modern printer profile is often much faster.</p>
+  </div>
+  <div class="step" id="d3-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Check these four things</span></div>
+    <div class="table-wrap"><table><tr><th>Check</th><th>Good result</th></tr><tr><td><b>Watertight</b></td><td>No repair warning when the STL loads</td></tr><tr><td><b>Right size</b></td><td>The wheel is 66 mm wide, not 0.066 or 66,000</td></tr><tr><td><b>No supports</b></td><td>The flat side is on the bed</td></tr><tr><td><b>It fits</b></td><td>Print only the first 5 mm of the wheel and test it on your motor shaft. Too tight? Add 0.1 to <code>SHAFT_D</code></td></tr></table></div>
+  </div>
+</div>
+<p>🎬 <strong>Watch later:</strong> <a href="https://www.youtube.com/watch?v=vmbOG4WcvlA">3D printing robot parts</a></p><h2 id="lab4"><span class="num">L4</span>Lab 4: Turn the meshes into a robot</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 4 · 50 min</span><h3>URDF says what the parts are and how they move</h3></div>
+  <div class="step" id="d4-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Read one link</span></div>
+    <p>A link has three descriptions. Each one has a different reader.</p><div class="table-wrap"><table><tr><th>Tag</th><th>Who uses it</th><th>What to put there</th></tr><tr><td><code>&lt;visual&gt;</code></td><td>your eyes</td><td>the detailed STL</td></tr><tr><td><code>&lt;collision&gt;</code></td><td>the physics engine</td><td>a simple box or cylinder (fast)</td></tr><tr><td><code>&lt;inertial&gt;</code></td><td>the physics engine</td><td>mass, and how hard it is to turn</td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 my_robot/urdf/rover.urdf.xacro (part)</div><pre><code>&lt;link name="base_link"&gt;
+  &lt;visual&gt;
+    &lt;geometry&gt;&lt;mesh filename="${mesh}/chassis.stl" scale="0.001 0.001 0.001"/&gt;&lt;/geometry&gt;
+  &lt;/visual&gt;
+  &lt;collision&gt;
+    &lt;origin xyz="${L/2 - axle_x} 0 0"/&gt;
+    &lt;geometry&gt;&lt;box size="${L} ${W} ${H}"/&gt;&lt;/geometry&gt;
+  &lt;/collision&gt;
+  ...</code></pre></div><p><strong>Why <code>scale="0.001"</code>?</strong> CAD works in millimetres, ROS in metres.</p>
+  </div>
+  <div class="step" id="d4-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Give it real inertia</span></div>
+    <p>Xacro does the maths, so you only type mass and size.</p><div class="table-wrap"><table><tr><th>Maths (a box)</th><th>Xacro</th></tr><tr><td>I<sub>xx</sub> = m (y² + z²) / 12</td><td><code>ixx="${m*(y*y+z*z)/12}"</code></td></tr><tr><td>I<sub>yy</sub> = m (x² + z²) / 12</td><td><code>iyy="${m*(x*x+z*z)/12}"</code></td></tr><tr><td>I<sub>zz</sub> = m (x² + y²) / 12</td><td><code>izz="${m*(x*x+y*y)/12}"</code></td></tr></table></div>
+  </div>
+  <div class="step" id="d4-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">See it move</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>xacro /gazebo_ws/src/my_robot/urdf/rover.urdf.xacro &gt; /tmp/rover.urdf
+check_urdf /tmp/rover.urdf
+ros2 launch my_robot display.launch.py</code></pre></div><div class="out"><div class="out-h">✅ check_urdf prints the tree</div><pre>robot name is: rover
+---------- Successfully Parsed XML ---------------
+root Link: base_footprint has 1 child(ren)
+    child(1):  base_link
+        child(1):  camera_link
+        child(2):  caster_link
+        child(3):  left_wheel
+        ...</pre></div><p>Move the sliders: both wheels must spin about their own centre.</p><figure class="figure-card"><img src="images/gazebo/rviz_rover.jpg" alt="Your rover in RViz. The coloured axes are the frames: red = x (forward), green = y (left), blue = z (up)." loading="lazy"><figcaption>Your rover in RViz. The coloured axes are the frames: red = x (forward), green = y (left), blue = z (up).</figcaption></figure>
+  </div>
+</div>
+<p>🎬 <strong>Watch later:</strong> <a href="https://www.youtube.com/watch?v=dxo7-tmgVRk">Fusion 360 to URDF</a> · <a href="https://www.youtube.com/watch?v=8DXejShBgvY">LiDAR and camera with Xacro</a></p>
+<h2 id="challenge"><span class="num">7.2</span>Challenge: make it yours</h2>
+<div class="levels"><div class="lv bronze"><b>🥉 Bronze</b><span>Change the colours, and make the chassis 20 mm longer in <em>both</em> the macro and the Xacro.</span></div><div class="lv silver"><b>🥈 Silver</b><span>Draw a phone holder for the lid, export it, and add it as a new link with a fixed joint.</span></div><div class="lv gold"><b>🥇 Gold</b><span>Make it a four-wheel robot. Reuse the <code>wheel</code> macro; do not copy and paste a link.</span></div></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Lecture 7 check: 4 questions</b></div><div class="kc-q" data-a="1"><p>Your robot looks like a building in RViz. What is missing?</p><div class="kc-opts"><button>A collision tag</button><button><code>scale="0.001 0.001 0.001"</code> on the mesh</button><button>A joint</button><button>More RAM</button></div><div class="kc-why">The STL is in millimetres. Without the scale, 160 mm becomes 160 m.</div></div><div class="kc-q" data-a="1"><p>Why is the collision shape a box and not the STL?</p><div class="kc-opts"><button>STL is not allowed</button><button>The physics runs much faster</button><button>It prints better</button><button>It looks nicer</button></div><div class="kc-why">Collision is checked on every physics step.</div></div><div class="kc-q" data-a="2"><p>Which joint type does a wheel need?</p><div class="kc-opts"><button>fixed</button><button>revolute</button><button>continuous</button><button>prismatic</button></div><div class="kc-why">It turns forever, with no limits.</div></div><div class="kc-q" data-a="1"><p>What does "watertight" mean for an STL?</p><div class="kc-opts"><button>It can go in water</button><button>The surface has no holes</button><button>It is made of PLA</button><button>It has thick walls</button></div><div class="kc-why">Otherwise the slicer cannot tell inside from outside.</div></div></div>
+<h2 id="fix"><span class="num">7.3</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Wheel swings around like a hammer</td><td>The part was not drawn around the origin</td><td>In CAD, centre the wheel on (0, 0)</td></tr><tr><td>Wheel lies flat</td><td>It was printed and drawn lying down</td><td>Keep <code>rpy="${-pi/2} 0 0"</code> in the wheel joint</td></tr><tr><td>RViz: white robot, "No transform"</td><td>No joint states</td><td>Keep the slider window open</td></tr><tr><td>Package <code>my_robot</code> not found</td><td>Workspace not sourced</td><td><code>source /gazebo_ws/install/setup.bash</code></td></tr><tr><td>Port 6080 is already used</td><td>Your old <code>ros2_container</code> is running</td><td><code>docker stop ros2_container</code></td></tr></table></div><div class="box note"><div class="box-title">🏠 Homework</div><p>Finish your challenge and take a screenshot in RViz. You will drive this robot in Lecture 8.</p></div>
+
+<div class="footer-nav">
+  <a href="L06-launch-project.html">← Lecture 6: Launch Files + Project</a>
+  <a href="index.html#lectures">All lectures</a>
+  <a href="L08-gazebo-sim.html">Lecture 8: Simulate It in Gazebo →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

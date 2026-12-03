@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>kr6_moveit</name>
+  <version>1.0.0</version>
+  <description>MoveIt configuration for the KUKA KR6 in robot_gallery</description>
+  <maintainer email="student@example.com">student</maintainer>
+  <license>BSD</license>
+  <author>John Vial</author>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>robot_gallery</exec_depend>
+  <exec_depend>moveit</exec_depend>
+  <exec_depend>moveit_configs_utils</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

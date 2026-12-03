@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="mine">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry></collision>
+        <visual name="v">
+          <geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry>
+          <material><ambient>0.55 0.4 0.28 1</ambient><diffuse>0.55 0.4 0.28 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <include><uri>model://falling_rock1</uri><name>rock0</name><pose>2 0 9 0 0 0</pose></include>
+    <include><uri>model://falling_rock1</uri><name>rock1</name><pose>4 1 9.5 0 0 0</pose></include>
+    <include><uri>model://falling_rock1</uri><name>rock2</name><pose>1 -1.5 10 0 0 0</pose></include>
+    <include><uri>model://falling_rock1</uri><name>rock3</name><pose>25 12 1 0 0 0</pose></include>
+    <include><uri>model://falling_rock1</uri><name>rock4</name><pose>32 -10 1 0 0 0</pose></include>
+  </world>
+</sdf>

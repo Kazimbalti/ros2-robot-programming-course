@@ -10,6 +10,12 @@
 (function () {
   'use strict';
   var PAGE = 'lab:' + location.pathname.split('/').pop();
+  // Lectures 8-14 became 9-15 (L08-drive-limo.html is now L09-drive-limo.html): bring old ticks along
+  try {
+    var m = /^lab:L(\d\d)(-.*)$/.exec(PAGE), old = m && +m[1] > 8 &&
+      localStorage.getItem('lab:L' + ('0' + (m[1] - 1)).slice(-2) + m[2]);
+    if (old && !localStorage.getItem(PAGE)) localStorage.setItem(PAGE, old);
+  } catch (e) {}
 
   function load() {
     try { return JSON.parse(localStorage.getItem(PAGE)) || {}; } catch (e) { return {}; }

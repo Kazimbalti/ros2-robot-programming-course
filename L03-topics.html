@@ -26,7 +26,7 @@
 
 <div class="cover">
     <div class="cover-art" aria-hidden="true">📡</div>
-  <div class="kicker">Part A · ROS 2 Bootcamp · Lecture 3 of 14</div>
+  <div class="kicker">Part A · ROS 2 Bootcamp · Lecture 3 of 15</div>
   <h1>Topics — Publish &amp; Subscribe</h1>
   <div class="subtitle">Topics are how robot data flows: velocity commands, laser scans, camera images. Today you move a turtle by publishing on a topic, then write your own publisher and subscriber nodes.</div>
   <div class="meta-row">
@@ -34,7 +34,7 @@
     <div class="chip">🐍 Python · ROS 2 Humble</div>
     <div class="chip">Before this: Lecture 2</div>
   </div>
-  <div class="skill-path" aria-label="Course path"><a class="done" href="01-installation-vmware-ros2-limo-intro.html">L1 · Install</a><a class="done" href="L02-first-node.html">L2 · Nodes</a><a class="now" href="L03-topics.html">L3 · Topics</a><a class="" href="L04-services.html">L4 · Services &amp; Actions</a><a class="" href="L05-custom-interfaces.html">L5 · Interfaces &amp; Params</a><a class="" href="L06-launch-project.html">L6 · Launch + Project</a><a class="" href="L08-drive-limo.html">L8 · Drive</a><a class="" href="L09-limo-urdf-tf-rviz.html">L9 · URDF/TF</a><a class="" href="L10-limo-lidar-imu.html">L10 · LiDAR/IMU</a><a class="" href="L11-limo-camera-vision.html">L11 · Vision</a><a class="" href="L12-limo-slam-localization.html">L12 · SLAM</a><a class="" href="L13-limo-nav2.html">L13 · Nav2</a><a class="" href="L14-real-limo-mission.html">L14 · Real LIMO</a><a href="projects.html">+ Projects</a></div>
+  <div class="skill-path" aria-label="Course path"><a class="done" href="01-installation-vmware-ros2-limo-intro.html">L1 · Install</a><a class="done" href="L02-first-node.html">L2 · Nodes</a><a class="now" href="L03-topics.html">L3 · Topics</a><a class="" href="L04-services.html">L4 · Services &amp; Actions</a><a class="" href="L05-custom-interfaces.html">L5 · Interfaces &amp; Params</a><a class="" href="L06-launch-project.html">L6 · Launch + Project</a><a class="" href="L07-robot-design.html">L7 · Design</a><a class="" href="L08-gazebo-sim.html">L8 · Gazebo</a><a class="" href="L09-drive-limo.html">L9 · Drive</a><a class="" href="L10-limo-urdf-tf-rviz.html">L10 · URDF/TF</a><a class="" href="L11-limo-lidar-imu.html">L11 · LiDAR/IMU</a><a class="" href="L12-limo-camera-vision.html">L12 · Vision</a><a class="" href="L13-limo-slam-localization.html">L13 · SLAM</a><a class="" href="L14-limo-nav2.html">L14 · Nav2</a><a class="" href="L15-real-limo-mission.html">L15 · Real LIMO</a><a href="projects.html">+ Projects</a></div>
 </div>
 
 <div class="grid2">
@@ -172,7 +172,7 @@ Vector3  angular
 	float64 y
 	float64 z</pre></div>
     <div class="box idea"><div class="box-title">💡 Twist is the most important message in this course</div>
-    <p><code>linear.x</code> = forward speed (m/s) and <code>angular.z</code> = turning speed (rad/s). The real LIMO robot is driven with <em>exactly</em> this message on a topic called <code>/cmd_vel</code> (Lecture 8).</p></div>
+    <p><code>linear.x</code> = forward speed (m/s) and <code>angular.z</code> = turning speed (rad/s). The real LIMO robot is driven with <em>exactly</em> this message on a topic called <code>/cmd_vel</code> (Lecture 9).</p></div>
   </div>
 
   <div class="step" id="t1-4">
