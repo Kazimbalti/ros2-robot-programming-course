@@ -62,7 +62,7 @@ docker compose up -d --build</code></pre></div>
   </div>
   <div class="step" id="d1-2">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Open the desktop and build the workspace</span></div>
-    <p>Open <a href="http://localhost:6080">localhost:6080</a> in your browser. In that desktop, open a terminal:</p><div class="cmd"><div class="cmd-h">💻 Terminal in the browser desktop</div><pre><code>cd /gazebo_ws
+    <p>Open <a href="http://localhost:6080">localhost:6080</a> in your browser, click <b>Connect</b> and type the password <code>tarosbox</code>. In that desktop, open a terminal:</p><div class="cmd"><div class="cmd-h">💻 Terminal in the browser desktop</div><pre><code>cd /gazebo_ws
 colcon build --symlink-install
 source install/setup.bash</code></pre></div><div class="out"><div class="out-h">✅ You should see</div><pre>Summary: 3 packages finished</pre></div><p>The folder <code>gazebo_lab/src</code> on your computer <em>is</em> <code>/gazebo_ws/src</code> in the container. Edit in VS Code, run in the desktop.</p>
   </div>
