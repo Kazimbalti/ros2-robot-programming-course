@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 8: Gazebo and Driving</title>
+<meta name="description" content="Give the robot weight, grip and motors, and drive it by keyboard, gamepad and code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 8 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🌍</div>
+  <div class="kicker">AMR-Mastery · Session 8 of 14</div>
+  <h1>Gazebo and Driving</h1>
+  <div class="subtitle">Give the robot weight, grip and motors, and drive it by keyboard, gamepad and code.</div>
+  <div class="meta-row"><div class="chip">🌍 Gazebo Fortress</div><div class="chip">⚙️ ros2_control</div><div class="chip">⏱️ 2 h 30</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Spawn a robot that <strong>behaves like the real one</strong>.</li><li>Drive with <strong>ros2_control</strong>.</li><li>Let a human <strong>take over</strong> at any time.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>The same robot, now with physics</a><a href="#lab1"><span>Lab 1</span>Spawn it</a><a href="#lab2"><span>Lab 2</span>ros2_control</a><a href="#lab3"><span>Lab 3</span>Who may drive?</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>The same robot, now with physics</h2>
+<p>RViz <b>shows</b>. Gazebo <b>simulates</b>: weight, grip and sensors.</p>
+
+<div class="mermaid">flowchart LR
+K["⌨️ keyboard"] --> X["twist_mux<br/>who may drive?"]
+J["🎮 gamepad"] --> X
+S["🧠 your program"] --> X
+X --> C["wheel_controller"] --> G["🌍 Gazebo"]
+</div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Spawn it</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 30 min</span><h3>Collision and inertia decide how it behaves</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py</code></pre></div>
+    <div class="game" data-widget="order"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>What gazebo.launch.py does</b></div><ol><li>Start Gazebo with a world</li><li>Publish the robot description</li><li>Put the robot in the world</li><li>Bridge the sensor topics to ROS 2</li><li>Start the wheel controller</li><li>Start twist_mux</li></ol></div>
+
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Look under the skin</span></div>
+    <p>Right-click the robot → <b>View</b> → <b>Collisions</b>, then <b>Inertia</b>.</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>You see</th><th>Gazebo hits</th></tr><tr><td>Chassis</td><td>the mesh</td><td>one box</td></tr><tr><td>Wheels</td><td>the mesh</td><td>a <b>sphere</b>: one clean contact point</td></tr><tr><td>Castors</td><td>a ball</td><td>a ball with almost no friction</td></tr></table></div>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Grip</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_gazebo.xacro (part)</div><pre><code>  &lt;!-- Tyres grip, castors slide --&gt;
+  &lt;xacro:macro name="friction" params="link mu"&gt;
+    &lt;gazebo reference="${link}"&gt;
+      &lt;mu1&gt;${mu}&lt;/mu1&gt;
+      &lt;mu2&gt;${mu}&lt;/mu2&gt;
+    &lt;/gazebo&gt;
+  &lt;/xacro:macro&gt;
+  &lt;xacro:friction link="left_wheel_link"  mu="1.5"/&gt;
+  &lt;xacro:friction link="right_wheel_link" mu="1.5"/&gt;
+  &lt;xacro:friction link="front_left_castor_link"  mu="0.01"/&gt;
+  &lt;xacro:friction link="front_right_castor_link" mu="0.01"/&gt;
+  &lt;xacro:friction link="rear_left_castor_link"   mu="0.01"/&gt;
+  &lt;xacro:friction link="rear_right_castor_link"  mu="0.01"/&gt;</code></pre></div>
+    <p>The rear castors float 0.5 mm above the floor, so both wheels always carry weight. That is why it doesn't wobble.</p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: ros2_control</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 45 min</span><h3>From one speed command to two wheels</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Give each wheel a motor</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_ros2control.xacro</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;robot xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+  &lt;xacro:macro name="motor" params="joint"&gt;
+    &lt;joint name="${joint}"&gt;
+      &lt;command_interface name="velocity"/&gt;
+      &lt;state_interface name="position"/&gt;
+      &lt;state_interface name="velocity"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;ros2_control name="RobotSystem" type="system"&gt;
+    &lt;hardware&gt;
+      &lt;xacro:if value="$(arg sim)"&gt;
+        &lt;plugin&gt;ign_ros2_control/IgnitionSystem&lt;/plugin&gt;
+      &lt;/xacro:if&gt;
+      &lt;xacro:unless value="$(arg sim)"&gt;
+        &lt;plugin&gt;intelligentbot_firmware/Esp32System&lt;/plugin&gt;
+        &lt;param name="port"&gt;$(arg port)&lt;/param&gt;
+      &lt;/xacro:unless&gt;
+    &lt;/hardware&gt;
+    &lt;xacro:motor joint="left_wheel_joint"/&gt;
+    &lt;xacro:motor joint="right_wheel_joint"/&gt;
+  &lt;/ros2_control&gt;
+&lt;/robot&gt;</code></pre></div>
+    <p><b>Command</b>: what you ask. <b>State</b>: what the encoder answers. With <code>sim:=false</code> the same robot uses real motors. That is session 14.</p>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">The maths inside the controller</span></div>
+    <div data-widget="twist"></div>
+<div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>v<sub>L</sub> = v − ω · L ÷ 2</td><td><code>v_left = v - w*L/2</code></td></tr><tr><td>v<sub>R</sub> = v + ω · L ÷ 2</td><td><code>v_right = v + w*L/2</code></td></tr><tr><td>wheel speed = v<sub>R</sub> ÷ r</td><td><code>speed = v_right/r</code></td></tr><tr><td>v = (v<sub>R</sub> + v<sub>L</sub>) ÷ 2</td><td><code>v = (v_right + v_left)/2</code></td></tr><tr><td>ω = (v<sub>R</sub> − v<sub>L</sub>) ÷ L</td><td><code>w = (v_right - v_left)/L</code></td></tr></table></div>
+    <div class="cmd file"><div class="cmd-h">📄 controllers.yaml (part)</div><pre><code>    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+    wheel_separation: 0.180
+    wheel_radius: 0.034</code></pre></div>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Check and drive</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 control list_controllers</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>wheel_controller        diff_drive_controller/DiffDriveController      active
+joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster  active</pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.3}}'</code></pre></div>
+    <p><kbd>Ctrl</kbd>+<kbd>C</kbd>: it stops by itself after half a second.</p>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Catch odometry lying</span></div>
+    <p>Put a box in front of the robot and drive into it:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 topic echo /wheel_controller/odom --once --field pose.pose.position.x
+ign model -m intelligentbot -p</code></pre></div>
+    <div class="table-wrap"><table><tr><th>After 24 s against a wall</th><th>x</th></tr><tr><td>Odometry says</td><td>5.88 m</td></tr><tr><td>Really</td><td>1.79 m</td></tr></table></div>
+    <p>The wheels slip and keep counting. Session 11 repairs this with the LiDAR.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Who may drive?</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 30 min</span><h3>Keyboard, gamepad, program</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Keyboard</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+  --ros-args -r cmd_vel:=key_vel</code></pre></div>
+    <p><kbd>i</kbd> forward, <kbd>j</kbd> <kbd>l</kbd> turn, <kbd>k</kbd> stop, <kbd>x</kbd> slower.</p>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Gamepad</span></div>
+    <p>VMware: <b>VM → Removable Devices</b> → gamepad → <b>Connect</b>. Docker: skip this step.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 launch intelligentbot_description joystick.launch.py</code></pre></div>
+    <p>Hold the safety button and push the stick. Other gamepad? Watch <code>ros2 topic echo /joy</code> and put your numbers here:</p>
+    <div class="cmd file"><div class="cmd-h">📄 joystick.yaml (part)</div><pre><code>    require_enable_button: true
+    enable_button: 7
+    axis_linear: {x: 3}
+    scale_linear: {x: 0.3}
+    axis_angular: {yaw: 0}
+    scale_angular: {yaw: 1.5}</code></pre></div>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">The highest number wins</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 twist_mux.yaml</div><pre><code>twist_mux:
+  ros__parameters:
+    topics:
+      joystick:   {topic: joy_vel, timeout: 0.5, priority: 99}
+      navigation: {topic: cmd_vel, timeout: 0.5, priority: 90}
+      keyboard:   {topic: key_vel, timeout: 0.5, priority: 80}</code></pre></div>
+    <p>A human can always take over.</p>
+  </div>
+</div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The robot is invisible</td><td>Gazebo can't find the meshes</td><td>Start it with <code>gazebo.launch.py</code></td></tr><tr><td>It jumps or shakes</td><td>Inertia too big, or parts that touch</td><td>View → Inertia, Collisions</td></tr><tr><td>It doesn't move</td><td>The controller isn't active</td><td><code>ros2 control list_controllers</code></td></tr><tr><td>Keyboard does nothing</td><td>The wrong window is selected</td><td>Click the terminal</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 8</b></div><div class="kc-q" data-a="1"><p>Left wheel +5, right wheel −5. The robot…</p><div class="kc-opts"><button>drives backwards</button><button>turns right on the spot</button><button>turns left on the spot</button></div><div class="kc-why">The left side goes forward, so it turns right.</div></div><div class="kc-q" data-a="0"><p>Which file do you change when you print bigger wheels?</p><div class="kc-opts"><button>controllers.yaml and the URDF</button><button>twist_mux.yaml</button><button>bridge.yaml</button></div><div class="kc-why">The radius is in both.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR07-urdf.html">← Session 7</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR09-sensors.html">Session 9 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

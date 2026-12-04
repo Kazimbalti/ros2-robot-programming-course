@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 4: Plan the Robot</title>
+<meta name="description" content="Twelve decisions, three calculations and one shopping list, before you draw anything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 4 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">📋</div>
+  <div class="kicker">AMR-Mastery · Session 4 of 14</div>
+  <h1>Plan the Robot</h1>
+  <div class="subtitle">Twelve decisions, three calculations and one shopping list, before you draw anything.</div>
+  <div class="meta-row"><div class="chip">📐 Maths</div><div class="chip">🛒 Parts list</div><div class="chip">⏱️ 1 h 30</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Turn a <strong>need</strong> into a plan.</li><li>Choose <strong>motors and battery</strong> with numbers.</li><li>Read and write a <strong>parts list</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>From a need to a robot</a><a href="#lab1"><span>Lab 1</span>Twelve decisions</a><a href="#lab2"><span>Lab 2</span>Check the numbers</a><a href="#lab3"><span>Lab 3</span>The parts list</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>From a need to a robot</h2>
+<p>The job: <b>carry 500 g across a flat room, find the way alone, and come home to charge.</b> Every part must help with that job.</p>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Twelve decisions</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 30 min</span><h3>In this order</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Answer them</span></div>
+    <div class="table-wrap"><table><tr><th></th><th>Decide</th><th>IntelligentBot</th></tr><tr><td>1</td><td>Why build it?</td><td>Learn navigation on a robot you made</td></tr><tr><td>2</td><td>Where will it drive?</td><td>Indoors, flat floor</td></tr><tr><td>3</td><td>What must it do?</td><td>Carry 500 g at 0.5 m/s, drive itself</td></tr><tr><td>4</td><td>What shape?</td><td>A box with round corners and lids you can remove</td></tr><tr><td>5</td><td>How does it steer?</td><td>Two driven wheels + castors (<b>differential drive</b>)</td></tr><tr><td>6</td><td>Which motors?</td><td>2 × 25GA-370, 12 V, 200 RPM, with encoders</td></tr><tr><td>7</td><td>Which motor driver?</td><td>L298N</td></tr><tr><td>8</td><td>Which computers?</td><td>ESP32 for the motors, Raspberry Pi 4 for ROS 2</td></tr><tr><td>9</td><td>Which sensors?</td><td>RPLidar A1, Pi camera, MPU6050, HC-SR04</td></tr><tr><td>10</td><td>Which battery?</td><td>3S LiPo, 3300 mAh, and a 5 V converter</td></tr><tr><td>11</td><td>How is it connected?</td><td>Lab 2, step 3</td></tr><tr><td>12</td><td>Draw it, then improve it</td><td>Session 5</td></tr></table></div>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Which drive?</span></div>
+    <div class="table-wrap"><table><tr><th>Drive</th><th>Good</th><th>Less good</th><th>Seen on</th></tr><tr><td><b>Differential</b>: 2 wheels</td><td>simple, turns on the spot</td><td>can't move sideways</td><td>robot vacuum</td></tr><tr><td><b>Ackermann</b>: steers like a car</td><td>fast, stable</td><td>needs space to turn</td><td>cars</td></tr><tr><td><b>Mecanum</b>: 4 special wheels</td><td>moves in every direction</td><td>needs a smooth floor, costs more</td><td>factory robots</td></tr><tr><td><b>Skid steer</b>: 4 wheels or tracks</td><td>strong, rough ground</td><td>wheels slip, bad odometry</td><td>outdoor robots</td></tr></table></div>
+    <div data-amr="diff"></div>
+
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Check the numbers</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>Before you pay</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Three questions</span></div>
+    <div class="table-wrap"><table><tr><th>Question</th><th>Maths</th><th>IntelligentBot</th></tr><tr><td>Can it climb a 5° ramp?</td><td>τ = [m g (sin θ + 0.05) + m a] · r ÷ 2</td><td>0.11 N·m per wheel</td></tr><tr><td>How fast is it?</td><td>v = RPM ÷ 60 × π · d</td><td>200 ÷ 60 × π × 0.068 = 0.71 m/s</td></tr><tr><td>How long does it drive?</td><td>t = 0.8 × capacity ÷ current</td><td>0.8 × 3.3 ÷ 4.9 = 0.54 h = 33 min</td></tr></table></div>
+    <p>Want a safe motor? Its torque should be at least <b>twice</b> what you need. The 0.8 is there because you never empty a LiPo.</p>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Try your own robot</span></div>
+    <div data-amr="calc"></div>
+
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Add up the power</span></div>
+    <div class="table-wrap"><table><tr><th>Part</th><th>Watt</th></tr><tr><td>2 motors</td><td>24</td></tr><tr><td>Raspberry Pi 4</td><td>15</td></tr><tr><td>RPLidar</td><td>7.5</td></tr><tr><td>Camera, screen, sensors</td><td>5</td></tr><tr><td>ESP32</td><td>2.5</td></tr><tr><td><b>Together</b></td><td><b>54</b></td></tr></table></div><div class="mermaid">flowchart TB
+BAT["🔋 11.1 V battery"] --> SW["switch"]
+SW --> DRV["L298N"] --> M["2 motors"]
+SW --> BUCK["5 V converter"] --> PI["Raspberry Pi"]
+PI -->|USB| ESP["ESP32"] --> DRV
+PI -->|USB| LID["LiDAR"]
+CAM["camera · IMU<br/>ultrasonic · screen"] --> PI
+M -->|encoders| ESP
+</div>
+    <p>A motor driver must survive the <b>stall current</b>: the motor is blocked and takes the most. Choose a driver for 1.5 to 2 times that.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: The parts list</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 15 min</span><h3>What to buy for sessions 13 and 14</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Read it</span></div>
+    <div class="table-wrap"><table><tr><th>Group</th><th>Parts</th></tr><tr><td>Drive</td><td>2 encoder motors 25GA-370 (12 V, 200 RPM) · 2 wheels 65 mm · 2 couplings 4 mm · 2 L brackets · 4 ball castors</td></tr><tr><td>Brain</td><td>Raspberry Pi 4 (8 GB) with SD card · ESP32, 30 pins, with its expansion board · 2 USB cables</td></tr><tr><td>Power</td><td>LiPo 3S 11.1 V 3300 mAh with XT60 · balance charger · LiPo tester · converter 12 → 5 V, 5 A · L298N · 2 switches</td></tr><tr><td>Senses</td><td>RPLidar A1M8 · Pi camera with cable · MPU6050 · HC-SR04 · screen LCD1602 I2C · buzzer 5 V</td></tr><tr><td>Small things</td><td>jumper wires · small breadboard · 1 kΩ and 2 kΩ resistors · M2, M3 and M4 screws · 4 standoffs M3 × 25 · zip ties</td></tr><tr><td>You print</td><td>chassis · middle lid · top lid · payload plate</td></tr></table></div>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Match part and job</span></div>
+    <div data-amr="match" data-title="Who does what?"><ul><li>Encoder | counts wheel turns</li><li>L298N | gives the motors power and direction</li><li>Buck converter | turns 12 V into 5 V</li><li>IMU | feels turning</li><li>LiDAR | measures distance all around</li><li>Castor | carries weight and rolls anywhere</li></ul></div>
+
+  </div>
+</div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The motor hums and doesn't turn</td><td>Not enough torque or voltage</td><td>A slower motor, or a fuller battery</td></tr><tr><td>The Pi restarts when the robot starts</td><td>The motors pull the voltage down</td><td>Its own 5 V converter, 5 A, with short thick wires</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 4</b></div><div class="kc-q" data-a="0"><p>Bigger wheels, same motor. The robot is…</p><div class="kc-opts"><button>faster and weaker</button><button>slower and stronger</button><button>the same</button></div><div class="kc-why">Speed grows with the radius, and so does the torque you need.</div></div><div class="kc-q" data-a="1"><p>Which battery value tells you how long it lasts?</p><div class="kc-opts"><button>Volt</button><button>mAh</button><button>C</button></div><div class="kc-why">Capacity. C tells you how much current it can give at once.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR03-ros-services.html">← Session 3</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR05-cad.html">Session 5 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

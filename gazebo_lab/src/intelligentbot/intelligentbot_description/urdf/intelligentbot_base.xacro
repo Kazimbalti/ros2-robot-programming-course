@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Measured in Fusion, in metres -->
+  <xacro:property name="wheel_r"   value="0.034"/>
+  <xacro:property name="wheel_w"   value="0.026"/>
+  <xacro:property name="wheel_y"   value="0.090"/>
+  <xacro:property name="wheel_z"   value="0.0215"/>
+  <xacro:property name="clearance" value="${wheel_r - wheel_z}"/>
+  <xacro:property name="castor_r"  value="0.00625"/>
+
+  <material name="white"><color rgba="0.85 0.85 0.82 1"/></material>
+  <material name="red">  <color rgba="0.70 0.12 0.10 1"/></material>
+  <material name="blue"> <color rgba="0.10 0.15 0.50 1"/></material>
+  <material name="black"><color rgba="0.10 0.10 0.10 1"/></material>
+
+  <!-- A mesh exported from the assembly keeps its assembly position.
+       Moving it by -x -y -z puts it back on its own link. -->
+  <xacro:macro name="cad" params="file color x:=0 y:=0 z:=0">
+    <visual>
+      <origin xyz="${-x} ${-y} ${-z}"/>
+      <geometry><mesh filename="package://intelligentbot_description/meshes/${file}.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="${color}"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="box_inertia" params="m x y z up:=0">
+    <inertial>
+      <origin xyz="0 0 ${up}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}" izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${clearance}"/>
+  </joint>
+
+  <link name="base_link">
+    <xacro:cad file="chassis" color="white"/>
+    <collision>
+      <origin xyz="0 0 0.06375"/>
+      <geometry><box size="0.23 0.15 0.1275"/></geometry>
+    </collision>
+    <xacro:box_inertia m="2.0" x="0.23" y="0.21" z="0.10" up="0.03"/>
+  </link>
+
+  <!-- One colour per link, so the red lids get their own link -->
+  <link name="lid_link">
+    <xacro:cad file="lids" color="red" z="0.1"/>
+    <xacro:box_inertia m="0.3" x="0.23" y="0.21" z="0.03"/>
+  </link>
+  <joint name="lid_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lid_link"/>
+    <origin xyz="0 0 0.1"/>
+  </joint>
+
+  <xacro:macro name="wheel" params="side sign">
+    <link name="${side}_wheel_link">
+      <xacro:cad file="${side}_wheel" color="blue" y="${sign*wheel_y}" z="${wheel_z}"/>
+      <collision>
+        <geometry><sphere radius="${wheel_r}"/></geometry>
+      </collision>
+      <xacro:box_inertia m="0.1" x="${2*wheel_r}" y="${wheel_w}" z="${2*wheel_r}"/>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="0 ${sign*wheel_y} ${wheel_z}"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel side="left"  sign="1"/>
+  <xacro:wheel side="right" sign="-1"/>
+
+  <!-- gap: how far the ball is above the floor -->
+  <xacro:macro name="castor" params="name x y gap">
+    <link name="${name}_castor_link">
+      <visual><geometry><sphere radius="${castor_r}"/></geometry><material name="black"/></visual>
+      <collision><geometry><sphere radius="${castor_r}"/></geometry></collision>
+      <xacro:box_inertia m="0.05" x="0.02" y="0.02" z="0.02"/>
+    </link>
+    <joint name="${name}_castor_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_castor_link"/>
+      <origin xyz="${x} ${y} ${castor_r - clearance + gap}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:castor name="front_left"  x="0.085"  y="0.065"  gap="0"/>
+  <xacro:castor name="front_right" x="0.085"  y="-0.065" gap="0"/>
+  <xacro:castor name="rear_left"   x="-0.085" y="0.065"  gap="0.0005"/>
+  <xacro:castor name="rear_right"  x="-0.085" y="-0.065" gap="0.0005"/>
+</robot>

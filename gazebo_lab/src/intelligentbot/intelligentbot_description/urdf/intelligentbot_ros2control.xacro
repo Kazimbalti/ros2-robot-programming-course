@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="motor" params="joint">
+    <joint name="${joint}">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="RobotSystem" type="system">
+    <hardware>
+      <xacro:if value="$(arg sim)">
+        <plugin>ign_ros2_control/IgnitionSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg sim)">
+        <plugin>intelligentbot_firmware/Esp32System</plugin>
+        <param name="port">$(arg port)</param>
+      </xacro:unless>
+    </hardware>
+    <xacro:motor joint="left_wheel_joint"/>
+    <xacro:motor joint="right_wheel_joint"/>
+  </ros2_control>
+</robot>

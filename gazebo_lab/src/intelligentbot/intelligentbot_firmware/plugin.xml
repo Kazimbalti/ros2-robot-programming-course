@@ -1,0 +1,5 @@
+<library path="intelligentbot_firmware">
+  <class name="intelligentbot_firmware/Esp32System"
+         type="intelligentbot_firmware::Esp32System"
+         base_class_type="hardware_interface::SystemInterface"/>
+</library>

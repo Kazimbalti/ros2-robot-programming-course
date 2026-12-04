@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 7: URDF, TF and RViz</title>
+<meta name="description" content="Describe your robot to ROS 2 and watch it come alive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 7 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🧬</div>
+  <div class="kicker">AMR-Mastery · Session 7 of 14</div>
+  <h1>URDF, TF and RViz</h1>
+  <div class="subtitle">Describe your robot to ROS 2 and watch it come alive.</div>
+  <div class="meta-row"><div class="chip">🤖 URDF</div><div class="chip">👁️ RViz</div><div class="chip">⏱️ 3 h</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Write a <strong>URDF</strong> from your own CAD measurements.</li><li>Read a <strong>TF tree</strong>.</li><li>Keep it short with <strong>Xacro</strong>.</li><li>Add <strong>sensors</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Links and joints</a><a href="#lab1"><span>Lab 1</span>Write the URDF</a><a href="#lab2"><span>Lab 2</span>Frames and TF</a><a href="#lab3"><span>Lab 3</span>Sensors</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Links and joints</h2>
+<p>A <b>link</b> is a part. A <b>joint</b> says where the next part sits and how it moves.</p>
+<div data-amr="urdf"></div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Write the URDF</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 60 min</span><h3>Your file, step by step</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start with an empty file</span></div>
+    <p>The finished robot is the answer. Keep a copy and write your own:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws/src/intelligentbot/intelligentbot_description/urdf
+cp intelligentbot_base.xacro ~/answer.xacro
+gedit intelligentbot_base.xacro</code></pre></div>
+    <p>Delete everything in it.</p>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">The one rule</span></div>
+    <p>Fusion exports a part <b>where it sits in the robot</b>. The joint moves it there <b>again</b>. So the visual must move it back:</p>
+    <div class="table-wrap"><table><tr><th>Idea</th><th>Maths</th><th>Xacro</th></tr><tr><td>The wheel sits at P</td><td>P = (0, 0.09, 0.0215)</td><td><code>&lt;joint&gt; &lt;origin xyz="0 0.09 0.0215"/&gt;</code></td></tr><tr><td>Move the mesh back</td><td>−P</td><td><code>&lt;visual&gt; &lt;origin xyz="0 -0.09 -0.0215"/&gt;</code></td></tr><tr><td>Millimetres to metres</td><td>÷ 1000</td><td><code>scale="0.001 0.001 0.001"</code></td></tr><tr><td>Height of the chassis</td><td>c = r − z</td><td><code>${wheel_r - wheel_z}</code></td></tr><tr><td>Inertia of a box</td><td>I<sub>xx</sub> = m (y² + z²) ÷ 12</td><td><code>ixx="${m*(y*y+z*z)/12}"</code></td></tr></table></div>
+    <p>Forget the −P and the wheel swings around the robot like a hammer.</p>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Chassis</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_base.xacro</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;robot xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+
+  &lt;!-- Measured in Fusion, in metres --&gt;
+  &lt;xacro:property name="wheel_r"   value="0.034"/&gt;
+  &lt;xacro:property name="wheel_w"   value="0.026"/&gt;
+  &lt;xacro:property name="wheel_y"   value="0.090"/&gt;
+  &lt;xacro:property name="wheel_z"   value="0.0215"/&gt;
+  &lt;xacro:property name="clearance" value="${wheel_r - wheel_z}"/&gt;
+  &lt;xacro:property name="castor_r"  value="0.00625"/&gt;
+
+  &lt;material name="white"&gt;&lt;color rgba="0.85 0.85 0.82 1"/&gt;&lt;/material&gt;
+  &lt;material name="red"&gt;  &lt;color rgba="0.70 0.12 0.10 1"/&gt;&lt;/material&gt;
+  &lt;material name="blue"&gt; &lt;color rgba="0.10 0.15 0.50 1"/&gt;&lt;/material&gt;
+  &lt;material name="black"&gt;&lt;color rgba="0.10 0.10 0.10 1"/&gt;&lt;/material&gt;
+
+  &lt;!-- A mesh exported from the assembly keeps its assembly position.
+       Moving it by -x -y -z puts it back on its own link. --&gt;
+  &lt;xacro:macro name="cad" params="file color x:=0 y:=0 z:=0"&gt;
+    &lt;visual&gt;
+      &lt;origin xyz="${-x} ${-y} ${-z}"/&gt;
+      &lt;geometry&gt;&lt;mesh filename="package://intelligentbot_description/meshes/${file}.stl" scale="0.001 0.001 0.001"/&gt;&lt;/geometry&gt;
+      &lt;material name="${color}"/&gt;
+    &lt;/visual&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;xacro:macro name="box_inertia" params="m x y z up:=0"&gt;
+    &lt;inertial&gt;
+      &lt;origin xyz="0 0 ${up}"/&gt;
+      &lt;mass value="${m}"/&gt;
+      &lt;inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}" izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/&gt;
+    &lt;/inertial&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;link name="base_footprint"/&gt;
+
+  &lt;joint name="base_joint" type="fixed"&gt;
+    &lt;parent link="base_footprint"/&gt;
+    &lt;child link="base_link"/&gt;
+    &lt;origin xyz="0 0 ${clearance}"/&gt;
+  &lt;/joint&gt;
+
+  &lt;link name="base_link"&gt;
+    &lt;xacro:cad file="chassis" color="white"/&gt;
+    &lt;collision&gt;
+      &lt;origin xyz="0 0 0.06375"/&gt;
+      &lt;geometry&gt;&lt;box size="0.23 0.15 0.1275"/&gt;&lt;/geometry&gt;
+    &lt;/collision&gt;
+    &lt;xacro:box_inertia m="2.0" x="0.23" y="0.21" z="0.10" up="0.03"/&gt;
+  &lt;/link&gt;
+
+&lt;/robot&gt;</code></pre></div>
+    <div class="table-wrap"><table><tr><th>Tag</th><th>Means</th></tr><tr><td><code>visual</code></td><td>what you see</td></tr><tr><td><code>collision</code></td><td>what can be hit: keep it simple</td></tr><tr><td><code>inertial</code></td><td>how heavy it is</td></tr><tr><td><code>base_footprint</code></td><td>the point on the ground under the robot</td></tr></table></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>ros2 launch intelligentbot_description display.launch.py</code></pre></div>
+  </div>
+  <div class="step" id="a4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Lids and wheels</span></div>
+    <p>Paste above <code>&lt;/robot&gt;</code>. One macro makes both wheels:</p>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_base.xacro (add)</div><pre><code>  &lt;!-- One colour per link, so the red lids get their own link --&gt;
+  &lt;link name="lid_link"&gt;
+    &lt;xacro:cad file="lids" color="red" z="0.1"/&gt;
+    &lt;xacro:box_inertia m="0.3" x="0.23" y="0.21" z="0.03"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="lid_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="lid_link"/&gt;
+    &lt;origin xyz="0 0 0.1"/&gt;
+  &lt;/joint&gt;
+
+  &lt;xacro:macro name="wheel" params="side sign"&gt;
+    &lt;link name="${side}_wheel_link"&gt;
+      &lt;xacro:cad file="${side}_wheel" color="blue" y="${sign*wheel_y}" z="${wheel_z}"/&gt;
+      &lt;collision&gt;
+        &lt;geometry&gt;&lt;sphere radius="${wheel_r}"/&gt;&lt;/geometry&gt;
+      &lt;/collision&gt;
+      &lt;xacro:box_inertia m="0.1" x="${2*wheel_r}" y="${wheel_w}" z="${2*wheel_r}"/&gt;
+    &lt;/link&gt;
+    &lt;joint name="${side}_wheel_joint" type="continuous"&gt;
+      &lt;parent link="base_link"/&gt;
+      &lt;child link="${side}_wheel_link"/&gt;
+      &lt;origin xyz="0 ${sign*wheel_y} ${wheel_z}"/&gt;
+      &lt;axis xyz="0 1 0"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+  &lt;xacro:wheel side="left"  sign="1"/&gt;
+  &lt;xacro:wheel side="right" sign="-1"/&gt;</code></pre></div>
+    <p><code>continuous</code> turns for ever. <code>axis</code> 0 1 0 turns around Y, the line between the wheels.</p>
+  </div>
+  <div class="step" id="a5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Castors, then check</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_base.xacro (add)</div><pre><code>  &lt;!-- gap: how far the ball is above the floor --&gt;
+  &lt;xacro:macro name="castor" params="name x y gap"&gt;
+    &lt;link name="${name}_castor_link"&gt;
+      &lt;visual&gt;&lt;geometry&gt;&lt;sphere radius="${castor_r}"/&gt;&lt;/geometry&gt;&lt;material name="black"/&gt;&lt;/visual&gt;
+      &lt;collision&gt;&lt;geometry&gt;&lt;sphere radius="${castor_r}"/&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;xacro:box_inertia m="0.05" x="0.02" y="0.02" z="0.02"/&gt;
+    &lt;/link&gt;
+    &lt;joint name="${name}_castor_joint" type="fixed"&gt;
+      &lt;parent link="base_link"/&gt;
+      &lt;child link="${name}_castor_link"/&gt;
+      &lt;origin xyz="${x} ${y} ${castor_r - clearance + gap}"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+  &lt;xacro:castor name="front_left"  x="0.085"  y="0.065"  gap="0"/&gt;
+  &lt;xacro:castor name="front_right" x="0.085"  y="-0.065" gap="0"/&gt;
+  &lt;xacro:castor name="rear_left"   x="-0.085" y="0.065"  gap="0.0005"/&gt;
+  &lt;xacro:castor name="rear_right"  x="-0.085" y="-0.065" gap="0.0005"/&gt;</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>xacro intelligentbot.urdf.xacro &gt; /tmp/robot.urdf
+check_urdf /tmp/robot.urdf</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>robot name is: intelligentbot
+---------- Successfully Parsed XML ---------------
+root Link: base_footprint has 1 child(ren)</pre></div>
+    <p>Stuck? <code>diff -wB intelligentbot_base.xacro ~/answer.xacro</code></p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Frames and TF</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>How ROS 2 knows where everything is</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Move the wheels</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description display.launch.py</code></pre></div>
+    <p>Drag the sliders.</p>
+    <figure class="figure-card"><img src="images/intelligentbot/rviz.png" alt="Frames in RViz: red is x (forward), green is y (left), blue is z (up)." loading="lazy"><figcaption>Frames in RViz: red is x (forward), green is y (left), blue is z (up).</figcaption></figure>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">See who does what</span></div>
+    <div class="mermaid">flowchart LR
+J["joint_state_publisher_gui<br/>the sliders"] -->|/joint_states| R["robot_state_publisher<br/>reads the URDF"]
+R -->|"/tf moving joints"| V["RViz"]
+R -->|"/tf_static fixed joints"| V
+</div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run tf2_tools view_frames
+xdg-open frames_*.pdf</code></pre></div>
+    <p>One root. Every other link has exactly one parent.</p>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Ask for a position</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run tf2_ros tf2_echo base_footprint left_wheel_link</code></pre></div>
+    <p>The height is 0.034, the wheel's radius: it stands on the ground.</p>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">From wall to robot</span></div>
+    <p>The LiDAR sees a wall. Where is it for the robot? Move the sliders and watch the maths:</p>
+    <div data-widget="tf2d"></div>
+
+  </div>
+  <div class="step" id="b5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Break it on purpose</span></div>
+    <div class="table-wrap"><table><tr><th>Do this</th><th>What happens</th></tr><tr><td>Fixed Frame = a name that doesn't exist</td><td>The robot turns white</td></tr><tr><td>Close the slider window, restart RViz</td><td>The wheels lose their place</td></tr><tr><td>Change the wheel joint to <code>fixed</code></td><td>Its slider disappears</td></tr></table></div>
+    <p>Put it back.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Sensors</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 30 min</span><h3>A new file for new parts</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Split the robot into files</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot.urdf.xacro</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;robot name="intelligentbot" xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+  &lt;xacro:arg name="sim" default="true"/&gt;
+  &lt;xacro:arg name="port" default="/dev/esp32"/&gt;
+  &lt;xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_base.xacro"/&gt;
+  &lt;xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_sensors.xacro"/&gt;
+  &lt;xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_gazebo.xacro"/&gt;
+  &lt;xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_ros2control.xacro"/&gt;
+&lt;/robot&gt;</code></pre></div>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">LiDAR and camera</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_sensors.xacro (part)</div><pre><code>  &lt;!-- LiDAR: the frame sits where the laser leaves the sensor --&gt;
+  &lt;link name="lidar_link"&gt;
+    &lt;xacro:cad file="lidar" color="black" x="0.028" z="0.1135"/&gt;
+    &lt;xacro:box_inertia m="0.17" x="0.07" y="0.07" z="0.04"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="lidar_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="lidar_link"/&gt;
+    &lt;origin xyz="0.028 0 0.1135"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- Camera: x points forward --&gt;
+  &lt;link name="camera_link"&gt;
+    &lt;visual&gt;&lt;geometry&gt;&lt;box size="0.006 0.025 0.024"/&gt;&lt;/geometry&gt;&lt;material name="black"/&gt;&lt;/visual&gt;
+    &lt;xacro:box_inertia m="0.01" x="0.01" y="0.025" z="0.024"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="camera_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="camera_link"/&gt;
+    &lt;origin xyz="0.116 0 0.0795"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- The same camera in OpenCV's convention: z points forward --&gt;
+  &lt;link name="camera_link_optical"/&gt;
+  &lt;joint name="camera_optical_joint" type="fixed"&gt;
+    &lt;parent link="camera_link"/&gt;
+    &lt;child link="camera_link_optical"/&gt;
+    &lt;origin rpy="${-pi/2} 0 ${-pi/2}"/&gt;
+  &lt;/joint&gt;</code></pre></div>
+    <p>The camera has <b>two</b> frames. ROS looks along <b>x</b>, OpenCV along <b>z</b>. The second one only turns the axes.</p>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Your turn</span></div>
+    <p>Add an <code>ultrasonic_link</code> at x 0.115, y 0, z 0.0215. Check it in RViz.</p>
+    <details><summary>Show the answer</summary><div class="cmd file"><div class="cmd-h">📄 intelligentbot_sensors.xacro (add)</div><pre><code>  &lt;link name="ultrasonic_link"&gt;
+    &lt;visual&gt;&lt;geometry&gt;&lt;box size="0.01 0.045 0.02"/&gt;&lt;/geometry&gt;&lt;material name="blue"/&gt;&lt;/visual&gt;
+    &lt;xacro:box_inertia m="0.01" x="0.01" y="0.045" z="0.02"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="ultrasonic_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="ultrasonic_link"/&gt;
+    &lt;origin xyz="0.115 0 0.0215"/&gt;
+  &lt;/joint&gt;</code></pre></div></details>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Your robot in RViz</b></td><td>Meshes, frames and turning wheels, with <b>your</b> STL files</td><td>Copy them over the files in <code>meshes/</code> and change the numbers</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The robot is 1000 times too big</td><td>The STL is in millimetres</td><td><code>scale="0.001 0.001 0.001"</code></td></tr><tr><td>A wheel swings around the robot</td><td>The mesh was not moved back</td><td>Visual origin = −P</td></tr><tr><td>White robot</td><td>Wrong Fixed Frame, or no <code>/joint_states</code></td><td><code>base_footprint</code>; open the sliders</td></tr><tr><td>No mesh</td><td>Wrong name, or not built</td><td><code>colcon build</code>, source</td></tr><tr><td><code>parent link not found</code></td><td>A typo in a link name</td><td>Compare joint and link</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 7</b></div><div class="kc-q" data-a="1"><p>Which joint type does a wheel need?</p><div class="kc-opts"><button>fixed</button><button>continuous</button><button>prismatic</button></div><div class="kc-why">It turns without an end.</div></div><div class="kc-q" data-a="1"><p>The mesh looks right, but Gazebo lets the robot fall through the floor. What is missing?</p><div class="kc-opts"><button>visual</button><button>collision</button><button>material</button></div><div class="kc-why">Only collision shapes touch things.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR06-print.html">← Session 6</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR08-gazebo.html">Session 8 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

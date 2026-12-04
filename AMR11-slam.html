@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 11: Mapping and Localisation</title>
+<meta name="description" content="Draw a map while you drive, then find yourself on it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 11 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🗺️</div>
+  <div class="kicker">AMR-Mastery · Session 11 of 14</div>
+  <h1>Mapping and Localisation</h1>
+  <div class="subtitle">Draw a map while you drive, then find yourself on it.</div>
+  <div class="meta-row"><div class="chip">🗺️ SLAM Toolbox</div><div class="chip">📍 AMCL</div><div class="chip">⏱️ 2 h 30</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Explain <strong>drift</strong> and how a map repairs it.</li><li>Make and save a <strong>map</strong>.</li><li>Find the robot on it with <strong>AMCL</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Counting wheels is not enough</a><a href="#lab1"><span>Lab 1</span>Make a map</a><a href="#lab2"><span>Lab 2</span>Find yourself</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Counting wheels is not enough</h2>
+<div data-amr="slam"></div>
+
+<div class="table-wrap"><table><tr><th>Word</th><th>Question it answers</th></tr><tr><td><b>Odometry</b></td><td>How far did I roll?</td></tr><tr><td><b>SLAM</b></td><td>What does the room look like, and where am I in it?</td></tr><tr><td><b>Localisation</b></td><td>I have the map. Where am I?</td></tr><tr><td><b>Loop closure</b></td><td>I know this corner! So I can repair the whole map</td></tr></table></div>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Make a map</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 50 min</span><h3>Drive slowly, see everything</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start three things</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=warehouse</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 launch intelligentbot_navigation slam.launch.py</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>rviz2 -d ~/rover_ws/src/intelligentbot/intelligentbot_navigation/rviz/nav.rviz --ros-args -p use_sim_time:=true</code></pre></div>
+    <p>White = free, black = wall, grey = not seen yet.</p>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Drive</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 4</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+  --ros-args -r cmd_vel:=key_vel</code></pre></div>
+    <ol><li>Go slowly. Turn <b>very</b> slowly.</li><li>Look into every aisle.</li><li>End where you started. The map snaps into place.</li></ol>
+    <figure class="figure-card"><img src="images/intelligentbot/map.png" alt="The finished warehouse map: 5 cm in each cell." loading="lazy"><figcaption>The finished warehouse map: 5 cm in each cell.</figcaption></figure>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Save it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 5</div><pre><code>cd ~/rover_ws/src/intelligentbot/intelligentbot_navigation/maps
+ros2 run nav2_map_server map_saver_cli -f my_map
+cd ~/rover_ws &amp;&amp; colcon build --symlink-install --packages-select intelligentbot_navigation</code></pre></div>
+    <p><code>my_map.pgm</code> is the picture. <code>my_map.yaml</code> says how big a cell is and where the map begins.</p>
+  </div>
+  <div class="step" id="a4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Who moves what?</span></div>
+    <div data-amr="match" data-title="The TF chain"><ul><li><code>map → odom</code> | SLAM or AMCL: repairs the drift</li><li><code>odom → base_footprint</code> | wheel_controller: counts the wheels</li><li><code>base_footprint → lidar_link</code> | robot_state_publisher: from your URDF</li></ul></div>
+
+  </div>
+  <div class="step" id="a5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">The settings that matter</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 slam.yaml (part)</div><pre><code>    # Map quality
+    resolution: 0.05                 # one cell = 5 cm
+    max_laser_range: 12.0
+    map_update_interval: 2.0
+    # Add a new scan after this much movement
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.2
+    minimum_time_interval: 0.2</code></pre></div><div class="table-wrap"><table><tr><th>Problem</th><th>Change</th></tr><tr><td>Blurry walls</td><td>drive slower; smaller <code>minimum_travel_heading</code></td></tr><tr><td>Corridor drawn twice</td><td>close the loop: visit the start again</td></tr><tr><td>Slow computer</td><td>bigger <code>resolution</code>: 0.1</td></tr></table></div>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Find yourself</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 40 min</span><h3>A cloud of guesses</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">The idea</span></div>
+    <p>AMCL throws 500 to 2000 guesses on the map. Guesses that match the LiDAR survive:</p>
+    <div data-widget="particles"></div>
+
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Run it</span></div>
+    <p>Stop SLAM and RViz (<kbd>Ctrl</kbd>+<kbd>C</kbd>). Restart Gazebo, so the robot stands at the start.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 launch intelligentbot_navigation localization.launch.py map:=warehouse</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>rviz2 -d ~/rover_ws/src/intelligentbot/intelligentbot_navigation/rviz/nav.rviz --ros-args -p use_sim_time:=true</code></pre></div>
+    <p>The blue arrows are the guesses. Drive: they come together. Your own map? <code>map:=my_map</code>.</p>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Kidnap the robot</span></div>
+    <p>Drag it somewhere else in Gazebo. Now the red LiDAR dots don't fit the walls. Click <b>2D Pose Estimate</b> in RViz, click where the robot really is, and pull the arrow the way it looks.</p>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Put it in order</span></div>
+    <div class="game" data-widget="order"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>Starting on a saved map</b></div><ol><li>Start the robot</li><li>Load the map</li><li>Start AMCL</li><li>Tell it roughly where it is</li><li>Drive until the guesses agree</li></ol></div>
+
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Map the warehouse</b></td><td>No grey left in any aisle</td><td>Grey shelves are fine: the LiDAR can't look inside</td></tr><tr><td><b>Check your map</b></td><td>Load it again and the LiDAR fits the walls everywhere</td><td>Drive one lap in RViz</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td><b>No map received</b></td><td>SLAM has no LiDAR or no TF</td><td><code>ros2 topic hz /scan</code>; is Gazebo playing?</td></tr><tr><td><code>Timestamp … earlier than all the data</code></td><td>One program uses real time, the other Gazebo time</td><td><code>use_sim_time:=true</code> everywhere in simulation</td></tr><tr><td>The map turns with the robot</td><td>Fixed Frame is wrong</td><td>Set it to <code>map</code></td></tr><tr><td>The map file isn't found</td><td>Not installed yet</td><td><code>colcon build</code> after saving</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 11</b></div><div class="kc-q" data-a="1"><p>Which part repairs wheel drift?</p><div class="kc-opts"><button><code>odom → base_footprint</code></button><button><code>map → odom</code></button><button>the URDF</button></div><div class="kc-why">SLAM and AMCL move the whole odom frame.</div></div><div class="kc-q" data-a="1"><p>You already have a good map. What do you run?</p><div class="kc-opts"><button>SLAM</button><button>AMCL</button><button>both</button></div><div class="kc-why">SLAM would draw a new one.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR10-maze.html">← Session 10</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR12-nav2.html">Session 12 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

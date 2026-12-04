@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 9: Sensors and Behaviours</title>
+<meta name="description" content="See, feel, avoid obstacles and follow walls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 9 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">👁️</div>
+  <div class="kicker">AMR-Mastery · Session 9 of 14</div>
+  <h1>Sensors and Behaviours</h1>
+  <div class="subtitle">See, feel, avoid obstacles and follow walls.</div>
+  <div class="meta-row"><div class="chip">📡 LiDAR</div><div class="chip">🎥 OpenCV</div><div class="chip">⏱️ 3 h</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Use <strong>LiDAR, IMU and camera</strong> in Python.</li><li>Make the robot <strong>avoid obstacles</strong>.</li><li>Follow a <strong>wall</strong> and drive a <strong>polygon</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Sense, think, act</a><a href="#lab1"><span>Lab 1</span>LiDAR and IMU</a><a href="#lab2"><span>Lab 2</span>Camera and OpenCV</a><a href="#lab3"><span>Lab 3</span>Behaviours</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Sense, think, act</h2>
+<p>Every behaviour is one loop: read the sensors, decide, send a speed. Ten times a second.</p>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: LiDAR and IMU</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 40 min</span><h3>360 distances and one angle</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=qr_maze</code></pre></div>
+    <div class="table-wrap"><table><tr><th>Every sensor needs</th><th>Where</th><th>LiDAR</th></tr><tr><td>1. a sensor on a link</td><td><code>intelligentbot_gazebo.xacro</code></td><td><code>type="gpu_lidar"</code></td></tr><tr><td>2. a system in the world</td><td><code>worlds/qr_maze.sdf</code></td><td><code>ignition-gazebo-sensors-system</code></td></tr><tr><td>3. a bridge to ROS 2</td><td><code>config/bridge.yaml</code></td><td><code>/scan</code></td></tr></table></div>
+    <p>No data? One of the three is missing.</p>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Which ray looks where?</span></div>
+    <div data-widget="scan"></div>
+
+    <p>On IntelligentBot ray 0 looks <b>forward</b> and the numbers go <b>anticlockwise</b>: 90 is left, 180 back, 270 right.</p>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Read the walls</span></div>
+    <div class="table-wrap"><table><tr><th>Idea</th><th>Python</th></tr><tr><td>15° to each side</td><td><code>range(-width, width+1)</code></td></tr><tr><td>Skip rays that hit nothing (∞)</td><td><code>if math.isfinite(r)</code></td></tr><tr><td>Keep the nearest</td><td><code>min(...)</code></td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 read_lidar.py (part)</div><pre><code>def nearest(ranges, centre, width=15):
+    """Nearest hit within +-width degrees. Rays that hit nothing are inf."""
+    rays = [ranges[(centre + i) % len(ranges)] for i in range(-width, width + 1)]
+    return min((r for r in rays if math.isfinite(r)), default=math.inf)</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts read_lidar</code></pre></div>
+    <p>Why not the average? One ray of ∞ makes the whole average ∞.</p>
+  </div>
+  <div class="step" id="a4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Read the turn</span></div>
+    <p>The IMU gives a quaternion. You want one angle, the yaw:</p>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>a = 2 (wz + xy)</td><td><code>a = 2*(q.w*q.z + q.x*q.y)</code></td></tr><tr><td>b = 1 − 2 (y² + z²)</td><td><code>b = 1 - 2*(q.y*q.y + q.z*q.z)</code></td></tr><tr><td>ψ = atan2(a, b)</td><td><code>yaw = math.atan2(a, b)</code></td></tr></table></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts read_imu</code></pre></div>
+  </div>
+  <div class="step" id="a5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">See it in RViz</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>cd ~/rover_ws/src/intelligentbot/intelligentbot_description
+rviz2 -d rviz/sim.rviz --ros-args -p use_sim_time:=true</code></pre></div>
+    <figure class="figure-card"><img src="images/intelligentbot/rviz_sim.png" alt="LiDAR hits in red, and the camera picture." loading="lazy"><figcaption>LiDAR hits in red, and the camera picture.</figcaption></figure>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Camera and OpenCV</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>Find a colour, read a code</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">From ROS to OpenCV</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 read_camera.py (part)</div><pre><code>    def on_image(self, msg):
+        frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        cv2.imshow('camera', frame)
+        cv2.waitKey(1)</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts read_camera</code></pre></div>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Find a colour</span></div>
+    <div data-widget="hsv"></div>
+
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Read a QR code</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts detect_qr</code></pre></div>
+    <figure class="figure-card"><img src="images/intelligentbot/qr.png" alt="The code, its box and its text: left." loading="lazy"><figcaption>The code, its box and its text: left.</figcaption></figure>
+    <div class="cmd file"><div class="cmd-h">📄 detect_qr.py (part)</div><pre><code>        for code in decode(frame):
+            box = np.array(code.polygon)
+            x, y = box.mean(axis=0).astype(int).tolist()
+            cv2.polylines(frame, [box], True, (0, 255, 0), 2)
+            cv2.circle(frame, (x, y), 6, (0, 0, 255), -1)                  # centre of the code
+            cv2.circle(frame, (msg.width // 2, y), 8, (0, 255, 255), 2)    # centre of the image
+            cv2.putText(frame, code.data.decode(), (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)</code></pre></div>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Behaviours</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 60 min</span><h3>Now the robot decides</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Avoid obstacles</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=warehouse</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts obstacle_avoidance</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 obstacle_avoidance.py (part)</div><pre><code>    def on_scan(self, msg):
+        front, left, right = (nearest(msg.ranges, a, 30) for a in (0, 60, 300))
+        if front &gt; 0.6:
+            self.turn = 0.0
+        elif front &lt; 0.45 and self.turn == 0.0:
+            self.turn = 0.8 if left &gt; right else -0.8    # choose once, then keep turning that way
+        cmd = Twist()
+        cmd.linear.x = 0.0 if self.turn else 0.2
+        cmd.angular.z = self.turn
+        self.pub.publish(cmd)</code></pre></div>
+    <p>Two limits, 0.45 and 0.6, not one. With a single limit it would shake between driving and turning.</p>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Follow a wall: feel it first</span></div>
+    <div data-amr="wall"></div>
+
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Follow a wall: two rays are enough</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>a = ray at 45°, b = ray at 90°</td><td><code>a, b = nearest(45), nearest(90)</code></td></tr><tr><td>α = atan2(a cos 45° − b, a sin 45°)</td><td><code>atan2(a*cos(pi/4) - b, a*sin(pi/4))</code></td></tr><tr><td>distance = b cos α</td><td><code>b*math.cos(angle)</code></td></tr><tr><td>ω = 1.5 (distance − target) + 1.5 α</td><td><code>1.5*(distance - target) + 1.5*angle</code></td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 wall_follower.py (part)</div><pre><code>    def on_scan(self, msg):
+        cmd = Twist()
+        if nearest(msg.ranges, 0, 20) &lt; self.target + 0.1:
+            cmd.angular.z = -0.8                         # corner: turn right
+        elif nearest(msg.ranges, 90, 20) &gt; 2 * self.target:
+            cmd.linear.x = 0.2                           # the wall ends: drive an arc around the corner
+            cmd.angular.z = 0.2 / self.target
+        else:
+            distance, angle = wall_on_left(msg.ranges)
+            cmd.linear.x = 0.2
+            cmd.angular.z = 1.5 * (distance - self.target) + 1.5 * angle
+            cmd.angular.z = max(-0.8, min(0.8, cmd.angular.z))
+        self.pub.publish(cmd)</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts wall_follower</code></pre></div>
+    <p>Drive it close to a wall first, with the wall on its left.</p>
+  </div>
+  <div class="step" id="c4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Drive a polygon</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts polygon --ros-args -p sides:=3 -p length:=0.6</code></pre></div>
+    <p>The same idea as the turtle in session 3. Only the topic names changed.</p>
+    <div class="cmd file"><div class="cmd-h">📄 polygon.py (part)</div><pre><code>    def on_odom(self, msg):
+        p, yaw = msg.pose.pose.position, yaw_of(msg.pose.pose.orientation)
+        if self.start is None:
+            self.start, self.heading = p, yaw if self.heading is None else self.heading
+        error = math.atan2(math.sin(self.heading - yaw), math.cos(self.heading - yaw))
+        cmd = Twist()
+
+        if self.done == self.sides:
+            pass                                                     # finished: stay still
+        elif self.turning:
+            cmd.angular.z = max(-0.8, min(0.8, 2.0 * error))
+            if abs(error) &lt; 0.01:
+                self.turning, self.start = False, p
+                self.done += 1
+                self.get_logger().info(f'side {self.done} of {self.sides}')
+        else:
+            left = self.length - math.hypot(p.x - self.start.x, p.y - self.start.y)
+            cmd.linear.x = max(0.03, min(0.2, left))
+            cmd.angular.z = 2.0 * error
+            if left &lt; 0.005:
+                self.turning = True
+                self.heading += 2 * math.pi / self.sides
+        self.pub.publish(cmd)</code></pre></div>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Half a LiDAR</b></td><td>Obstacle avoidance still works when the LiDAR only sees the front 180°</td><td>In <code>intelligentbot_gazebo.xacro</code>: <code>min_angle</code> −1.57, <code>max_angle</code> 1.57. Now ray 0 looks right, so every index changes</td></tr><tr><td><b>Wall all the way round</b></td><td>One full lap of the warehouse, and it finds the wall again if you move the robot away</td><td>No wall within 1 m? Drive forward until there is one</td></tr><tr><td><b>Draw it in RViz</b></td><td>The polygon appears as a line in RViz</td><td>Publish a <code>visualization_msgs/Marker</code> of type <code>LINE_STRIP</code>; add one point per odometry message</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td><code>/scan</code> is empty</td><td>Gazebo is paused</td><td>Press play</td></tr><tr><td><code>Library QUIRC is not linked</code></td><td>Ubuntu's OpenCV can't read QR codes</td><td>Use <code>pyzbar</code>, as in <code>detect_qr.py</code></td></tr><tr><td>It turns the wrong way</td><td>Left is +, right is −</td><td>Check the sign of <code>angular.z</code></td></tr><tr><td>Two programs fight</td><td>Both publish <code>/cmd_vel</code></td><td>Stop the first one</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 9</b></div><div class="kc-q" data-a="2"><p>360 rays, anticlockwise, 0 is the front. Which ray looks right?</p><div class="kc-opts"><button>90</button><button>180</button><button>270</button></div><div class="kc-why">Three quarters of the way round.</div></div><div class="kc-q" data-a="1"><p>Angle gain 0 in the wall follower gives…</p><div class="kc-opts"><button>a smooth line</button><button>a swinging robot</button><button>no movement</button></div><div class="kc-why">It only reacts when it is already too close or too far.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR08-gazebo.html">← Session 8</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR10-maze.html">Session 10 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

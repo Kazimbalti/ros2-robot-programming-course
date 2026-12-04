@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 12: Nav2, Patrol and Docking</title>
+<meta name="description" content="Click a goal and the robot drives there. Then it patrols all day and charges itself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 12 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🚚</div>
+  <div class="kicker">AMR-Mastery · Session 12 of 14</div>
+  <h1>Nav2, Patrol and Docking</h1>
+  <div class="subtitle">Click a goal and the robot drives there. Then it patrols all day and charges itself.</div>
+  <div class="meta-row"><div class="chip">🧭 Nav2</div><div class="chip">🔋 Docking</div><div class="chip">⏱️ 3 h</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Explain <strong>planner, controller and costmap</strong>.</li><li>Tune <strong>Nav2</strong>.</li><li>Program a <strong>patrol</strong> that docks by itself.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Two brains: one plans, one drives</a><a href="#lab1"><span>Lab 1</span>Drive to a goal</a><a href="#lab2"><span>Lab 2</span>Patrol</a><a href="#lab3"><span>Lab 3</span>Dock and charge</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Two brains: one plans, one drives</h2>
+
+<div class="mermaid">flowchart LR
+G["🎯 goal"] --> BT["behaviour tree<br/>the boss"]
+BT --> P["planner<br/>route on the whole map"]
+P --> C["controller<br/>follows it, 20 × a second"]
+C -->|/cmd_vel| R["🤖"]
+BT -->|stuck?| B["wait, reverse, turn"]
+</div>
+
+<div data-widget="planner"></div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Drive to a goal</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 40 min</span><h3>Three launch files</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=warehouse</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 launch intelligentbot_navigation localization.launch.py</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 launch intelligentbot_navigation navigation.launch.py</code></pre></div>
+    <p>Click <b>Nav2 Goal</b> in RViz, click a free place, pull the arrow.</p>
+    <figure class="figure-card"><img src="images/intelligentbot/nav2.png" alt="The route in green. The coloured zone around walls costs more, so the robot keeps away." loading="lazy"><figcaption>The route in green. The coloured zone around walls costs more, so the robot keeps away.</figcaption></figure>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Surprise it</span></div>
+    <p>In Gazebo, put a box on its route while it drives. It plans again every second.</p>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Costmaps</span></div>
+    <div class="table-wrap"><table><tr><th></th><th>Global</th><th>Local</th></tr><tr><td>Size</td><td>the whole map</td><td>3 × 3 m around the robot</td></tr><tr><td>Used by</td><td>planner</td><td>controller</td></tr><tr><td>Updated</td><td>once a second</td><td>10 times a second</td></tr></table></div>
+    <p><b>Inflation</b> makes walls fat, so the route keeps its distance. Try <code>inflation_radius</code> 0.15 and 0.6 in <code>nav2.yaml</code>: what happens in a narrow aisle?</p>
+  </div>
+  <div class="step" id="a4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Tune the driver</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 nav2.yaml (part)</div><pre><code>      desired_linear_vel: 0.3
+      lookahead_dist: 0.4             # smaller = closer to the route
+      use_velocity_scaled_lookahead_dist: false
+      use_rotate_to_heading: true
+      rotate_to_heading_angular_vel: 1.0
+      rotate_to_heading_min_angle: 0.785</code></pre></div><div class="table-wrap"><table><tr><th>You see</th><th>Change</th></tr><tr><td>It cuts corners</td><td>smaller <code>lookahead_dist</code></td></tr><tr><td>It swings left and right</td><td>bigger <code>lookahead_dist</code></td></tr><tr><td>It stops short of the goal</td><td>smaller <code>xy_goal_tolerance</code></td></tr><tr><td>It scrapes shelves</td><td>bigger <code>inflation_radius</code></td></tr></table></div>
+  </div>
+  <div class="step" id="a5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">The boss: a behaviour tree</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 navigate.xml</div><pre><code>&lt;root main_tree_to_execute="MainTree"&gt;
+  &lt;BehaviorTree ID="MainTree"&gt;
+    &lt;RecoveryNode number_of_retries="3" name="NavigateRecovery"&gt;
+      &lt;!-- Normal work: a new route every second, and follow it --&gt;
+      &lt;PipelineSequence name="NavigateWithReplanning"&gt;
+        &lt;RateController hz="1.0"&gt;
+          &lt;ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/&gt;
+        &lt;/RateController&gt;
+        &lt;FollowPath path="{path}" controller_id="FollowPath"/&gt;
+      &lt;/PipelineSequence&gt;
+      &lt;!-- Stuck: wait, reverse, look around, then try again --&gt;
+      &lt;Sequence name="Recovery"&gt;
+        &lt;Wait wait_duration="2"/&gt;
+        &lt;BackUp backup_dist="0.20" backup_speed="0.10"/&gt;
+        &lt;Spin spin_dist="1.57"/&gt;
+      &lt;/Sequence&gt;
+    &lt;/RecoveryNode&gt;
+  &lt;/BehaviorTree&gt;
+&lt;/root&gt;</code></pre></div><p>Read it from top to bottom. First branch: plan and follow. If that fails, second branch: wait, reverse, look around. Three tries, then it gives up.</p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Patrol</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 40 min</span><h3>Goals from Python</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">A list of places</span></div>
+    <p><b>Publish Point</b> in RViz shows the x and y of any place: click it and watch <code>ros2 topic echo /clicked_point</code>.</p>
+    <div class="cmd file"><div class="cmd-h">📄 patrol.py (part)</div><pre><code>#            x     y     yaw
+WAYPOINTS = [(2.4,  2.4,  0.0), (5.7,  2.4, -1.57), (5.4, -2.3, 3.14), (2.9, -0.3, 3.14)]
+PRE_DOCK = (-0.6, 0.0, 3.14)                         # 0.8 m in front of the dock, looking at it</code></pre></div>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Send them</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 patrol.py (part)</div><pre><code>    def patrol(self):
+        self.followWaypoints([self.pose(*w) for w in WAYPOINTS])
+        while not self.isTaskComplete():
+            if self.battery &lt;= 20:
+                self.info('Battery low: going to the dock')
+                self.cancelTask()
+                time.sleep(1.0)                      # Nav2 needs a moment to stop
+                return</code></pre></div>
+    <p>A yaw angle must become a quaternion:</p>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>q<sub>z</sub> = sin(ψ ÷ 2)</td><td><code>p.pose.orientation.z = math.sin(yaw/2)</code></td></tr><tr><td>q<sub>w</sub> = cos(ψ ÷ 2)</td><td><code>p.pose.orientation.w = math.cos(yaw/2)</code></td></tr></table></div>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Run it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 4</div><pre><code>ros2 run intelligentbot_scripts patrol --ros-args -p use_sim_time:=true</code></pre></div>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Dock and charge</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 50 min</span><h3>Nav2 gets close, the camera does the rest</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Why not only Nav2?</span></div>
+    <p>Nav2 stops within 10 cm. A charger needs 3 cm. So: Nav2 to a place 80 cm in front, then follow the QR sign.</p>
+    <div data-amr="dock"></div>
+
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Maths beside code</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>where is the sign? −1 … 1</td><td><code>(left + width/2) / (msg.width/2) - 1</code></td></tr><tr><td>turn towards it: ω = −0.6 · e</td><td><code>self.drive(w=-0.6*self.qr)</code></td></tr><tr><td>stop at 25 cm</td><td><code>while self.front > 0.25</code></td></tr></table></div>
+    <div class="cmd file"><div class="cmd-h">📄 patrol.py (part)</div><pre><code>    def dock(self):
+        while self.qr is None or abs(self.qr) &gt; 0.03:            # 1. turn until the sign is in the middle
+            self.drive(w=0.3 if self.qr is None else -0.6 * self.qr)
+        while self.front &gt; 0.25:                                 # 2. drive in, keep it in the middle
+            self.drive(v=0.08, w=-0.6 * (self.qr or 0.0))
+        self.drive()
+        self.info(f'Docked, {self.front:.2f} m from the wall')
+
+    def undock(self):
+        while self.front &lt; 0.7:
+            self.drive(v=-0.1)
+        self.drive()</code></pre></div>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Empty the battery</span></div>
+    <p>The patrol is running? Tell it the battery is low:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 5</div><pre><code>ros2 topic pub -1 /battery_status std_msgs/msg/Int32 '{data: 15}'</code></pre></div>
+    <div class="out"><div class="out-h">✅ Terminal 4</div><pre>Battery low: going to the dock
+Navigating to goal: -0.6 0.0...
+Docked, 0.25 m from the wall</pre></div>
+    <figure class="figure-card"><img src="images/intelligentbot/docked.png" alt="Docked: 25 cm between the LiDAR and the sign." loading="lazy"><figcaption>Docked: 25 cm between the LiDAR and the sign.</figcaption></figure>
+    <p>Charged:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 5</div><pre><code>ros2 topic pub -1 /battery_status std_msgs/msg/Int32 '{data: 100}'</code></pre></div>
+    <p>It backs out and goes on with its patrol.</p>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Three goals</b></td><td>The robot reaches three places you click</td><td>Arrow direction = how it stands at the end</td></tr><tr><td><b>Your own dock</b></td><td>It parks in the dock you drew in session 5</td><td>Put your STL in a model like <code>qr_dock</code> and change the pose in <code>warehouse.sdf</code></td></tr><tr><td><b>A battery that empties</b></td><td>A new node counts down from 100 while the robot drives and charges it in the dock</td><td>Publish <code>Int32</code> on <code>/battery_status</code> once a second</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td><b>Nav2 Goal</b> does nothing</td><td>Nav2 is still starting, or AMCL has no pose</td><td>Wait for <code>Managed nodes are active</code></td></tr><tr><td><code>detected collision ahead</code></td><td>The aisle is narrower than it looks</td><td>A wider way, or a smaller inflation</td></tr><tr><td>It drives, but the new goal is ignored</td><td>It was sent while the old one was stopping</td><td>Wait a second after <code>cancelTask()</code>, as in <code>patrol.py</code></td></tr><tr><td>It turns for ever in front of the dock</td><td>The sign isn't in the picture</td><td>Look at it: <code>detect_qr</code></td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 12</b></div><div class="kc-q" data-a="1"><p>Who avoids a box that wasn't on the map?</p><div class="kc-opts"><button>only the planner</button><button>the LiDAR layer in the costmaps</button><button>AMCL</button></div><div class="kc-why">Both costmaps add what the LiDAR sees.</div></div><div class="kc-q" data-a="1"><p>A pre-dock pose is…</p><div class="kc-opts"><button>the dock itself</button><button>a place in front of the dock, looking at it</button><button>the start of the map</button></div><div class="kc-why">From there the camera can see the sign.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR11-slam.html">← Session 11</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR13-hardware.html">Session 13 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<robot name="intelligentbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="sim" default="true"/>
+  <xacro:arg name="port" default="/dev/esp32"/>
+  <xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_base.xacro"/>
+  <xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_sensors.xacro"/>
+  <xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_gazebo.xacro"/>
+  <xacro:include filename="$(find intelligentbot_description)/urdf/intelligentbot_ros2control.xacro"/>
+</robot>

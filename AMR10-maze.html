@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 10: Solve a QR Maze</title>
+<meta name="description" content="Build a world with signs, and let the robot find its own way out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 10 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🧭</div>
+  <div class="kicker">AMR-Mastery · Session 10 of 14</div>
+  <h1>Solve a QR Maze</h1>
+  <div class="subtitle">Build a world with signs, and let the robot find its own way out.</div>
+  <div class="meta-row"><div class="chip">🧱 Blender</div><div class="chip">🔳 QR codes</div><div class="chip">⏱️ 2 h 30</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Build your own <strong>world</strong>.</li><li>Write a <strong>state machine</strong>.</li><li>Use <strong>three sensors together</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>The robot obeys signs</a><a href="#lab1"><span>Lab 1</span>Run it</a><a href="#lab2"><span>Lab 2</span>Build your own world</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>The robot obeys signs</h2>
+<div data-amr="maze"></div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Run it</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 30 min</span><h3>The finished solution first</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=qr_maze</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts maze_solver</code></pre></div>
+    <figure class="figure-card"><img src="images/intelligentbot/gazebo.png" alt="The sign on the far wall says where to go." loading="lazy"><figcaption>The sign on the far wall says where to go.</figcaption></figure>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>[INFO] [maze_solver]: QR says: left
+[INFO] [maze_solver]: QR says: right
+[INFO] [maze_solver]: QR says: stop
+[INFO] [maze_solver]: Maze solved!</pre></div>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Three states</span></div>
+    <div class="mermaid">stateDiagram-v2
+[*] --> FORWARD
+FORWARD --> TURNING: wall closer than 0.45 m, sign says left or right
+TURNING --> FORWARD: IMU says the turn is done
+FORWARD --> STOPPED: sign says stop
+</div>
+    <div data-amr="match" data-title="Which sensor answers?"><ul><li>What does the sign say? | camera</li><li>Am I close enough? | LiDAR</li><li>Have I turned 90°? | IMU</li></ul></div>
+
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Read the brain</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>e = target − yaw</td><td><code>error = self.target - self.yaw</code></td></tr><tr><td>keep e between −π and π</td><td><code>math.atan2(math.sin(error), math.cos(error))</code></td></tr><tr><td>ω = 2 e</td><td><code>cmd.angular.z = 2.0 * error</code></td></tr></table></div>
+    <div class="cmd file"><div class="cmd-h">📄 maze_solver.py (part)</div><pre><code>    def loop(self):
+        if self.yaw is None:
+            return
+        cmd = Twist()
+        error = self.target - self.yaw
+        error = math.atan2(math.sin(error), math.cos(error))
+
+        if self.state == 'FORWARD':
+            if self.front &gt; 0.45:
+                cmd.linear.x = 0.2
+                cmd.angular.z = 2.0 * error          # keep the heading straight
+            elif self.order == 'stop':
+                self.state = 'STOPPED'
+                self.get_logger().info('Maze solved!')
+            elif self.order:
+                self.target += TURN[self.order]
+                self.state = 'TURNING'
+        elif self.state == 'TURNING':
+            cmd.angular.z = max(-0.8, min(0.8, 2.0 * error))
+            if abs(error) &lt; 0.03:
+                self.state, self.order, self.front = 'FORWARD', None, math.inf
+
+        self.pub.publish(cmd)</code></pre></div>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Build your own world</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 60 min</span><h3>Signs and walls</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Make a sign</span></div>
+    <p>A Gazebo model is a folder:</p>
+    <div class="cmd file"><div class="cmd-h">📄 models/qr_left</div><pre><code>qr_left/
+├── model.config           its name
+├── model.sdf              its shape
+└── materials/qr_left.png  its picture</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws/src/intelligentbot/intelligentbot_description/models
+cp -r qr_left qr_hello &amp;&amp; cd qr_hello
+rm materials/qr_left.png
+qrencode -s 24 -m 2 -o materials/qr_hello.png hello
+sed -i 's/qr_left/qr_hello/g' model.sdf model.config</code></pre></div>
+    <p>Give every picture its <b>own name</b>. Gazebo remembers pictures by name.</p>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw walls in Blender</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws/src/intelligentbot/intelligentbot_description/models
+mkdir -p my_maze/meshes
+sed 's/qr_left/my_maze/' qr_left/model.config &gt; my_maze/model.config</code></pre></div>
+    <ol><li>Start with the cube. <kbd>N</kbd>: size 4 × 4 × 0.1, Z −0.05.</li><li><kbd>Ctrl</kbd>+<kbd>A</kbd> → <b>Rotation &amp; Scale</b>.</li><li><kbd>Tab</kbd>. <kbd>Ctrl</kbd>+<kbd>R</kbd> cuts: 0.1 from each edge, and where you want walls.</li><li><kbd>3</kbd>, select the thin strips, <kbd>E</kbd>, type <code>0.4</code>: walls.</li><li><b>File → Export → Collada</b>, tick <b>Selection Only</b>, save as <code>models/my_maze/meshes/my_maze.dae</code>.</li></ol>
+    <div class="cmd file"><div class="cmd-h">📄 models/my_maze/model.sdf</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;sdf version="1.8"&gt;
+  &lt;model name="my_maze"&gt;
+    &lt;static&gt;true&lt;/static&gt;
+    &lt;link name="link"&gt;
+      &lt;visual name="v"&gt;
+        &lt;geometry&gt;&lt;mesh&gt;&lt;uri&gt;meshes/my_maze.dae&lt;/uri&gt;&lt;/mesh&gt;&lt;/geometry&gt;
+      &lt;/visual&gt;
+      &lt;collision name="c"&gt;
+        &lt;geometry&gt;&lt;mesh&gt;&lt;uri&gt;meshes/my_maze.dae&lt;/uri&gt;&lt;/mesh&gt;&lt;/geometry&gt;
+      &lt;/collision&gt;
+    &lt;/link&gt;
+  &lt;/model&gt;
+&lt;/sdf&gt;</code></pre></div>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Put them in a world</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws/src/intelligentbot/intelligentbot_description/worlds
+cp empty.sdf my_world.sdf</code></pre></div>
+    <p>Above <code>&lt;/world&gt;</code>:</p>
+    <div class="cmd file"><div class="cmd-h">📄 my_world.sdf (add)</div><pre><code>&lt;include&gt;
+  &lt;uri&gt;model://my_maze&lt;/uri&gt;
+&lt;/include&gt;
+&lt;include&gt;
+  &lt;uri&gt;model://qr_hello&lt;/uri&gt;
+  &lt;pose&gt;1.89 0 0.16 0 0 0&lt;/pose&gt;
+&lt;/include&gt;</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws
+colcon build --symlink-install --packages-select intelligentbot_description
+source install/setup.bash
+ros2 launch intelligentbot_description gazebo.launch.py world:=my_world</code></pre></div>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Your maze</b></td><td>The robot solves a maze with at least five signs</td><td>Copy signs, change their <code>&lt;pose&gt;</code></td></tr><tr><td><b>There and back</b></td><td>It reads “destination”, turns round, follows other signs out and stops at the entrance</td><td>A new state <code>EXIT</code>; stop when the odometry is less than 0.3 m from the start</td></tr><tr><td><b>Dead end</b></td><td>A wall without a sign makes it turn round instead of waiting for ever</td><td>Count the seconds in front of the wall</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>All signs show the same picture</td><td>Two pictures have the same name</td><td>Rename the file <b>and</b> the line in <code>model.sdf</code></td></tr><tr><td>It misses a sign</td><td>Too fast, or a blurry picture</td><td>Drive slower; bigger code</td></tr><tr><td>It turns the wrong way</td><td>An old picture was still waiting</td><td>Queue size 1 in <code>create_subscription</code></td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 10</b></div><div class="kc-q" data-a="1"><p>Why does the IMU decide when the turn is over, not a timer?</p><div class="kc-opts"><button>It is faster</button><button>Wheels slip; a timer can't know</button><button>A timer is not allowed</button></div><div class="kc-why">Measure, don't guess.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR09-sensors.html">← Session 9</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR11-slam.html">Session 11 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

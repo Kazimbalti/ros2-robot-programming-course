@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 3: Parameters, Services and Your Own Messages</title>
+<meta name="description" content="Change a node while it runs, ask questions, and draw any polygon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 3 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">📮</div>
+  <div class="kicker">AMR-Mastery · Session 3 of 14</div>
+  <h1>Parameters, Services and Your Own Messages</h1>
+  <div class="subtitle">Change a node while it runs, ask questions, and draw any polygon.</div>
+  <div class="meta-row"><div class="chip">⚙️ Parameters</div><div class="chip">📞 Services</div><div class="chip">⏱️ 2 h 30</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Change a node with <strong>parameters</strong>.</li><li>Ask for something with a <strong>service</strong>.</li><li>Make your own <strong>message and service</strong>.</li><li>Use <strong>feedback</strong> to draw exactly.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Three ways to talk</a><a href="#lab1"><span>Lab 1</span>Parameters</a><a href="#lab2"><span>Lab 2</span>Draw a polygon</a><a href="#lab3"><span>Lab 3</span>Services</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Three ways to talk</h2>
+<div class="table-wrap"><table><tr><th></th><th>Use it for</th><th>Like</th></tr><tr><td><b>Topic</b></td><td>a stream of data</td><td>radio</td></tr><tr><td><b>Service</b></td><td>a question with an answer</td><td>a phone call</td></tr><tr><td><b>Parameter</b></td><td>a setting</td><td>a volume knob</td></tr></table></div>
+<div class="game" data-widget="sort" data-cats="Topic|Service|Parameter"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>Topic, service or parameter?</b></div><ul><li data-cat="0">LiDAR scans</li><li data-cat="1">Spawn a turtle</li><li data-cat="2">Top speed</li><li data-cat="0">Wheel speed, 50 times a second</li><li data-cat="1">Save the map now</li><li data-cat="2">Number of sides</li></ul></div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Parameters</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 20 min</span><h3>Turn the knob while it runs</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Read the code</span></div>
+    <div class="table-wrap"><table><tr><th>Line</th><th>Means</th></tr><tr><td><code>declare_parameter</code></td><td>this knob exists; here is its first value</td></tr><tr><td><code>get_parameter(…).value</code></td><td>read it <b>now</b></td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 circle.py (part)</div><pre><code>class Circle(Node):
+    def __init__(self):
+        super().__init__('circle')
+        self.declare_parameter('speed', 2.0)
+        self.declare_parameter('turn', 1.0)
+        self.pub = self.create_publisher(Twist, 'turtle1/cmd_vel', 10)
+        self.create_timer(0.1, self.on_timer)
+
+    def on_timer(self):
+        cmd = Twist()
+        cmd.linear.x = self.get_parameter('speed').value      # read every time: you can change it live
+        cmd.angular.z = self.get_parameter('turn').value
+        self.pub.publish(cmd)</code></pre></div>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Turn it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 run turtlesim turtlesim_node</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run turtle_lab circle --ros-args -p speed:=1.0</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 param list /circle
+ros2 param set /circle turn 3.0</code></pre></div>
+    <p>The circle shrinks at once, without a restart.</p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Draw a polygon</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 40 min</span><h3>Measure, don't guess</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Why a timer is not enough</span></div>
+    <p>“Drive for 2 seconds” gives a different length every time. So measure the distance, and stop when it is right.</p>
+    <div data-widget="gotogoal"></div>
+
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Maths beside code</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>way left = length − √(Δx² + Δy²)</td><td><code>left = length - math.hypot(dx, dy)</code></td></tr><tr><td>turn at each corner = 360° ÷ sides</td><td><code>heading += 2*math.pi/sides</code></td></tr><tr><td>error, always between −180° and 180°</td><td><code>atan2(sin(e), cos(e))</code></td></tr><tr><td>speed = gain × error</td><td><code>cmd.angular.z = 4.0*error</code></td></tr></table></div>
+    <div class="cmd file"><div class="cmd-h">📄 polygon.py (part)</div><pre><code>    def on_pose(self, pose):
+        if self.start is None:
+            self.start, self.heading = pose, pose.theta
+        cmd = Twist()
+        error = math.atan2(math.sin(self.heading - pose.theta), math.cos(self.heading - pose.theta))
+        left = self.length - math.hypot(pose.x - self.start.x, pose.y - self.start.y)
+
+        if self.done == self.sides:
+            return
+        if self.turning:
+            cmd.angular.z = 4.0 * error
+            if abs(error) &lt; 0.002:
+                self.turning, self.start = False, pose
+                self.done += 1
+        elif left &gt; 0.01:
+            cmd.linear.x = min(1.5, 2.0 * left)
+        else:
+            self.turning = True
+            self.heading += 2 * math.pi / self.sides
+        self.pub.publish(cmd)</code></pre></div>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Run it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 service call /reset std_srvs/srv/Empty
+ros2 run turtle_lab polygon --ros-args -p sides:=6 -p length:=1.5</code></pre></div>
+    <figure class="figure-card"><img src="images/intelligentbot/hexagon.png" alt="A hexagon that closes: the last corner meets the first." loading="lazy"><figcaption>A hexagon that closes: the last corner meets the first.</figcaption></figure>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Services</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 40 min</span><h3>Ask, and get an answer</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Call one by hand</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>ros2 service list
+ros2 service call /spawn turtlesim/srv/Spawn '{x: 2.0, y: 2.0, name: anna}'</code></pre></div>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Call it from Python</span></div>
+    <p>This node spawns a turtle every second and removes the oldest:</p>
+    <div class="cmd file"><div class="cmd-h">📄 spawner.py (part)</div><pre><code>class Spawner(Node):
+    """A new turtle every second. When there are more than five, the oldest goes."""
+
+    def __init__(self):
+        super().__init__('spawner')
+        self.turtles = []
+        self.spawn = self.create_client(Spawn, 'spawn')
+        self.kill = self.create_client(Kill, 'kill')
+        self.spawn.wait_for_service()
+        self.create_timer(1.0, self.on_timer)
+
+    def on_timer(self):
+        place = Spawn.Request(x=random.uniform(1, 10), y=random.uniform(1, 10))
+        self.spawn.call_async(place).add_done_callback(self.on_spawned)
+        if len(self.turtles) &gt; 5:
+            self.kill.call_async(Kill.Request(name=self.turtles.pop(0)))
+
+    def on_spawned(self, future):
+        self.turtles.append(future.result().name)
+        self.get_logger().info(f'{self.turtles}')</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>ros2 run turtle_lab spawner</code></pre></div>
+    <p><code>call_async</code> doesn't wait. The answer arrives later, in <code>on_spawned</code>.</p>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Make your own message and service</span></div>
+    <p>They need their own package. A line <code>---</code> separates question and answer:</p>
+    <div class="cmd file"><div class="cmd-h">📄 msg/TwoInt.msg</div><pre><code>int32 a
+int32 b</code></pre></div><div class="cmd file"><div class="cmd-h">📄 srv/ComputeArea.srv</div><pre><code>float64 length
+float64 width
+---
+float64 area</code></pre></div><div class="cmd file"><div class="cmd-h">📄 CMakeLists.txt</div><pre><code>cmake_minimum_required(VERSION 3.8)
+project(turtle_interfaces)
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/TwoInt.msg"
+  "srv/ComputeArea.srv")
+ament_package()</code></pre></div>
+  </div>
+  <div class="step" id="c4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Use them</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 run turtle_lab area_server</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run turtle_lab area_client</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>Area: 15.0</pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 run turtle_lab number_publisher</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 4</div><pre><code>ros2 run turtle_lab number_subscriber</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>[INFO] [number_subscriber]: 1 + 2 = 3</pre></div>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Polygon artist</b></td><td>It draws a triangle, a square and a hexagon, one after another</td><td>A list of sides, and <code>/turtle1/teleport_absolute</code> between them</td></tr><tr><td><b>Spawn and destroy</b></td><td>A new turtle every second; each one lives two seconds</td><td>Change <code>spawner.py</code></td></tr><tr><td><b>Follow me</b></td><td>A second turtle follows the one you drive, and its pen changes colour</td><td><code>atan2</code> to the other pose, and <code>/turtle2/set_pen</code></td></tr><tr><td><b>Catch them all</b></td><td>Your turtle catches every new turtle without help</td><td><a href="L06-launch-project.html">Lecture 6</a> builds it step by step</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td><code>turtle_interfaces</code> not found</td><td>Built, but not loaded</td><td><code>source install/setup.bash</code></td></tr><tr><td>The program hangs at a service</td><td>The server isn't running</td><td><code>ros2 service list</code></td></tr><tr><td><code>parameter not declared</code></td><td>Set before it was declared</td><td>Add <code>declare_parameter</code> in <code>__init__</code></td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 3</b></div><div class="kc-q" data-a="1"><p>Where do your own messages live?</p><div class="kc-opts"><button>In the Python package</button><button>In a separate CMake package</button><button>In <code>setup.py</code></button></div><div class="kc-why">Python packages can't generate message code.</div></div><div class="kc-q" data-a="1"><p>A square needs which turn at each corner?</p><div class="kc-opts"><button>45°</button><button>90°</button><button>120°</button></div><div class="kc-why">360 ÷ 4.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR02-ros-topics.html">← Session 2</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR04-plan.html">Session 4 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

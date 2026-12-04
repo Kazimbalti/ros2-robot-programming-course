@@ -1,0 +1,23 @@
+amcl:
+  ros__parameters:
+    global_frame_id: map
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    scan_topic: scan
+    robot_model_type: nav2_amcl::DifferentialMotionModel
+    laser_model_type: likelihood_field
+    laser_max_range: 12.0
+    min_particles: 500
+    max_particles: 2000
+    # Update after this much movement
+    update_min_d: 0.1
+    update_min_a: 0.1
+    # How much the odometry drifts: higher = trust the LiDAR more
+    alpha1: 0.2
+    alpha2: 0.2
+    alpha3: 0.2
+    alpha4: 0.2
+    transform_tolerance: 1.0
+    # Where the robot starts on the map
+    set_initial_pose: true
+    initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}

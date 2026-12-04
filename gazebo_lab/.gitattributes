@@ -1,6 +1,3 @@
-# Linux line endings, also when cloned on Windows (the files run inside Docker)
-* text=auto eol=lf
-*.stl binary
-*.dae text eol=lf
-*.jpg binary
-*.pgm binary
+# Scripts must keep Linux line endings, also when cloned on Windows
+*.py text eol=lf
+*.xacro text eol=lf

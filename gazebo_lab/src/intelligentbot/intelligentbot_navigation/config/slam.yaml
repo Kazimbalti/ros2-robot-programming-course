@@ -1,0 +1,21 @@
+slam_toolbox:
+  ros__parameters:
+    mode: mapping
+    # Frames and topics
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_footprint
+    scan_topic: /scan
+    # Map quality
+    resolution: 0.05                 # one cell = 5 cm
+    max_laser_range: 12.0
+    map_update_interval: 2.0
+    # Add a new scan after this much movement
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.2
+    minimum_time_interval: 0.2
+    # Recognise a place and correct the drift
+    do_loop_closing: true
+    loop_search_maximum_distance: 3.0
+    transform_timeout: 0.2
+    stack_size_to_use: 40000000

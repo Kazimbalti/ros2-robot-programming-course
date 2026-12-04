@@ -1,4 +1,4 @@
-# ROS 2 Humble + Gazebo Sim (Fortress) + FreeCAD + Blender, for Lectures 7 and 8.
+# ROS 2 Humble + Gazebo Sim (Fortress) + FreeCAD + Blender, for Lectures 7 and 8 and AMR-Mastery.
 # Built on the same browser-desktop image as docker.html.
 FROM thinkautonomous/ros2-humble-ubuntu-desktop-vnc:latest
 
@@ -29,8 +29,14 @@ RUN apt-get install -y --no-install-recommends \
 
 RUN apt-get install -y --no-install-recommends freecad blender
 
+# AMR-Mastery (IntelligentBot)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ros-humble-twist-mux ros-humble-joy ros-humble-teleop-twist-joy ros-humble-turtlesim \
+      ros-humble-rplidar-ros ros-humble-v4l2-camera ros-humble-cv-bridge \
+      python3-pyzbar python3-smbus qrencode
+
 # Every new terminal is ready to use
-RUN printf '\nsource /opt/ros/humble/setup.bash\n[ -f /gazebo_ws/install/setup.bash ] && source /gazebo_ws/install/setup.bash\n' >> /etc/bash.bashrc
+RUN printf '\nsource /opt/ros/humble/setup.bash\n[ -f /gazebo_ws/install/setup.bash ] && source /gazebo_ws/install/setup.bash\n[ -e ~/rover_ws ] || ln -s /gazebo_ws ~/rover_ws\n' >> /etc/bash.bashrc
 # No screensaver (it would lock the desktop)
 RUN rm -f /usr/bin/mate-screensaver
 

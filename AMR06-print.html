@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 6: 3D Print It</title>
+<meta name="description" content="Turn your drawing into plastic, and get it right the first time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 6 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🖨️</div>
+  <div class="kicker">AMR-Mastery · Session 6 of 14</div>
+  <h1>3D Print It</h1>
+  <div class="subtitle">Turn your drawing into plastic, and get it right the first time.</div>
+  <div class="meta-row"><div class="chip">🖨️ PrusaSlicer</div><div class="chip">🧵 PLA</div><div class="chip">⏱️ 1 h 30 + printing</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Choose <strong>plastic and settings</strong>.</li><li><strong>Slice</strong> every part the right way up.</li><li>Find out <strong>why a print failed</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Melt a line, then another on top</a><a href="#lab1"><span>Lab 1</span>Choose</a><a href="#lab2"><span>Lab 2</span>Slice the robot</a><a href="#lab3"><span>Lab 3</span>Put it together</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Melt a line, then another on top</h2>
+<p>A printer draws your part in layers of 0.2 mm. A <b>slicer</b> cuts the STL into these layers. Mistakes in the slicer are free, so look there first.</p>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Choose</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 20 min</span><h3>Plastic and settings</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Plastic</span></div>
+    <div class="table-wrap"><table><tr><th>Plastic</th><th>Good for</th><th>Nozzle</th><th>Bed</th></tr><tr><td><b>PLA</b></td><td>your first robot: easy, stiff</td><td>200–220 °C</td><td>60 °C</td></tr><tr><td>PETG</td><td>tougher parts, some heat</td><td>230–250 °C</td><td>80 °C</td></tr><tr><td>ABS</td><td>hot places; needs a closed printer</td><td>230–250 °C</td><td>100 °C</td></tr><tr><td>TPU</td><td>soft parts: tyres</td><td>210–230 °C</td><td>50 °C</td></tr></table></div>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Settings</span></div>
+    <div data-amr="print"></div>
+
+    <p>Walls make a part strong. More infill mostly makes it slow.</p>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Which needs supports?</span></div>
+    <div class="game" data-widget="sort" data-cats="✅ Yes|🧱 Supports"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>Can it print without supports?</b></div><ul><li data-cat="0">A box, open side up</li><li data-cat="1">A box, open side down</li><li data-cat="0">A wall leaning 30°</li><li data-cat="1">A shelf sticking out 40 mm</li><li data-cat="0">A short bridge of 8 mm</li><li data-cat="0">A small round hole in a wall</li></ul></div>
+
+    <p>Up to <b>45°</b> a wall carries itself.</p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Slice the robot</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>One part at a time</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Load and turn</span></div>
+    <p>Open <b>PrusaSlicer</b> (free) and choose your printer. Drag in an STL. <b>Place on face</b> (<kbd>F</kbd>) puts the flat side down.</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>How it lies</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>301 g</td><td>26 h</td></tr><tr><td>Middle lid</td><td>flat</td><td>78 g</td><td>7 h</td></tr><tr><td>Top lid</td><td>upside down</td><td>99 g</td><td>9 h</td></tr><tr><td>Payload plate</td><td>upside down</td><td>105 g</td><td>10 h</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>28 g</td><td>2 h</td></tr></table></div>
+    <p>PLA, 0.2 mm layers, 2 walls, 15% infill, slow speeds. A fast printer takes about a third.</p>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Look at the layers</span></div>
+    <p>Press <b>Slice now</b> and pull the slider on the right. Does any layer start in the air? Add <b>tree supports</b> there only. Supports everywhere cost 72 g and 4 hours more.</p>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Print a test</span></div>
+    <p>Cut the chassis at 5 mm (<kbd>C</kbd>) and print only the bottom. Do the castors and the motor fit? Then print the rest.</p>
+    <div class="table-wrap"><table><tr><th>Hole for</th><th>Draw it</th></tr><tr><td>a screw that passes through</td><td>+0.4 mm</td></tr><tr><td>a screw that bites into plastic</td><td>−0.4 mm</td></tr><tr><td>a part that slides in</td><td>+0.3 mm on each side</td></tr></table></div>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">No printer?</span></div>
+    <p>Send the STL files to a print shop: <em>PLA, 0.2 mm, 3 walls, 15% infill</em>. Ask for one test piece first. Is your printer smaller than 230 mm? Cut the chassis in two halves in the slicer and glue them.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Put it together</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 30 min</span><h3>Before the electronics</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">The order</span></div>
+    <div class="game" data-widget="order"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>Build the body</b></div><ol><li>Screw the motors to their brackets</li><li>Screw the brackets into the chassis</li><li>Push couplings and wheels on</li><li>Screw in the four castors</li><li>Check: all wheels touch a flat table</li><li>Put in the middle lid</li></ol></div>
+
+  </div>
+</div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The first layer doesn't stick</td><td>Nozzle too high, or a greasy bed</td><td>Level the bed; clean it with alcohol</td></tr><tr><td>Corners lift up</td><td>The plastic cools too fast</td><td>Add a <b>brim</b>; no open window</td></tr><tr><td>Thin hairs everywhere</td><td>Nozzle too hot or wet plastic</td><td>5–10 °C cooler; dry the plastic</td></tr><tr><td>Layers shift</td><td>The printer hit something</td><td>Tighten the belts; print slower</td></tr><tr><td>Holes too small</td><td>Normal: plastic spreads</td><td>Draw them 0.4 mm bigger</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 6</b></div><div class="kc-q" data-a="0"><p>You want a stronger bracket. First change…</p><div class="kc-opts"><button>more walls</button><button>80% infill</button><button>thinner layers</button></div><div class="kc-why">Walls carry the load.</div></div><div class="kc-q" data-a="0"><p>How does the chassis lie on the bed?</p><div class="kc-opts"><button>Open side up</button><button>Open side down</button><button>On its side</button></div><div class="kc-why">Then the floor is on the bed and nothing hangs in the air.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR05-cad.html">← Session 5</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR07-urdf.html">Session 7 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

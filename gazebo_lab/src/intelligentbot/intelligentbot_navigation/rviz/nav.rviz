@@ -1,0 +1,62 @@
+Panels:
+  - {Class: rviz_common/Displays, Name: Displays}
+  - {Class: nav2_rviz_plugins/Navigation 2, Name: Navigation 2}
+Visualization Manager:
+  Class: ""
+  Global Options: {Fixed Frame: map, Background Color: 48; 48; 48}
+  Displays:
+    - {Class: rviz_default_plugins/Grid, Name: Grid, Enabled: true, Alpha: 0.2}
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Alpha: 0.8
+      Topic: {Value: /map, Durability Policy: Transient Local, Reliability Policy: Reliable}
+    - Class: rviz_default_plugins/Map
+      Name: Global costmap
+      Enabled: true
+      Alpha: 0.35
+      Color Scheme: costmap
+      Topic: {Value: /global_costmap/costmap, Durability Policy: Transient Local, Reliability Policy: Reliable}
+    - Class: rviz_default_plugins/Map
+      Name: Local costmap
+      Enabled: false
+      Alpha: 0.6
+      Color Scheme: costmap
+      Topic: {Value: /local_costmap/costmap, Durability Policy: Transient Local, Reliability Policy: Reliable}
+    - Class: rviz_default_plugins/RobotModel
+      Name: Robot
+      Enabled: true
+      Description Topic: {Value: /robot_description}
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR
+      Enabled: true
+      Color Transformer: FlatColor
+      Color: 239; 41; 41
+      Style: Points
+      Size (Pixels): 4
+      Topic: {Value: /scan}
+    - Class: rviz_default_plugins/Path
+      Name: Route
+      Enabled: true
+      Color: 25; 220; 90
+      Line Style: Billboards
+      Line Width: 0.03
+      Topic: {Value: /plan}
+    - Class: nav2_rviz_plugins/ParticleCloud
+      Name: AMCL guesses
+      Enabled: true
+      Color: 0; 160; 255
+      Min Arrow Length: 0.05
+      Max Arrow Length: 0.15
+      Topic: {Value: /particle_cloud, Reliability Policy: Best Effort}
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+  Tools:
+    - {Class: rviz_default_plugins/MoveCamera}
+    - {Class: rviz_default_plugins/SetInitialPose, Topic: {Value: /initialpose}}
+    - {Class: nav2_rviz_plugins/GoalTool}
+    - {Class: rviz_default_plugins/PublishPoint, Topic: {Value: /clicked_point}}
+  Views:
+    Current: {Class: rviz_default_plugins/TopDownOrtho, Name: Top, Scale: 95, X: 2.5, Y: 0}
+Window Geometry: {Width: 1300, Height: 850}

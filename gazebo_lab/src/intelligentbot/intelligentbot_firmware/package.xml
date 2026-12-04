@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>intelligentbot_firmware</name>
+  <version>1.0.0</version>
+  <description>IntelligentBot hardware: ESP32 sketches, ros2_control driver and sensor drivers</description>
+  <maintainer email="student@example.com">student</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <exec_depend>intelligentbot_description</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>rplidar_ros</exec_depend>
+  <exec_depend>v4l2_camera</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>python3-smbus</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

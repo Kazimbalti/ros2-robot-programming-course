@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 2: Nodes and Topics</title>
+<meta name="description" content="Write programs that talk to each other, and steer a turtle with them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 2 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🐢</div>
+  <div class="kicker">AMR-Mastery · Session 2 of 14</div>
+  <h1>Nodes and Topics</h1>
+  <div class="subtitle">Write programs that talk to each other, and steer a turtle with them.</div>
+  <div class="meta-row"><div class="chip">🐢 turtlesim</div><div class="chip">🐍 Python</div><div class="chip">⏱️ 2 h</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Explain <strong>nodes, topics and messages</strong>.</li><li>Look inside a running robot with <strong>ros2</strong> commands.</li><li>Write a <strong>publisher</strong> and a <strong>subscriber</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>A robot is many small programs</a><a href="#lab1"><span>Lab 1</span>Look inside</a><a href="#lab2"><span>Lab 2</span>Write your first nodes</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>A robot is many small programs</h2>
+<p>Each program is a <b>node</b>. Nodes send <b>messages</b> on <b>topics</b>. The sender doesn't know who listens.</p>
+<div data-widget="pubsub"></div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Look inside</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>Ask before you write</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start a turtle and drive it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 run turtlesim turtlesim_node</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run turtlesim turtle_teleop_key</code></pre></div>
+    <p>Click terminal 2 and use the arrow keys.</p>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Ask five questions</span></div>
+    <div class="table-wrap"><table><tr><th>Question</th><th>Command</th></tr><tr><td>Which programs run?</td><td><code>ros2 node list</code></td></tr><tr><td>Which topics exist?</td><td><code>ros2 topic list -t</code></td></tr><tr><td>What is on this topic?</td><td><code>ros2 topic echo /turtle1/pose</code></td></tr><tr><td>How fast?</td><td><code>ros2 topic hz /turtle1/pose</code></td></tr><tr><td>What does the message look like?</td><td><code>ros2 interface show geometry_msgs/msg/Twist</code></td></tr></table></div>
+    <p>These five find most robot problems, in simulation and on the real robot.</p>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Drive with one line</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 topic pub -r 10 /turtle1/cmd_vel geometry_msgs/msg/Twist '{linear: {x: 2.0}, angular: {z: 1.0}}'</code></pre></div>
+    <p>A circle. <code>linear.x</code> is forward, <code>angular.z</code> is turning left. Every robot in this course uses the same message.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 4</div><pre><code>rqt_graph</code></pre></div>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Write your first nodes</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 50 min</span><h3>A package, a node, a timer</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Make a package</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws/src
+ros2 pkg create my_turtle --build-type ament_python --dependencies rclpy geometry_msgs turtlesim</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 my_turtle</div><pre><code>my_turtle/
+├── my_turtle/      your Python files go here
+├── package.xml     what it needs
+└── setup.py        which programs you can run</code></pre></div>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw a circle</span></div>
+    <p>Make <code>my_turtle/my_turtle/circle.py</code>:</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>Means</th></tr><tr><td><code>create_publisher</code></td><td>I will send this message here</td></tr><tr><td><code>create_timer(0.1, …)</code></td><td>call me 10 times a second</td></tr><tr><td><code>publish</code></td><td>send it</td></tr><tr><td><code>spin</code></td><td>keep the node alive</td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 circle.py</div><pre><code>import rclpy
+from geometry_msgs.msg import Twist
+from rclpy.node import Node
+
+
+class Circle(Node):
+    def __init__(self):
+        super().__init__('circle')
+        self.pub = self.create_publisher(Twist, 'turtle1/cmd_vel', 10)
+        self.create_timer(0.1, self.on_timer)
+
+    def on_timer(self):
+        cmd = Twist()
+        cmd.linear.x = 2.0
+        cmd.angular.z = 1.0
+        self.pub.publish(cmd)
+
+
+def main():
+    rclpy.init()
+    rclpy.spin(Circle())</code></pre></div>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Register, build, run</span></div>
+    <p>In <code>setup.py</code>:</p>
+    <div class="cmd file"><div class="cmd-h">📄 setup.py (part)</div><pre><code>    entry_points={
+        'console_scripts': ['circle = my_turtle.circle:main'],
+    },</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd ~/rover_ws
+colcon build --symlink-install --packages-select my_turtle
+source install/setup.bash
+ros2 run my_turtle circle</code></pre></div>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Listen</span></div>
+    <p>Where is the turtle? Make <code>where.py</code>, register it like <code>circle</code>, build and run it:</p>
+    <div class="cmd file"><div class="cmd-h">📄 where.py</div><pre><code>import rclpy
+from rclpy.node import Node
+from turtlesim.msg import Pose
+
+
+class Where(Node):
+    def __init__(self):
+        super().__init__('where')
+        self.create_subscription(Pose, 'turtle1/pose', self.on_pose, 10)
+
+    def on_pose(self, pose):
+        self.get_logger().info(f'x {pose.x:.1f}  y {pose.y:.1f}', throttle_duration_sec=1.0)
+
+
+def main():
+    rclpy.init()
+    rclpy.spin(Where())</code></pre></div>
+  </div>
+  <div class="step" id="b5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Put it in order</span></div>
+    <div class="game" data-widget="order"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>From an idea to a moving turtle</b></div><ol><li>Make a package</li><li>Write the node</li><li>Add it to <code>setup.py</code></li><li><code>colcon build</code></li><li><code>source install/setup.bash</code></li><li><code>ros2 run</code></li></ol></div>
+
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Spiral</b></td><td>The turtle draws a smooth spiral and stops by itself</td><td>Keep <code>angular.z</code>; add a little to <code>linear.x</code> every time the timer runs</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td><code>No executable found</code></td><td>Not registered, or not built</td><td>Check <code>setup.py</code>, build, source</td></tr><tr><td>The node runs, nothing moves</td><td>Wrong topic name</td><td>Compare with <code>ros2 topic list</code></td></tr><tr><td><code>ModuleNotFoundError</code></td><td>File in the wrong folder</td><td>It belongs in <code>my_turtle/my_turtle/</code></td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 2</b></div><div class="kc-q" data-a="0"><p>Your subscriber prints nothing. What do you check first?</p><div class="kc-opts"><button><code>ros2 topic info</code>: is there a publisher?</button><button>The Python version</button><button>The queue size</button></div><div class="kc-why">Most problems are a name that doesn't match.</div></div><div class="kc-q" data-a="1"><p>What does <code>spin</code> do?</p><div class="kc-opts"><button>Turns the robot</button><button>Keeps the node alive so callbacks can run</button><button>Starts a second node</button></div><div class="kc-why">Without it the program ends at once.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR01-setup.html">← Session 1</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR03-ros-services.html">Session 3 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

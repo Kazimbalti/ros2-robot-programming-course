@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 13: Build the Electronics</title>
+<meta name="description" content="Wire the robot, program the ESP32, and test each part alone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 13 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🔌</div>
+  <div class="kicker">AMR-Mastery · Session 13 of 14</div>
+  <h1>Build the Electronics</h1>
+  <div class="subtitle">Wire the robot, program the ESP32, and test each part alone.</div>
+  <div class="meta-row"><div class="chip">🔌 Wiring</div><div class="chip">⚡ ESP32</div><div class="chip">⏱️ 3 h</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Wire battery, motors and computers <strong>safely</strong>.</li><li>Measure <strong>ticks per turn</strong> and tune the speed control.</li><li>Connect the <strong>sensors</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Two computers share the work</a><a href="#lab1"><span>Lab 1</span>Wire it</a><a href="#lab2"><span>Lab 2</span>Program the ESP32</a><a href="#lab3"><span>Lab 3</span>Test each sensor</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Two computers share the work</h2>
+
+<div class="mermaid">flowchart LR
+PI["Raspberry Pi<br/>ROS 2: map, plan, decide"] -->|"wanted wheel speeds"| ESP["ESP32<br/>fast motor control"]
+ESP -->|"measured wheel turns"| PI
+ESP --> L["L298N"] --> M["motors"]
+M -->|encoders| ESP
+</div>
+
+<p>No hardware yet? Do lab 2 steps 1 and 4, then go to <a href="AMR14-real-robot.html#lab1">session 14, lab 1</a>: a pretend ESP32 runs the same software.</p>
+<div class="box warn"><div class="box-title">🔋 LiPo safety</div><p>Never below 3.3 V per cell. Never charge it alone or damaged. Unplug it before you change a wire. Check <b>+</b> and <b>−</b> twice: one mistake burns the Pi.</p></div>
+
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Wire it</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 70 min</span><h3>Power first, test, then signals</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Power</span></div>
+    <div class="mermaid">flowchart LR
+B["🔋 LiPo +"] --> F["fuse 10 A"] --> S["switch"] --> L["L298N 12V"]
+S --> K["buck converter IN+"] --> PI["5 V to the Raspberry Pi"]
+G["🔋 LiPo −"] --> LG["L298N GND"]
+G --> KG["buck IN−"]
+G --> EG["ESP32 GND"]
+</div>
+    <p>Measure the converter <b>before</b> you connect the Pi: 5.0 to 5.2 V. All minus wires meet. Without this <b>common ground</b> the signals mean nothing.</p>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Motors and ESP32</span></div>
+    <div data-amr="match" data-title="ESP32 pins"><ul><li>L298N ENA (left power) | GPIO 15</li><li>L298N IN1, IN2 (left direction) | GPIO 2, 4</li><li>L298N IN3, IN4 (right direction) | GPIO 5, 18</li><li>L298N ENB (right power) | GPIO 19</li><li>Left encoder A, B | GPIO 17, 16</li><li>Right encoder A, B | GPIO 23, 22</li></ul></div>
+
+    <p>Take the two small caps off ENA and ENB on the L298N, or the speed can't change. Encoder <b>+</b> goes to the ESP32's <b>3V3</b>: its pins don't like 5 V.</p>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Sensors on the Pi</span></div>
+    <div class="table-wrap"><table><tr><th>Sensor</th><th>Raspberry Pi pin</th></tr><tr><td>MPU6050 · screen</td><td>SDA = pin 3, SCL = pin 5. MPU6050 + to 3V3</td></tr><tr><td>HC-SR04</td><td>trigger = pin 11 (GPIO 17), echo = pin 13 (GPIO 27)</td></tr><tr><td>Camera</td><td>the flat camera cable</td></tr><tr><td>LiDAR, ESP32</td><td>USB</td></tr></table></div>
+    <div class="box warn"><div class="box-title">⚠️ 5 V kills Pi pins</div><p>The HC-SR04 answers with 5 V. Put <b>1 kΩ</b> between echo and pin 13, and <b>2 kΩ</b> from pin 13 to ground: 5 × 2 ÷ 3 = 3.3 V. Power the screen from 3V3 too, or use a level shifter.</p></div>
+
+  </div>
+  <div class="step" id="a4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">First switch-on</span></div>
+    <div class="game" data-widget="order"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>Safe start</b></div><ol><li>Wheels in the air</li><li>Check + and − with a meter</li><li>Measure 5 V at the converter</li><li>Connect the Pi</li><li>Switch on. Smell or heat? Off at once</li></ol></div>
+
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Program the ESP32</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 60 min</span><h3>A fast, small brain</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Feel the controller</span></div>
+    <div data-amr="pid"></div>
+
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Prepare the Arduino IDE</span></div>
+    <ol><li>Install <b>Arduino IDE 2</b>.</li><li><b>Boards Manager</b>: install <b>esp32</b> by Espressif.</li><li>Connect the ESP32. Board: <b>ESP32 Dev Module</b>, and pick its port.</li></ol>
+    <p>In Linux you need permission for USB ports: <code>sudo usermod -aG dialout $USER</code>, then log out and in.</p>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Count the ticks</span></div>
+    <p>Upload <code>count_ticks.ino</code>. Turn the wheel 10 times by hand, forwards. Divide by 10:</p>
+    <div class="cmd file"><div class="cmd-h">📄 count_ticks.ino (part)</div><pre><code>const int PIN_A = 17, PIN_B = 16;          // left wheel (right wheel: 23 and 22)
+volatile long ticks = 0;
+
+void IRAM_ATTR onTick() { ticks += digitalRead(PIN_B) ? 1 : -1; }
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_A, INPUT_PULLUP);
+  pinMode(PIN_B, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(PIN_A), onTick, RISING);
+}</code></pre></div>
+    <p>About 370 for this motor. A minus sign? Change <code>sign</code> for that wheel in the next sketch.</p>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Control the speed</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>C++</th></tr><tr><td>angle = ticks × 2π ÷ 370</td><td><code>ticks * TWO_PI / TICKS_PER_TURN</code></td></tr><tr><td>speed = angle ÷ time</td><td><code>radians_of(now - last) / dt</code></td></tr><tr><td>e = wanted − measured</td><td><code>target - speed</code></td></tr><tr><td>PWM = K<sub>ff</sub> · wanted + K<sub>p</sub> · e + K<sub>i</sub> · ∫e</td><td><code>KFF*target + KP*error + KI*sum</code></td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 intelligentbot_esp32.ino (part)</div><pre><code>void control(Wheel &amp;w, float dt) {
+  long now = w.ticks;
+  float measured = radians_of(now - w.last) / dt;
+  w.last = now;
+  w.speed += 0.4 * (measured - w.speed);               // smooth the few ticks we get each step
+  float error = w.target - w.speed;
+  w.sum = constrain(w.sum + error * dt, -3.0, 3.0);
+  float out = KFF * w.target + KP * error + KI * w.sum;
+  if (w.target == 0) { out = 0; w.sum = 0; }
+  digitalWrite(w.in1, out &gt; 0);
+  digitalWrite(w.in2, out &lt; 0);
+  analogWrite(w.pwm, constrain(fabs(out), 0, 255));
+}</code></pre></div>
+  </div>
+  <div class="step" id="b5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Upload and test</span></div>
+    <p>Upload <code>intelligentbot_esp32.ino</code>. Open the <b>Serial Monitor</b>, 115200, line ending <b>New Line</b>. Wheels in the air! Send:</p>
+    <div class="cmd"><div class="cmd-h">💻 Serial Monitor</div><pre><code>5 5</code></pre></div>
+    <p>Both wheels turn forwards and stop after half a second. This is on purpose: if the Pi is silent, the robot stops. One wheel turns backwards? Swap its two motor wires.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Test each sensor</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 40 min</span><h3>On the Raspberry Pi, after session 14, lab 2</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Who is on the I2C wires?</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>sudo apt install -y i2c-tools python3-smbus python3-rpi.gpio
+sudo i2cdetect -y 1</code></pre></div>
+    <p><code>68</code> is the IMU. <code>27</code> (or <code>3f</code>) is the screen.</p>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">One node for each</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>ros2 run intelligentbot_firmware imu_driver.py
+ros2 run intelligentbot_firmware ultrasonic_driver.py
+ros2 run intelligentbot_firmware lcd_driver.py</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Another terminal</div><pre><code>ros2 topic echo /ultrasonic --field range
+ros2 topic pub -1 /lcd_text std_msgs/msg/String '{data: "Hello/world"}'</code></pre></div>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">How far is the wall?</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>distance = time × 343 ÷ 2</td><td><code>(stop - start)*343/2</code></td></tr></table></div>
+    <p>Sound goes there <b>and back</b>, so halve it.</p>
+  </div>
+</div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The motor only hums</td><td>PWM too low, or ENA still has its cap</td><td>Remove the cap; raise the speed</td></tr><tr><td>The wheel runs at full speed for ever</td><td>The encoder counts backwards</td><td>Change <code>sign</code>, or swap A and B</td></tr><tr><td><code>Failed to connect to ESP32</code></td><td>It isn't in upload mode</td><td>Hold <b>BOOT</b> while it connects</td></tr><tr><td>The Pi shows a lightning symbol</td><td>Too little voltage</td><td>Shorter, thicker wires; a 5 A converter</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 13</b></div><div class="kc-q" data-a="0"><p>Motors turn, encoders read nonsense. What is probably missing?</p><div class="kc-opts"><button>common ground</button><button>more volts</button><button>Wi-Fi</button></div><div class="kc-why">Signals need the same zero.</div></div><div class="kc-q" data-a="1"><p>Which gain removes the last small error under load?</p><div class="kc-opts"><button>P</button><button>I</button><button>feed-forward</button></div><div class="kc-why">I keeps adding until the error is gone.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR12-nav2.html">← Session 12</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR14-real-robot.html">Session 14 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

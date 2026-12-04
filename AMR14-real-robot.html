@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 14: The Real Robot</title>
+<meta name="description" content="Run everything on the real IntelligentBot, then share it with the world.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 14 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🏁</div>
+  <div class="kicker">AMR-Mastery · Session 14 of 14</div>
+  <h1>The Real Robot</h1>
+  <div class="subtitle">Run everything on the real IntelligentBot, then share it with the world.</div>
+  <div class="meta-row"><div class="chip">🍓 Raspberry Pi</div><div class="chip">📶 Wi-Fi</div><div class="chip">🐙 GitHub</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Start the <strong>real robot</strong> with the software you know.</li><li><strong>Map and navigate</strong> a real room.</li><li>Pack it with <strong>Docker</strong>, publish it on <strong>GitHub</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Only the bottom changes</a><a href="#lab1"><span>Lab 1</span>Practise without a robot</a><a href="#lab2"><span>Lab 2</span>Prepare the Raspberry Pi</a><a href="#lab3"><span>Lab 3</span>Drive, map, navigate</a><a href="#lab4"><span>Lab 4</span>Share it</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Only the bottom changes</h2>
+<div class="table-wrap"><table><tr><th></th><th>Simulation</th><th>Real robot</th></tr><tr><td>Motors</td><td><code>IgnitionSystem</code></td><td><code>Esp32System</code></td></tr><tr><td>LiDAR, camera, IMU</td><td>Gazebo + bridge</td><td>drivers</td></tr><tr><td>Clock</td><td><code>use_sim_time:=true</code></td><td><code>use_sim_time:=false</code></td></tr><tr><td>URDF, controller, SLAM, Nav2, patrol</td><td>the same</td><td>the same</td></tr></table></div>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Practise without a robot</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>A pretend ESP32</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Run it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 run intelligentbot_firmware fake_esp32.py</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 launch intelligentbot_firmware robot.launch.py port:=/tmp/esp32 sensors:=false</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 control list_hardware_components
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.3}}'</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 4</div><pre><code>ros2 topic echo /wheel_controller/odom --field pose.pose.position.x</code></pre></div>
+    <p>x grows. Your whole driving software works, and only the motors are pretend.</p>
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Read the driver</span></div>
+    <p><code>ros2_control</code> calls these two functions 100 times a second:</p>
+    <div class="cmd file"><div class="cmd-h">📄 esp32_system.cpp (part)</div><pre><code>  // ESP32 -&gt; ROS 2
+  hw::return_type read(const rclcpp::Time &amp;, const rclcpp::Duration &amp;) override
+  {
+    char chunk[256];
+    ssize_t n;
+    while ((n = ::read(port_, chunk, sizeof(chunk))) &gt; 0) {buffer_.append(chunk, n);}
+    size_t end;
+    while ((end = buffer_.find('\n')) != std::string::npos) {
+      double p0, p1, v0, v1;
+      if (sscanf(buffer_.c_str(), "%lf %lf %lf %lf", &amp;p0, &amp;p1, &amp;v0, &amp;v1) == 4) {
+        position_[0] = p0; position_[1] = p1; velocity_[0] = v0; velocity_[1] = v1;
+      }
+      buffer_.erase(0, end + 1);
+    }
+    return hw::return_type::OK;
+  }
+
+  // ROS 2 -&gt; ESP32
+  hw::return_type write(const rclcpp::Time &amp;, const rclcpp::Duration &amp;) override
+  {
+    dprintf(port_, "%.2f %.2f\n", command_[0], command_[1]);
+    return hw::return_type::OK;
+  }</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 intelligentbot_ros2control.xacro (part)</div><pre><code>      &lt;xacro:if value="$(arg sim)"&gt;
+        &lt;plugin&gt;ign_ros2_control/IgnitionSystem&lt;/plugin&gt;
+      &lt;/xacro:if&gt;
+      &lt;xacro:unless value="$(arg sim)"&gt;
+        &lt;plugin&gt;intelligentbot_firmware/Esp32System&lt;/plugin&gt;
+        &lt;param name="port"&gt;$(arg port)&lt;/param&gt;
+      &lt;/xacro:unless&gt;</code></pre></div>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Prepare the Raspberry Pi</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 60 min</span><h3>Ubuntu, Wi-Fi, ROS 2</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Write the SD card</span></div>
+    <ol><li>On your computer, open <b>Raspberry Pi Imager</b>.</li><li>Choose <b>Ubuntu Server 22.04 (64-bit)</b>.</li><li>Edit settings: name <code>ibot</code>, your user and password, your Wi-Fi, and <b>enable SSH</b>.</li><li>Write, put the card in the Pi, switch on, wait two minutes.</li></ol>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Log in without a screen</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Your computer</div><pre><code>ssh student@ibot.local</code></pre></div>
+    <p>In VS Code: <b>Remote-SSH → Connect to Host</b>. Now you edit the robot's files from your desk. <code>ibot.local</code> not found? Look up its address in your router.</p>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Install</span></div>
+    <p>Install <code>ros-humble-ros-base</code> as in <a href="01-installation-vmware-ros2-limo-intro.html">Lecture 1</a> (without the desktop). Then:</p>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>sudo apt install -y ros-humble-ros2-control ros-humble-ros2-controllers ros-humble-xacro \
+  ros-humble-twist-mux ros-humble-rplidar-ros ros-humble-v4l2-camera \
+  ros-humble-slam-toolbox ros-humble-navigation2 ros-humble-cv-bridge \
+  python3-colcon-common-extensions python3-pyzbar python3-smbus
+git clone https://github.com/Kazimbalti/ros2-robot-programming-course.git
+ln -s ~/ros2-robot-programming-course/gazebo_lab ~/rover_ws
+cd ~/rover_ws
+colcon build --symlink-install --base-paths src/intelligentbot --executor sequential
+echo 'source ~/rover_ws/install/setup.bash' &gt;&gt; ~/.bashrc</code></pre></div>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Give the USB devices names</span></div>
+    <p>Plug in only the ESP32 and look. Then plug in the LiDAR and look again:</p>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>ls -l /dev/serial/by-path</code></pre></div>
+    <p>These long names always mean the same USB socket. Use them in the launch command below.</p>
+  </div>
+  <div class="step" id="b5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Same network, same number</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Pi and your computer</div><pre><code>echo 'export ROS_DOMAIN_ID=7' &gt;&gt; ~/.bashrc &amp;&amp; source ~/.bashrc</code></pre></div>
+    <p>Now <code>ros2 topic list</code> on your computer shows the robot's topics. VMware: set the network to <b>Bridged</b>. Docker on Windows or Mac can't join directly: use the virtual machine or Linux.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Drive, map, navigate</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 60 min</span><h3>The room you are in</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start the robot</span></div>
+    <p>Wheels in the air the first time!</p>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>ros2 launch intelligentbot_firmware robot.launch.py \
+  port:=/dev/serial/by-path/YOUR_ESP32 \
+  lidar_port:=/dev/serial/by-path/YOUR_LIDAR</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Your computer</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+  --ros-args -r cmd_vel:=key_vel</code></pre></div>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Make it honest</span></div>
+    <div class="table-wrap"><table><tr><th>Test</th><th>Wrong? Change</th></tr><tr><td>Drive 1 m. Does odometry say 1.00?</td><td><code>wheel_radius</code> × real ÷ odometry</td></tr><tr><td>Turn 360° ten times. Does it say 3600°?</td><td><code>wheel_separation</code> × odometry ÷ real</td></tr></table></div>
+    <p>Both are in <code>controllers.yaml</code>. Ten minutes here save hours in SLAM.</p>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Map the room</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>ros2 launch intelligentbot_navigation slam.launch.py use_sim_time:=false</code></pre></div>
+    <p>RViz on your computer, drive slowly, save the map as <code>my_room</code>: session 11, lab 1. Save it on the Pi.</p>
+  </div>
+  <div class="step" id="c4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Navigate</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi, two terminals</div><pre><code>ros2 launch intelligentbot_navigation localization.launch.py use_sim_time:=false map:=my_room
+ros2 launch intelligentbot_navigation navigation.launch.py use_sim_time:=false rviz:=false</code></pre></div>
+    <p>Set <b>2D Pose Estimate</b>, then <b>Nav2 Goal</b>. Start with <code>desired_linear_vel: 0.15</code>.</p>
+  </div>
+  <div class="step" id="c5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Patrol and dock</span></div>
+    <p>Print a QR code that says <code>dock</code>, 20 cm wide, and hang it at camera height (9 cm). Put your own places in <code>WAYPOINTS</code> and <code>PRE_DOCK</code>. Then:</p>
+    <div class="cmd"><div class="cmd-h">💻 Raspberry Pi</div><pre><code>ros2 run intelligentbot_scripts patrol</code></pre></div>
+  </div>
+</div>
+<h2 id="lab4"><span class="num">L4</span>Lab 4: Share it</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 4 · 40 min</span><h3>Docker and GitHub</h3></div>
+  <div class="step" id="d1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">The same software on every computer</span></div>
+    <p>A <b>Dockerfile</b> is a recipe. Match each line with its job:</p>
+    <div data-amr="match" data-title="Dockerfile"><ul><li><code>FROM</code> | start with this system</li><li><code>RUN</code> | install something</li><li><code>COPY</code> | put my files inside</li><li><code>CMD</code> | what starts when it runs</li></ul></div>
+
+    <p>Give your robot its own folder, outside the course:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>mkdir ~/my_robot &amp;&amp; cd ~/my_robot
+cp -r ~/rover_ws/src/intelligentbot src
+gedit Dockerfile</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 ~/my_robot/Dockerfile</div><pre><code>FROM ros:humble
+RUN apt-get update &amp;&amp; apt-get install -y ros-humble-xacro
+COPY src /ws/src
+WORKDIR /ws
+RUN . /opt/ros/humble/setup.sh &amp;&amp; colcon build --packages-select intelligentbot_description
+CMD ["bash"]</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>docker build -t my_robot .
+docker run -it my_robot</code></pre></div>
+  </div>
+  <div class="step" id="d2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Publish</span></div>
+    <p>Make an empty repository on github.com. Then:</p>
+    <div class="cmd"><div class="cmd-h">💻 In ~/my_robot</div><pre><code>printf 'build/\ninstall/\nlog/\n' &gt; .gitignore
+git init &amp;&amp; git add . &amp;&amp; git commit -m "My robot"
+git branch -M main
+git remote add origin https://github.com/YOUR_NAME/my_robot.git
+git push -u origin main</code></pre></div>
+    <p>Never upload passwords or Wi-Fi keys.</p>
+  </div>
+  <div class="step" id="d3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Write the README</span></div>
+    <div class="table-wrap"><table><tr><th>Part</th><th>Say</th></tr><tr><td>What</td><td>one sentence and your best film</td></tr><tr><td>How to run</td><td>the exact commands, tested on another computer</td></tr><tr><td>Parts</td><td>list and cost</td></tr><tr><td>Thanks</td><td>whose code and models you used, with their licence</td></tr></table></div>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Wireless driving</b></td><td>No cable, in every direction</td><td>Session 13 first</td></tr><tr><td><b>Real map</b></td><td>Your room, with straight walls</td><td>Calibrate first</td></tr><tr><td><b>Real navigation</b></td><td>Three goals, and it avoids a person</td><td>0.15 m/s</td></tr><tr><td><b>The full mission</b></td><td>Undock, patrol two places, come back, dock. Nobody touches it</td><td>First in Gazebo, then here</td></tr><tr><td><b>Publish</b></td><td>A friend can run it from your README</td><td>Ask one to try</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Your computer doesn't see the topics</td><td>Another network or domain</td><td>Same Wi-Fi, same <code>ROS_DOMAIN_ID</code></td></tr><tr><td><code>Cannot open /dev/…</code></td><td>No permission, or another name</td><td><code>sudo usermod -aG dialout $USER</code>, log in again</td></tr><tr><td>No camera picture</td><td>The Pi camera needs the old driver on Ubuntu 22.04</td><td>In <code>/boot/firmware/config.txt</code>: <code>camera_auto_detect=0</code> and <code>start_x=1</code>, restart</td></tr><tr><td>The map is bent</td><td>Odometry is wrong</td><td>Calibrate: lab 3, step 2</td></tr><tr><td>Nav2 is slow on the Pi</td><td>Too much work</td><td>Run Nav2 on your computer instead</td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>The last one</b></div><div class="kc-q" data-a="1"><p>What changes between Gazebo and the real robot?</p><div class="kc-opts"><button>everything</button><button>the hardware plugin, the sensor drivers and the clock</button><button>only the URDF</button></div><div class="kc-why">That is the reason for ros2_control.</div></div><div class="kc-q" data-a="0"><p>Odometry says 1.10 m, the tape says 1.00 m. The wheel radius in the file is…</p><div class="kc-opts"><button>too big</button><button>too small</button><button>right</button></div><div class="kc-why">New radius = old × 1.00 ÷ 1.10.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR13-hardware.html">← Session 13</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="index.html#amr">AMR-Mastery →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

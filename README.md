@@ -19,7 +19,8 @@ Systems, University of Lahore, Pakistan.
 | Design & simulate your own robot | 7 Design: CAD, 3D print & URDF · 8 Simulate it in Gazebo | `L07-robot-design.html`, `L08-gazebo-sim.html`, `gazebo_lab/` |
 | Part B — ROS 2 on the AgileX LIMO | 9 Drive · 10 URDF/TF/RViz · 11 LiDAR & IMU · 12 Camera & Vision · 13 SLAM & AMCL · 14 Nav2 & Actions · 15 Real LIMO & final mission | `L09-…html` … `L15-…html` |
 | Projects — Build Your Own Robot "Forge" | P1 Motors, power & compute · P2 Driver, URDF & sensors · P3 Simulation, 3D print & review | `projects.html`, `12-diy-…`, `13-diy-…`, `14-diy-…` |
-| Extended reference notes | the original long-form lectures 02–11 · MechaBot: Fusion to a maze-solving robot | `02-…html` … `11-…html`, `15-mechabot-…html`, `16-mechabot-…html`, `gazebo_lab/src/mechabot/` |
+| AMR-Mastery — IntelligentBot | 14 interactive sessions: Linux, ROS 2, Fusion, 3D printing, URDF, Gazebo, maze, SLAM, Nav2, docking, electronics, real robot | `AMR01-…html` … `AMR14-…html`, `amr.js`, `gazebo_lab/src/intelligentbot/` |
+| Extended reference notes | the original long-form lectures 02–11 | `02-…html` … `11-…html` |
 
 Other files:
 

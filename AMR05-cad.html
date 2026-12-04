@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMR-Mastery 5: Draw It in Fusion</title>
+<meta name="description" content="Draw the chassis, the lids and the whole robot, and take it apart on screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>AMR-Mastery session 5 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">✏️</div>
+  <div class="kicker">AMR-Mastery · Session 5 of 14</div>
+  <h1>Draw It in Fusion</h1>
+  <div class="subtitle">Draw the chassis, the lids and the whole robot, and take it apart on screen.</div>
+  <div class="meta-row"><div class="chip">✏️ Fusion</div><div class="chip">🧩 Assembly</div><div class="chip">⏱️ 3 h</div></div>
+</div>
+<nav data-amr="sessions" aria-label="AMR-Mastery sessions"></nav>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Draw a <strong>printable chassis</strong> with exact sizes.</li><li>Build an <strong>assembly</strong> and check that it fits.</li><li>Animate an <strong>exploded view</strong>.</li><li><strong>Export</strong> parts for printing and for ROS.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>💡</span>Three moves make almost everything</a><a href="#lab1"><span>Lab 1</span>Warm up</a><a href="#lab2"><span>Lab 2</span>Chassis</a><a href="#lab3"><span>Lab 3</span>Lids and assembly</a><a href="#challenge"><span>🏆</span>Build it, film it, keep it</a><a href="#fix"><span>🛠️</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">💡</span>Three moves make almost everything</h2>
+<p><b>Sketch</b> a flat shape, give it <b>dimensions</b>, <b>extrude</b> it. Repeat.</p>
+<figure class="figure-card"><img src="images/intelligentbot/assembly.png" alt="IntelligentBot together and apart." loading="lazy"><figcaption>IntelligentBot together and apart.</figcaption></figure>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Warm up</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>Never used Fusion? Make this first</h3></div>
+  <div class="step" id="a1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Learn the keys</span></div>
+    <div data-amr="match" data-title="Fusion keys"><ul><li><kbd>L</kbd> | line</li><li><kbd>R</kbd> | rectangle</li><li><kbd>C</kbd> | circle</li><li><kbd>D</kbd> | dimension</li><li><kbd>E</kbd> | extrude</li><li><kbd>O</kbd> | offset</li><li><kbd>J</kbd> | joint</li></ul></div>
+
+  </div>
+  <div class="step" id="a2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw a motor bracket</span></div>
+    <ol><li><b>Create Sketch</b>, click the XY plane. Rectangle 30 × 25. <b>Finish Sketch</b>.</li><li><kbd>E</kbd>, 3 mm: a plate.</li><li>Sketch on its short end face: rectangle 25 × 3 along the bottom edge. Extrude <b>30</b> up, <b>Join</b>: an L.</li><li>Sketch on the upright wall: circle Ø7 in the middle, and two Ø3 circles 17 apart. Extrude through, <b>Cut</b>.</li><li><b>Modify → Fillet</b> the inner corner, 3 mm. It is stronger now.</li></ol>
+  </div>
+  <div class="step" id="a3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Black lines are good</span></div>
+    <p>Blue sketch lines can still move. Add dimensions until they turn <b>black</b>. Then nothing shifts later.</p>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Chassis</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 60 min</span><h3>One part, seven features</h3></div>
+  <div class="step" id="b1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Find the right height</span></div>
+    <div data-amr="stance"></div>
+
+    <p>IntelligentBot: wheel radius 34, shaft 21.5 above the chassis floor, so 12.5 mm of clearance.</p>
+  </div>
+  <div class="step" id="b2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Start</span></div>
+    <p>New design, save it as <code>intelligentbot</code>. Right-click its name → <b>New Component</b> → <code>chassis</code>. Front is <b>+X</b>, chassis floor is <b>Z = 0</b>.</p>
+    <figure class="figure-card"><img src="images/intelligentbot/chassis_steps.png" alt="The chassis grows in four stages." loading="lazy"><figcaption>The chassis grows in four stages.</figcaption></figure>
+  </div>
+  <div class="step" id="b3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Walls and floor</span></div>
+    <ol><li>Sketch on <b>XY</b>: centre rectangle on the origin, 230 × 210.</li><li>Sketch fillet on all four corners: 50.</li><li><kbd>O</kbd>: offset 2.5 inwards. Finish.</li><li>Extrude the thin ring <b>100</b> up.</li><li>Show the sketch again. Extrude ring and middle <b>2.5</b>, <b>Join</b>.</li></ol>
+  </div>
+  <div class="step" id="b4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Wheel housing</span></div>
+    <p><b>Construct → Offset Plane</b> from XZ, 105 to the side. Every circle has its centre at x = 0, z = 21.5:</p>
+    <div class="table-wrap"><table><tr><th>Draw</th><th>Extrude inwards</th><th>Operation</th></tr><tr><td>Circle Ø85 and a line along the floor. Pick the part above the line</td><td>32.5</td><td>Join</td></tr><tr><td>Circle Ø80</td><td>30</td><td>Cut</td></tr><tr><td>Circle Ø25: the motor hole</td><td>40</td><td>Cut</td></tr></table></div>
+    <p><b>Create → Mirror</b>, type Features, plane XZ. The other side is done.</p>
+  </div>
+  <div class="step" id="b5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Castor pads</span></div>
+    <div class="table-wrap"><table><tr><th>On the floor</th><th>At</th><th>Extrude</th></tr><tr><td>2 circles Ø34, front</td><td>x 85, y ±65</td><td>3 up, Join</td></tr><tr><td>2 circles Ø34, rear</td><td>x −85, y ±65</td><td><b>4</b> up, Join</td></tr><tr><td>Ø16 and three Ø3 around it (12 from the centre)</td><td>in each pad</td><td>10 up, Cut</td></tr></table></div>
+    <p>The rear castors sit 1 mm higher, so both wheels always touch the ground.</p>
+  </div>
+  <div class="step" id="b6">
+    <div class="step-h"><span class="step-n">6</span><span class="step-t">Ledge for the middle lid</span></div>
+    <p>Offset plane at z = 60.5. A 10 × 110 rectangle against the inside of the front wall and one at the back. Extrude <b>3</b>, Join.</p>
+  </div>
+  <div class="step" id="b7">
+    <div class="step-h"><span class="step-n">7</span><span class="step-t">Openings</span></div>
+    <div class="table-wrap"><table><tr><th>Wall</th><th>Opening</th><th>Where (y, z)</th></tr><tr><td>Front</td><td>2 × Ø16: ultrasonic</td><td>±13, 21.5</td></tr><tr><td>Front</td><td>10 × 10: camera</td><td>0, 79.5</td></tr><tr><td>Back</td><td>72 × 25: screen</td><td>0, 65</td></tr><tr><td>Back</td><td>2 × Ø8: switches</td><td>±20, 35</td></tr><tr><td>Front and back</td><td>2 × Ø3: lid screws</td><td>±50, 95</td></tr></table></div>
+    <p><b>Inspect → Section Analysis</b> shows the inside. Look for walls that are too thin.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Lids and assembly</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 50 min</span><h3>Draw parts where they belong</h3></div>
+  <div class="step" id="c1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Three more parts</span></div>
+    <p>Each is a <b>New Component</b> on an offset plane at its real height:</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>Plate</th><th>Height z</th><th>Then</th></tr><tr><td><code>mid_lid</code></td><td>224 × 204 × 2.5, R47</td><td>63.5</td><td>36 wide slots for the wheel housings; slots for cables</td></tr><tr><td><code>top_lid</code></td><td>230 × 210 × 2.5, R50</td><td>100</td><td>8 mm lip inside the walls; LiDAR opening Ø74 at x = 28; 4 holes Ø3 at (±85, ±75)</td></tr><tr><td><code>payload_plate</code></td><td>230 × 210 × 3, R50</td><td>124.5</td><td>4 legs Ø10, 22 long, over the holes</td></tr></table></div>
+    <figure class="figure-card"><img src="images/intelligentbot/lids.png" alt="Middle lid, top lid and payload plate." loading="lazy"><figcaption>Middle lid, top lid and payload plate.</figcaption></figure>
+  </div>
+  <div class="step" id="c2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Real parts first</span></div>
+    <p>Download CAD models of your motor, Pi and LiDAR from the maker or GrabCAD, and <b>Insert</b> them. Place them with a joint (<kbd>J</kbd>), then draw holes to fit. No model? Measure the part and draw a box.</p>
+  </div>
+  <div class="step" id="c3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Join them</span></div>
+    <div class="table-wrap"><table><tr><th>Parts</th><th>Tool</th><th>So that</th></tr><tr><td>Chassis and lids</td><td><b>Rigid Group</b></td><td>they move as one</td></tr><tr><td>Wheel to chassis</td><td><b>As-Built Joint → Revolute</b></td><td>it spins: drag it</td></tr></table></div>
+    <p><b>Inspect → Interference</b> must say <b>0</b>. Parts that overlap on screen don't fit on your desk.</p>
+  </div>
+  <div class="step" id="c4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Exploded view</span></div>
+    <p>Switch from <b>Design</b> to <b>Animation</b>. <b>Transform Components</b> lifts each part. Press play, then <b>Publish Video</b>.</p>
+  </div>
+  <div class="step" id="c5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Export</span></div>
+    <p>Right-click a component → <b>Save As Mesh</b> → STL, millimetres. One file for each part that <b>moves</b> or has its own <b>colour</b>. For ROS, put top lid and payload plate in one file, <code>lids</code>.</p>
+    <p>Write down where each wheel and sensor sits (<b>Inspect → Measure</b>). Session 7 needs it. Finished model to compare: <code>intelligentbot_description/cad/</code>.</p>
+  </div>
+</div>
+<h2 id="challenge"><span class="num">🏆</span>Build it, film it, keep it</h2>
+<p>Film each one for 30 to 90 seconds. At the end of the course the films are your portfolio.</p><div class="table-wrap"><table><tr><th>Challenge</th><th>It is done when</th><th>Hint</th></tr><tr><td><b>Exploded view</b></td><td>Every part moves apart without overlapping, then comes back</td><td>One direction for each part</td></tr><tr><td><b>Your own dock</b></td><td>A dock with side rails that guide the robot in, and 5 mm of room on each side</td><td>The robot is 210 wide. Cut a 150 × 60 window for the QR sign, at camera height: z = 92 from the floor</td></tr><tr><td><b>Your name</b></td><td>Your name stands out from the payload plate</td><td>Sketch text, extrude 1 mm, Join</td></tr></table></div>
+<h2 id="fix"><span class="num">🛠️</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Extrude takes the wrong area</td><td>The sketch isn't closed</td><td>Zoom in on the corners; join the lines</td></tr><tr><td>Changing one size breaks everything</td><td>A later sketch used that edge</td><td>Click the yellow step in the timeline and pick the edge again</td></tr><tr><td>The wheel joint turns the robot</td><td>The chassis isn't fixed</td><td>Right-click the chassis → <b>Ground</b></td></tr></table></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Check</span><b>Session 5</b></div><div class="kc-q" data-a="1"><p>Wheel radius 40, shaft 25 above the chassis floor. How long must the castors be?</p><div class="kc-opts"><button>65 mm</button><button>15 mm</button><button>40 mm</button></div><div class="kc-why">40 − 25 = 15.</div></div><div class="kc-q" data-a="1"><p>Why one STL for each moving part?</p><div class="kc-opts"><button>Smaller files</button><button>ROS turns each one separately</button><button>Fusion needs it</button></div><div class="kc-why">Each moving part becomes its own link.</div></div></div>
+<p style="opacity:.7;font-size:.85em">Follows the plan of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD, code and text here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="AMR04-plan.html">← Session 4</a>
+  <a href="index.html#amr">All sessions</a>
+  <a href="AMR06-print.html">Session 6 →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="amr.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>
