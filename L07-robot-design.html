@@ -28,14 +28,14 @@
     <div class="cover-art" aria-hidden="true">🛠️</div>
   <div class="kicker">Design &amp; simulate your own robot · Lecture 7 of 15</div>
   <h1>Design Your Robot: CAD, 3D Print &amp; URDF</h1>
-  <div class="subtitle">Draw a small robot, get it ready for the 3D printer, and bring the same parts to life in RViz.</div>
-  <div class="meta-row"><div class="chip">⏱ 3 h · mostly hands-on</div><div class="chip">✏️ FreeCAD or Fusion 360</div><div class="chip">🐳 Docker · ROS 2 Humble</div></div>
+  <div class="subtitle">Draw a robot part, let an AI agent design another, print them, and bring both to life in RViz.</div>
+  <div class="meta-row"><div class="chip">⏱ 3 h · hands-on</div><div class="chip">🪟 FreeCAD 26.3 · Fusion</div><div class="chip">🐧 VMware · ROS 2 Humble</div></div>
   <div class="skill-path" aria-label="Course path"><a class="done" href="01-installation-vmware-ros2-limo-intro.html">L1 · Install</a><a class="done" href="L02-first-node.html">L2 · Nodes</a><a class="done" href="L03-topics.html">L3 · Topics</a><a class="done" href="L04-services.html">L4 · Services &amp; Actions</a><a class="done" href="L05-custom-interfaces.html">L5 · Interfaces &amp; Params</a><a class="done" href="L06-launch-project.html">L6 · Launch + Project</a><a class="now" href="L07-robot-design.html">L7 · Design</a><a class="" href="L08-gazebo-sim.html">L8 · Gazebo</a><a class="" href="L09-drive-limo.html">L9 · Drive</a><a class="" href="L10-limo-urdf-tf-rviz.html">L10 · URDF/TF</a><a class="" href="L11-limo-lidar-imu.html">L11 · LiDAR/IMU</a><a class="" href="L12-limo-camera-vision.html">L12 · Vision</a><a class="" href="L13-limo-slam-localization.html">L13 · SLAM</a><a class="" href="L14-limo-nav2.html">L14 · Nav2</a><a class="" href="L15-real-limo-mission.html">L15 · Real LIMO</a><a href="projects.html">+ Projects</a></div>
 </div>
 
 <div class="grid2">
-  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Draw a robot part in <strong>FreeCAD</strong> or <strong>Fusion 360</strong>.</li><li>Export a <strong>watertight STL</strong> and slice it for a 3D printer.</li><li>Write a <strong>URDF/Xacro</strong> link with visual, collision and inertia.</li><li>See your own robot move in <strong>RViz</strong>.</li></ul></div>
-  <div class="card toc"><h3>🗺️ Today's route</h3><a href="#idea"><span>7.1</span>One design, three uses</a><a href="#lab1"><span>Lab 1</span>Start the design desktop</a><a href="#lab2"><span>Lab 2</span>Draw the wheel in CAD</a><a href="#lab3"><span>Lab 3</span>Prepare it for the 3D printer</a><a href="#lab4"><span>Lab 4</span>Turn the meshes into a robot</a><a href="#challenge"><span>7.2</span>Challenge</a><a href="#fix"><span>7.3</span>When things go wrong</a></div>
+  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Draw a part in <strong>FreeCAD</strong> and in <strong>Fusion</strong>.</li><li>Guide an <strong>AI agent</strong> to design a part, and check its work.</li><li>Prepare a part that <strong>prints and fits</strong> the first time.</li><li>Write a <strong>URDF/Xacro</strong> robot from an empty file and move it in <strong>RViz</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ Today's route</h3><a href="#idea"><span>7.1</span>One design, three uses</a><a href="#lab1"><span>Lab 1</span>Check your tools</a><a href="#lab2"><span>Lab 2</span>Draw the wheel in FreeCAD</a><a href="#lab3"><span>Lab 3</span>The same wheel in Fusion</a><a href="#lab4"><span>Lab 4</span>Design with an AI agent</a><a href="#lab5"><span>Lab 5</span>Get it ready to print</a><a href="#lab6"><span>Lab 6</span>Write the URDF</a><a href="#lab7"><span>Lab 7</span>See it move in RViz</a><a href="#challenge"><span>7.2</span>Challenge</a><a href="#fix"><span>7.3</span>When things go wrong</a></div>
 </div>
 
 
@@ -44,97 +44,293 @@
   <p><strong>Draw the part once.</strong> The same STL file goes to the 3D printer, to RViz and to Gazebo. If the drawing is right, the plastic robot and the simulated robot match.</p>
 </div></div>
 <div class="mermaid">flowchart LR
-C["✏️ CAD<br/>FreeCAD or Fusion 360"] --> S["📦 STL mesh"]
+C["✏️ CAD<br/>FreeCAD or Fusion"] --> S["📦 STL mesh"]
 S --> P["🖨️ 3D printer<br/>real part"]
 S --> U["🤖 URDF<br/>links + joints"]
 U --> R["👁️ RViz<br/>today"]
 U --> G["🌍 Gazebo<br/>Lecture 8"]
 </div>
 <figure class="figure-card"><img src="images/gazebo/rover_exploded.jpg" alt="Rover, the robot you build today: a chassis, a lid and two wheels are printed. The LiDAR and the rear ball caster are bought." loading="lazy"><figcaption><b>Rover</b>, the robot you build today: a chassis, a lid and two wheels are printed. The LiDAR and the rear ball caster are bought.</figcaption></figure>
-<h2 id="lab1"><span class="num">L1</span>Lab 1: Start the design desktop</h2>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Check your tools</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>Everything runs in one Docker container</h3></div>
-  <div class="step" id="d1-1">
-    <div class="step-h"><span class="step-n">1</span><span class="step-t">Get the files and start the container</span></div>
-    <p>Docker must already work (<a href="docker.html">Docker guide</a>). The first build is a big download and needs about 40 GB of free disk space, so <strong>do this before class</strong>.</p><div class="cmd"><div class="cmd-h">💻 Terminal on your own computer</div><pre><code>git clone --depth 1 https://github.com/Kazimbalti/ros2-robot-programming-course.git
-cd ros2-robot-programming-course/gazebo_lab
-docker compose up -d --build</code></pre></div>
+  <div class="lab-h"><span class="badge">LAB 1 · 10 min</span><h3>Do steps 1 to 3 at home: the downloads are big</h3></div>
+  <div class="step" id="d7-1a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Windows: design and print</span></div>
+    <p>You draw on Windows and run ROS 2 in the virtual machine. Open PowerShell:</p>
+    <div class="cmd"><div class="cmd-h">💻 PowerShell on Windows</div><pre><code>winget install -e --id FreeCAD.FreeCAD --version 26.3
+winget install -e --id Autodesk.Fusion
+winget install -e --id Prusa3D.PrusaSlicer
+winget install -e --id Git.Git
+winget install -e --id astral-sh.uv</code></pre></div>
+    <p>Start Fusion once and sign in with an Autodesk account. Then close PowerShell and open it again.</p>
   </div>
-  <div class="step" id="d1-2">
-    <div class="step-h"><span class="step-n">2</span><span class="step-t">Open the desktop and build the workspace</span></div>
-    <p>Open <a href="http://localhost:6080">localhost:6080</a> in your browser, click <b>Connect</b> and type the password <code>tarosbox</code>. In that desktop, open a terminal:</p><div class="cmd"><div class="cmd-h">💻 Terminal in the browser desktop</div><pre><code>cd /gazebo_ws
-colcon build --symlink-install
-source install/setup.bash</code></pre></div><div class="out"><div class="out-h">✅ You should see</div><pre>Summary: 3 packages finished</pre></div><p>The folder <code>gazebo_lab/src</code> on your computer <em>is</em> <code>/gazebo_ws/src</code> in the container. Edit in VS Code, run in the desktop.</p>
+  <div class="step" id="d7-1b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Ubuntu VM: ROS 2 tools</span></div>
+    <p>Shut the VM down. In VMware open <b>VM → Settings</b> and give it <b>4 processors</b> and <b>6 to 8 GB of memory</b>. Keep ROS 2 <b>Humble</b>: you do not need a new Ubuntu. Start it and open a terminal:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>sudo apt update
+sudo apt install -y git blender liburdfdom-tools open-vm-tools-desktop \
+  ros-humble-desktop ros-humble-ros-gz ros-humble-xacro \
+  ros-humble-joint-state-publisher-gui ros-humble-teleop-twist-keyboard
+cd ~
+git clone --depth 1 https://github.com/Kazimbalti/ros2-robot-programming-course.git
+ln -s ~/ros2-robot-programming-course/gazebo_lab ~/rover_ws
+cd ~/rover_ws
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install --packages-select my_robot
+echo "source ~/rover_ws/install/setup.bash" &gt;&gt; ~/.bashrc</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>Summary: 1 package finished</pre></div>
+    <p>Open a new terminal. No VM? The <a href="docker.html">Docker guide</a> works too. There, <code>~/rover_ws</code> is called <code>/gazebo_ws</code>.</p>
+  </div>
+  <div class="step" id="d7-1c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Share one folder between them</span></div>
+    <p>Create <code>C:\robot</code> on Windows. In VMware: <b>VM → Settings → Options → Shared Folders → Always enabled → Add</b>, and choose <code>C:\robot</code>. In Ubuntu:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>ls /mnt/hgfs</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>robot</pre></div>
+    <p>Empty? Run <code>sudo mkdir -p /mnt/hgfs &amp;&amp; sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other</code></p>
   </div>
 </div>
-<h2 id="lab2"><span class="num">L2</span>Lab 2: Draw the wheel in CAD</h2>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Draw the wheel in FreeCAD</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 2 · 45 min</span><h3>Same part, two programs: pick one column</h3></div>
-  <div class="step" id="d2-1">
-    <div class="step-h"><span class="step-n">1</span><span class="step-t">Draw, cut, repeat</span></div>
-    <p>Units are <strong>millimetres</strong>. FreeCAD is already in the container (type <code>freecad</code>). Fusion 360 runs on your own computer.</p><div class="table-wrap"><table><tr><th>Step</th><th>FreeCAD</th><th>Fusion 360</th></tr><tr><td>1. New part</td><td>Workbench <b>Part Design</b> → <b>Create body</b> → <b>Create sketch</b> → XY plane</td><td><b>Create Sketch</b> → XY plane</td></tr><tr><td>2. Circle, 66 mm wide</td><td>Draw a circle at the origin, constrain its radius to <b>33</b>, <b>Close</b></td><td>Press <b>C</b>, diameter <b>66</b>, <b>Finish Sketch</b></td></tr><tr><td>3. Make it solid</td><td><b>Pad</b> → 20 mm</td><td>Press <b>E</b> (Extrude) → 20 mm</td></tr><tr><td>4. One hole, 14 mm wide</td><td>Sketch on the top face: circle radius <b>7</b>, centre 20 mm from the middle → <b>Pocket</b>, Through all</td><td>Sketch on the top face: circle diameter <b>14</b>, centre 20 mm from the middle → <b>Extrude</b>, Cut, All</td></tr><tr><td>5. Repeat it 5 times</td><td>Select the pocket → <b>Polar pattern</b> → 5</td><td><b>Create → Pattern → Circular Pattern</b> → 5</td></tr><tr><td>6. Save the mesh</td><td>Select the body → <b>File → Export</b> → STL</td><td>Right-click the body → <b>Save As Mesh</b> → STL</td></tr></table></div>
+  <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>Sketch, make it solid, cut, repeat</h3></div>
+  <div class="step" id="d7-2a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Draw a circle 66 mm wide</span></div>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>N</kbd> and choose the <b>Part Design</b> workbench. Click <b>New Body</b>, then <b>New Sketch</b>, then the <b>XY</b> plane.</p>
+    <p>Choose <b>Circle From Center</b>, click the origin, then click again to set any size. Select the circle, choose <b>Diameter Dimension</b> and type <b>66</b>. Click <b>Leave Sketch</b>.</p>
   </div>
-  <div class="step" id="d2-2">
-    <div class="step-h"><span class="step-n">2</span><span class="step-t">Now let one script draw all the parts</span></div>
-    <p>Open the dimensions at the top of the macro. Change a number, run it, and every part follows.</p><div class="cmd file"><div class="cmd-h">📄 gazebo_lab/src/my_robot/cad/rover_parts.py</div><pre><code>LENGTH, WIDTH, HEIGHT = 160, 110, 40   # chassis box
-WALL = 2                               # wall and floor thickness
-AXLE_X = 120                           # back edge to wheel axle
-WHEEL_R, WHEEL_W = 33, 20              # wheel radius and width</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>cd /gazebo_ws/src/my_robot/cad
-freecadcmd rover_parts.py | grep volume</code></pre></div><div class="out"><div class="out-h">✅ You should see</div><pre>chassis  volume   85.6 cm3  solid=True  watertight=True
-lid      volume   34.7 cm3  solid=True  watertight=True
-wheel    volume   52.6 cm3  solid=True  watertight=True</pre></div><p>It writes <code>.stl</code> files for printing and <code>.step</code> files. In Fusion 360, use <b>File → Open</b> on the STEP file to edit the same part.</p>
+  <div class="step" id="d7-2b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Make it solid</span></div>
+    <p>Click <b>Pad</b>. Direction: <b>Symmetric</b>. Length: <b>20</b>. OK.</p>
+    <p>Symmetric puts the middle of the wheel on the origin. In Lab 6 the wheel turns around that point.</p>
+  </div>
+  <div class="step" id="d7-2c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Cut one hole</span></div>
+    <p>Click the flat top face, then <b>New Sketch</b>. Draw a circle on the red horizontal axis. Give it a <b>Diameter Dimension</b> of <b>14</b> and a <b>Horizontal Dimension</b> of <b>20</b> from the origin to its centre. Click <b>Leave Sketch</b>, then <b>Pocket</b>, Type: <b>Through all</b>.</p>
+  </div>
+  <div class="step" id="d7-2d">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Repeat it 5 times</span></div>
+    <p>Select the pocket in the tree and click <b>Polar Pattern</b>. Direction: <b>Normal sketch axis</b>. Occurrences: <b>5</b>.</p>
+    <p>Then cut a hole for the motor shaft in the same way: a circle 5.6 mm wide at the origin, <b>Pocket</b>, <b>Through all</b>.</p>
+    <figure class="figure-card"><img src="images/gazebo/l7_wheel.png" alt="The wheel after step 4, before the shaft hole." loading="lazy"><figcaption>The wheel after step 4, before the shaft hole.</figcaption></figure>
+  </div>
+  <div class="step" id="d7-2e">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Check it, then save it</span></div>
+    <p>Open <b>View → Panels → Python console</b> and measure your part:</p>
+    <div class="cmd"><div class="cmd-h">💻 Python console in FreeCAD</div><pre><code>App.ActiveDocument.Body.Shape.Volume / 1000</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>52.5</pre></div>
+    <p>That is 52.5 cm³. A different number means one size is wrong. Then select <b>Body</b>, press <kbd>Ctrl</kbd>+<kbd>E</kbd> and save it as <code>C:\robot\wheel.stl</code>.</p>
   </div>
 </div>
-<p>🎬 <strong>Watch later:</strong> <a href="https://www.youtube.com/watch?v=PlGnoA8XTgc">Fusion 360 for beginners</a> · <a href="https://www.youtube.com/watch?v=r2FiSIw8oDo">Chassis in Fusion 360</a> · <a href="https://www.youtube.com/watch?v=AxgZSOZQeog">Assembly and exploded view</a></p><h2 id="lab3"><span class="num">L3</span>Lab 3: Prepare it for the 3D printer</h2>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: The same wheel in Fusion</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 3 · 30 min</span><h3>Slice before you print: it finds problems for free</h3></div>
-  <div class="step" id="d3-1">
-    <div class="step-h"><span class="step-n">1</span><span class="step-t">Slice one part</span></div>
-    <p>Install <a href="https://www.prusa3d.com/prusaslicer/">PrusaSlicer</a> (or your printer's own slicer), drag in <code>wheel.stl</code>, choose your printer, then <b>Slice now</b>.</p><div class="table-wrap"><table><tr><th>Part</th><th>On the bed</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>100 g</td><td>8 h 20 min</td></tr><tr><td>Lid</td><td>flat</td><td>38 g</td><td>3 h 20 min</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>28 g each</td><td>1 h 35 min each</td></tr></table></div><p>These are slicer estimates for PLA, 0.28 mm layers, 20% infill and PrusaSlicer's default speeds. A modern printer profile is often much faster.</p>
+  <div class="lab-h"><span class="badge">LAB 3 · 20 min</span><h3>Now with named sizes you can change later</h3></div>
+  <div class="step" id="d7-3a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Name the sizes</span></div>
+    <p>Open <b>Modify → Change Parameters</b>. Add two user parameters: <code>wheel_d</code> = 66 mm and <code>wheel_w</code> = 20 mm.</p>
   </div>
-  <div class="step" id="d3-2">
-    <div class="step-h"><span class="step-n">2</span><span class="step-t">Check these four things</span></div>
-    <div class="table-wrap"><table><tr><th>Check</th><th>Good result</th></tr><tr><td><b>Watertight</b></td><td>No repair warning when the STL loads</td></tr><tr><td><b>Right size</b></td><td>The wheel is 66 mm wide, not 0.066 or 66,000</td></tr><tr><td><b>No supports</b></td><td>The flat side is on the bed</td></tr><tr><td><b>It fits</b></td><td>Print only the first 5 mm of the wheel and test it on your motor shaft. Too tight? Add 0.1 to <code>SHAFT_D</code></td></tr></table></div>
+  <div class="step" id="d7-3b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw it</span></div>
+    <div class="table-wrap"><table><tr><th>Step</th><th>In Fusion</th></tr><tr><td>Circle</td><td><b>Create Sketch</b> → XY plane. Press <kbd>C</kbd>, click the origin, type <code>wheel_d</code>. <b>Finish Sketch</b></td></tr><tr><td>Solid</td><td>Press <kbd>E</kbd>. Direction: <b>Symmetric</b>. Measurement: <b>Whole Length</b>. Distance: <code>wheel_w</code></td></tr><tr><td>Hole</td><td>Sketch on the top face: circle 14 wide, centre 20 from the origin. Press <kbd>E</kbd>, Operation: <b>Cut</b>, Extent: <b>All</b></td></tr><tr><td>Repeat</td><td><b>Create → Pattern → Circular Pattern</b>. Type: <b>Features</b>. Quantity: 5</td></tr><tr><td>Save</td><td>Right-click the body → <b>Save As Mesh</b>. Format: STL. Unit: <b>Millimeter</b></td></tr></table></div>
+  </div>
+  <div class="step" id="d7-3c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Change one number</span></div>
+    <p>Set <code>wheel_d</code> to 80 mm. The wheel grows, and the holes stay in place. Set it back to 66.</p>
   </div>
 </div>
-<p>🎬 <strong>Watch later:</strong> <a href="https://www.youtube.com/watch?v=vmbOG4WcvlA">3D printing robot parts</a></p><h2 id="lab4"><span class="num">L4</span>Lab 4: Turn the meshes into a robot</h2>
+<h2 id="lab4"><span class="num">L4</span>Lab 4: Design with an AI agent</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 4 · 50 min</span><h3>URDF says what the parts are and how they move</h3></div>
-  <div class="step" id="d4-1">
-    <div class="step-h"><span class="step-n">1</span><span class="step-t">Read one link</span></div>
-    <p>A link has three descriptions. Each one has a different reader.</p><div class="table-wrap"><table><tr><th>Tag</th><th>Who uses it</th><th>What to put there</th></tr><tr><td><code>&lt;visual&gt;</code></td><td>your eyes</td><td>the detailed STL</td></tr><tr><td><code>&lt;collision&gt;</code></td><td>the physics engine</td><td>a simple box or cylinder (fast)</td></tr><tr><td><code>&lt;inertial&gt;</code></td><td>the physics engine</td><td>mass, and how hard it is to turn</td></tr></table></div><div class="cmd file"><div class="cmd-h">📄 my_robot/urdf/rover.urdf.xacro (part)</div><pre><code>&lt;link name="base_link"&gt;
-  &lt;visual&gt;
-    &lt;geometry&gt;&lt;mesh filename="${mesh}/chassis.stl" scale="0.001 0.001 0.001"/&gt;&lt;/geometry&gt;
-  &lt;/visual&gt;
-  &lt;collision&gt;
-    &lt;origin xyz="${L/2 - axle_x} 0 0"/&gt;
-    &lt;geometry&gt;&lt;box size="${L} ${W} ${H}"/&gt;&lt;/geometry&gt;
-  &lt;/collision&gt;
-  ...</code></pre></div><p><strong>Why <code>scale="0.001"</code>?</strong> CAD works in millimetres, ROS in metres.</p>
+  <div class="lab-h"><span class="badge">LAB 4 · 30 min</span><h3>You are the engineer: you specify and you check</h3></div>
+  <div class="step" id="d7-4a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Connect FreeCAD</span></div>
+    <p>An <b>MCP server</b> gives an agent tools. This one lets it work inside FreeCAD. Install the add-on once:</p>
+    <div class="cmd"><div class="cmd-h">💻 PowerShell on Windows</div><pre><code>git clone --depth 1 --branch v0.1.33 https://github.com/neka-nat/freecad-mcp.git
+New-Item -ItemType Directory -Force "$env:APPDATA\FreeCAD\v26-3\Mod"
+Copy-Item -Recurse -Force freecad-mcp\addon\FreeCADMCP "$env:APPDATA\FreeCAD\v26-3\Mod"</code></pre></div>
+    <p>Restart FreeCAD, choose the <b>MCP Addon</b> workbench and click <b>Start RPC Server</b>. Do this every time you open FreeCAD.</p>
   </div>
-  <div class="step" id="d4-2">
-    <div class="step-h"><span class="step-n">2</span><span class="step-t">Give it real inertia</span></div>
-    <p>Xacro does the maths, so you only type mass and size.</p><div class="table-wrap"><table><tr><th>Maths (a box)</th><th>Xacro</th></tr><tr><td>I<sub>xx</sub> = m (y² + z²) / 12</td><td><code>ixx="${m*(y*y+z*z)/12}"</code></td></tr><tr><td>I<sub>yy</sub> = m (x² + z²) / 12</td><td><code>iyy="${m*(x*x+z*z)/12}"</code></td></tr><tr><td>I<sub>zz</sub> = m (x² + y²) / 12</td><td><code>izz="${m*(x*x+y*y)/12}"</code></td></tr></table></div>
+  <div class="step" id="d7-4b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Connect Fusion</span></div>
+    <p>Fusion has its own MCP server. Tick <b>Preferences → General → API → Fusion MCP Server</b> and keep a design open.</p>
   </div>
-  <div class="step" id="d4-3">
-    <div class="step-h"><span class="step-n">3</span><span class="step-t">See it move</span></div>
-    <div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>xacro /gazebo_ws/src/my_robot/urdf/rover.urdf.xacro &gt; /tmp/rover.urdf
-check_urdf /tmp/rover.urdf
-ros2 launch my_robot display.launch.py</code></pre></div><div class="out"><div class="out-h">✅ check_urdf prints the tree</div><pre>robot name is: rover
+  <div class="step" id="d7-4c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Tell your agent about them</span></div>
+    <p>Use the block for your agent, then restart it.</p>
+    <div class="cmd"><div class="cmd-h">💻 PowerShell: Claude Code</div><pre><code>claude mcp add --scope user freecad -- uvx freecad-mcp==0.1.33
+claude mcp add --scope user --transport http fusion http://127.0.0.1:27182/mcp</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 PowerShell: Antigravity</div><pre><code>agy mcp add freecad uvx freecad-mcp==0.1.33
+agy mcp add fusion http://127.0.0.1:27182/mcp</code></pre></div>
+  </div>
+  <div class="step" id="d7-4d">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Give it a specification</span></div>
+    <p>The LiDAR needs a mount. Do not ask for “a nice LiDAR mount”. Say exactly what you want:</p>
+    <div class="cmd"><div class="cmd-h">💻 Prompt for Claude or Antigravity</div><pre><code>Use the FreeCAD tools. Units are mm.
+Create a new document called LidarMount and design one solid part:
+1. A square plate, 70 x 70 x 3, centred on the origin, underside at z = 0.
+2. On top of it, a cone: radius 15 at z = 3, radius 30 at z = 18.
+3. A cable hole, diameter 16, straight through the middle.
+4. Four M3 screw holes, diameter 3.2, at (+-30, +-30).
+Then check it: tell me the volume in cm3, the height, and if it is one valid solid.
+Save it as an STL file in the folder C:/robot with the name lidar_mount.stl.</code></pre></div>
+    <figure class="figure-card"><img src="images/gazebo/l7_mount.png" alt="The LiDAR mount, designed by an agent from this prompt." loading="lazy"><figcaption>The LiDAR mount, designed by an agent from this prompt.</figcaption></figure>
+  </div>
+  <div class="step" id="d7-4e">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Check its work</span></div>
+    <div class="table-wrap"><table><tr><th>Check</th><th>Right answer</th></tr><tr><td>Volume</td><td>35.7 cm³</td></tr><tr><td>Height</td><td>18 mm</td></tr><tr><td>Valid solid</td><td>yes, one</td></tr><tr><td>Your own eyes</td><td>four holes in the corners, cone wider at the top</td></tr></table></div>
+    <p>Then ask for a change: <i>“Make the cable hole 20 mm wide and tell me the new volume.”</i> Work it out yourself first. Finally, start the prompt with “Use the Fusion tools” and compare.</p>
+  </div>
+</div>
+<div class="box tip"><div class="box-title">💡 A good specification has four parts</div><div class="table-wrap"><table><tr><th>Part</th><th>Example</th></tr><tr><td>Units</td><td>Units are mm</td></tr><tr><td>Origin</td><td>centred on the origin, underside at z = 0</td></tr><tr><td>Sizes and places</td><td>diameter 3.2, at (+-30, +-30)</td></tr><tr><td>A check</td><td>tell me the volume</td></tr></table></div><p>An agent runs real code on your computer. Read each request before you allow it, and save your own work first.</p></div>
+<h2 id="lab5"><span class="num">L5</span>Lab 5: Get it ready to print</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 5 · 25 min</span><h3>Slice before you print: mistakes are free here</h3></div>
+  <div class="step" id="d7-5a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Slice the mount twice</span></div>
+    <p>Open PrusaSlicer, choose your printer and drag in <code>lidar_mount.stl</code>. Click <b>Slice now</b> and write down the time. Then set <b>Supports</b> to <b>Everywhere</b> and slice again.</p>
+    <div class="table-wrap"><table><tr><th>LiDAR mount</th><th>Plastic</th><th>Time</th></tr><tr><td>No supports</td><td>23 g</td><td>1 h 32 min</td></tr><tr><td>With supports</td><td>37 g</td><td>2 h 21 min</td></tr></table></div>
+    <p><strong>The 45° rule:</strong> each layer may stick out a little over the one below. A wall up to 45° prints in the air. Your cone is exactly 45°, so it needs no supports.</p>
+  </div>
+  <div class="step" id="d7-5b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Choose how it lies on the bed</span></div>
+    <div class="table-wrap"><table><tr><th>Part</th><th>On the bed</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>102 g</td><td>8 h 14 min</td></tr><tr><td>Lid</td><td>flat</td><td>39 g</td><td>3 h 16 min</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>29 g each</td><td>1 h 34 min each</td></tr><tr><td>LiDAR mount</td><td>plate down</td><td>23 g</td><td>1 h 32 min</td></tr></table></div>
+    <p>Estimates for PLA, 0.28 mm layers, 20% infill and default speeds. Your printer profile may be much faster.</p>
+  </div>
+  <div class="step" id="d7-5c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Start with these settings</span></div>
+    <div class="table-wrap"><table><tr><th>Setting</th><th>Start with</th><th>Change it when</th></tr><tr><td>Layer height</td><td>0.2 mm</td><td>0.28 is faster, 0.12 is smoother</td></tr><tr><td>Walls</td><td>3</td><td>the part must be strong: add walls before infill</td></tr><tr><td>Infill</td><td>20%</td><td>40% for parts that carry weight</td></tr><tr><td>Brim</td><td>off</td><td>corners lift off the bed</td></tr></table></div>
+  </div>
+  <div class="step" id="d7-5d">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Make it fit</span></div>
+    <p>Printed holes come out a little too small. Leave a gap in the drawing:</p>
+    <div class="table-wrap"><table><tr><th>Fit</th><th>Gap</th><th>Example</th></tr><tr><td>Tight: push it in</td><td>+0.1 to 0.2 mm</td><td>5.4 mm shaft → 5.6 mm hole</td></tr><tr><td>Loose: it slides</td><td>+0.3 to 0.4 mm</td><td>a lid on a box</td></tr><tr><td>M3 screw goes through</td><td>+0.2 mm</td><td>3.2 mm hole</td></tr></table></div>
+    <p>Print only the first 5 mm of the wheel and try it on your motor. Too tight? Add 0.1 mm. Your round hole teaches the fit, but a real motor shaft has two flat sides: print the <code>wheel.stl</code> made by <code>cad/rover_parts.py</code>.</p>
+  </div>
+</div>
+<div class="box tip"><div class="box-title">🖨️ Read a failed print</div><div class="table-wrap"><table><tr><th>You see</th><th>Fix</th></tr><tr><td>Corners lift</td><td>Clean the bed, add a brim</td></tr><tr><td>Thin hairs between parts</td><td>Dry the filament, print 5 °C cooler</td></tr><tr><td>First layer is too wide</td><td>Raise the nozzle a little</td></tr><tr><td>Part splits between layers</td><td>Print 5 to 10 °C hotter, or turn the part so the force runs along the layers</td></tr></table></div></div>
+<div class="box note"><div class="box-title">☕ Break: 10 minutes</div></div>
+<h2 id="lab6"><span class="num">L6</span>Lab 6: Write the URDF</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 6 · 40 min</span><h3>Links are parts. Joints connect them</h3></div>
+  <div class="step" id="d7-6a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start with the body</span></div>
+    <p>Create this file. <code>base_footprint</code> is a point on the floor. <code>base_link</code> sits 33 mm higher, on the wheel axle. ROS uses <strong>metres</strong>.</p>
+    <div class="cmd file"><div class="cmd-h">📄 ~/rover_ws/src/my_robot/urdf/mybot.urdf.xacro</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;robot name="mybot" xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+
+  &lt;link name="base_footprint"/&gt;
+
+  &lt;link name="base_link"&gt;
+    &lt;visual&gt;
+      &lt;origin xyz="-0.04 0 0"/&gt;
+      &lt;geometry&gt;&lt;box size="0.16 0.11 0.04"/&gt;&lt;/geometry&gt;
+    &lt;/visual&gt;
+  &lt;/link&gt;
+  &lt;joint name="base_joint" type="fixed"&gt;
+    &lt;parent link="base_footprint"/&gt;
+    &lt;child link="base_link"/&gt;
+    &lt;origin xyz="0 0 0.033"/&gt;
+  &lt;/joint&gt;
+
+&lt;/robot&gt;</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws
+colcon build --symlink-install --packages-select my_robot
+source install/setup.bash
+ros2 launch my_robot display.launch.py model:=mybot.urdf.xacro</code></pre></div>
+    <p>You see a box in RViz. You need <code>colcon build</code> only when you add a <em>new</em> file. After an edit, press <kbd>Ctrl</kbd>+<kbd>C</kbd> and launch again.</p>
+  </div>
+  <div class="step" id="d7-6b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Add two wheels with one macro</span></div>
+    <p>Both wheels are the same, so write the wheel once. Paste this above <code>&lt;/robot&gt;</code>:</p>
+    <div class="cmd file"><div class="cmd-h">📄 mybot.urdf.xacro (add)</div><pre><code>  &lt;xacro:macro name="wheel" params="side y"&gt;
+    &lt;link name="${side}_wheel"&gt;
+      &lt;visual&gt;
+        &lt;geometry&gt;&lt;cylinder radius="0.033" length="0.02"/&gt;&lt;/geometry&gt;
+      &lt;/visual&gt;
+    &lt;/link&gt;
+    &lt;joint name="${side}_wheel_joint" type="continuous"&gt;
+      &lt;parent link="base_link"/&gt;
+      &lt;child link="${side}_wheel"/&gt;
+      &lt;origin xyz="0 ${y} 0" rpy="${-pi/2} 0 0"/&gt;
+      &lt;axis xyz="0 0 1"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;xacro:wheel side="left"  y="0.069"/&gt;
+  &lt;xacro:wheel side="right" y="-0.069"/&gt;</code></pre></div>
+    <div class="table-wrap"><table><tr><th>Joint type</th><th>Moves</th><th>Use it for</th></tr><tr><td><code>fixed</code></td><td>not at all</td><td>lid, LiDAR</td></tr><tr><td><code>continuous</code></td><td>turns forever</td><td>wheels</td></tr><tr><td><code>revolute</code></td><td>turns between two limits</td><td>robot arm</td></tr><tr><td><code>prismatic</code></td><td>slides</td><td>lift</td></tr></table></div>
+  </div>
+  <div class="step" id="d7-6c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Use your own wheel</span></div>
+    <p>Copy your STL files from Windows:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cp /mnt/hgfs/robot/*.stl ~/rover_ws/src/my_robot/meshes/</code></pre></div>
+    <p>Then replace the wheel's <code>&lt;geometry&gt;</code> line:</p>
+    <div class="cmd file"><div class="cmd-h">📄 mybot.urdf.xacro (change)</div><pre><code>        &lt;geometry&gt;
+          &lt;mesh filename="file://$(find my_robot)/meshes/wheel.stl" scale="0.001 0.001 0.001"/&gt;
+        &lt;/geometry&gt;</code></pre></div>
+    <p><strong>Why 0.001?</strong> CAD works in millimetres, ROS in metres.</p>
+  </div>
+  <div class="step" id="d7-6d">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Make it ready for physics</span></div>
+    <p>RViz needs only <code>&lt;visual&gt;</code>. Gazebo needs two more tags.</p>
+    <div class="table-wrap"><table><tr><th>Tag</th><th>Who uses it</th><th>What to put there</th></tr><tr><td><code>&lt;visual&gt;</code></td><td>your eyes</td><td>the detailed STL</td></tr><tr><td><code>&lt;collision&gt;</code></td><td>physics</td><td>a simple box or sphere (fast)</td></tr><tr><td><code>&lt;inertial&gt;</code></td><td>physics</td><td>mass, and how hard it is to turn</td></tr></table></div>
+    <p>Open <code>rover.urdf.xacro</code>, the finished robot. Find all three tags in <code>base_link</code>, and the macro that does this maths:</p>
+    <div class="table-wrap"><table><tr><th>Maths (a box)</th><th>Xacro</th></tr><tr><td>I<sub>xx</sub> = m (y² + z²) / 12</td><td><code>ixx="${m*(y*y+z*z)/12}"</code></td></tr><tr><td>I<sub>yy</sub> = m (x² + z²) / 12</td><td><code>iyy="${m*(x*x+z*z)/12}"</code></td></tr><tr><td>I<sub>zz</sub> = m (x² + y²) / 12</td><td><code>izz="${m*(x*x+y*y)/12}"</code></td></tr></table></div>
+  </div>
+  <div class="step" id="d7-6e">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Put your LiDAR mount on the rover</span></div>
+    <p>Paste this into <code>rover.urdf.xacro</code>, above the <code>&lt;xacro:include</code> line:</p>
+    <div class="cmd file"><div class="cmd-h">📄 rover.urdf.xacro (add)</div><pre><code>  &lt;link name="mount_link"&gt;
+    &lt;visual&gt;
+      &lt;geometry&gt;&lt;mesh filename="${mesh}/lidar_mount.stl" scale="0.001 0.001 0.001"/&gt;&lt;/geometry&gt;
+      &lt;material name="orange"/&gt;
+    &lt;/visual&gt;
+    &lt;inertial&gt;
+      &lt;origin xyz="0 0 0.009"/&gt;
+      &lt;xacro:box_inertia m="0.03" x="0.07" y="0.07" z="0.018"/&gt;
+    &lt;/inertial&gt;
+  &lt;/link&gt;
+  &lt;joint name="mount_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="mount_link"/&gt;
+    &lt;origin xyz="-0.04 0 ${H/2 + 0.002}"/&gt;
+  &lt;/joint&gt;</code></pre></div>
+    <p>The LiDAR now sits 18 mm higher. In <code>rover.gazebo.xacro</code>, find <code>lidar_joint</code> and change <code>0.017</code> to <code>0.035</code>.</p>
+  </div>
+</div>
+<h2 id="lab7"><span class="num">L7</span>Lab 7: See it move in RViz</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 7 · 15 min</span><h3>Check the file, then move every joint</h3></div>
+  <div class="step" id="d7-7a">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Check the tree</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws
+xacro src/my_robot/urdf/rover.urdf.xacro &gt; /tmp/rover.urdf
+check_urdf /tmp/rover.urdf</code></pre></div>
+    <div class="out"><div class="out-h">✅ check_urdf prints the tree</div><pre>robot name is: rover
 ---------- Successfully Parsed XML ---------------
 root Link: base_footprint has 1 child(ren)
     child(1):  base_link
         child(1):  camera_link
         child(2):  caster_link
         child(3):  left_wheel
-        ...</pre></div><p>Move the sliders: both wheels must spin about their own centre.</p><figure class="figure-card"><img src="images/gazebo/rviz_rover.jpg" alt="Your rover in RViz. The coloured axes are the frames: red = x (forward), green = y (left), blue = z (up)." loading="lazy"><figcaption>Your rover in RViz. The coloured axes are the frames: red = x (forward), green = y (left), blue = z (up).</figcaption></figure>
+        child(4):  lid_link
+        child(5):  lidar_link
+        child(6):  mount_link
+        child(7):  right_wheel</pre></div>
+  </div>
+  <div class="step" id="d7-7b">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Move it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>ros2 launch my_robot display.launch.py</code></pre></div>
+    <p>Move the sliders. Both wheels must spin around their own centre. Red is x (forward), green is y (left), blue is z (up).</p>
+    <figure class="figure-card"><img src="images/gazebo/l7_rviz.png" alt="The rover in RViz with the LiDAR mount you designed." loading="lazy"><figcaption>The rover in RViz with the LiDAR mount you designed.</figcaption></figure>
+  </div>
+  <div class="step" id="d7-7c">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Break it on purpose</span></div>
+    <p>Change one thing, launch, look, and change it back. Now you will recognise these mistakes.</p>
+    <div class="table-wrap"><table><tr><th>Change in <code>rover.urdf.xacro</code></th><th>What happens?</th></tr><tr><td>Delete <code>scale="0.001 0.001 0.001"</code> from the wheel</td><td>The wheels are 66 m wide</td></tr><tr><td>Wheel <code>&lt;axis xyz="1 0 0"/&gt;</code></td><td>The wheels tumble instead of rolling</td></tr><tr><td>Wheel <code>type="fixed"</code></td><td>The wheel sliders disappear</td></tr></table></div>
   </div>
 </div>
-<p>🎬 <strong>Watch later:</strong> <a href="https://www.youtube.com/watch?v=dxo7-tmgVRk">Fusion 360 to URDF</a> · <a href="https://www.youtube.com/watch?v=8DXejShBgvY">LiDAR and camera with Xacro</a></p>
 <h2 id="challenge"><span class="num">7.2</span>Challenge: make it yours</h2>
-<div class="levels"><div class="lv bronze"><b>🥉 Bronze</b><span>Change the colours, and make the chassis 20 mm longer in <em>both</em> the macro and the Xacro.</span></div><div class="lv silver"><b>🥈 Silver</b><span>Draw a phone holder for the lid, export it, and add it as a new link with a fixed joint.</span></div><div class="lv gold"><b>🥇 Gold</b><span>Make it a four-wheel robot. Reuse the <code>wheel</code> macro; do not copy and paste a link.</span></div></div>
+<div class="levels"><div class="lv bronze"><b>🥉 Bronze</b><span>Make the chassis 20 mm longer in <em>both</em> <code>cad/rover_parts.py</code> and the Xacro.</span></div><div class="lv silver"><b>🥈 Silver</b><span>Write a specification for a phone holder. Let an agent design it, check it, and add it with a fixed joint.</span></div><div class="lv gold"><b>🥇 Gold</b><span>Make it a four-wheel robot. Reuse the <code>wheel</code> macro; do not copy and paste a link.</span></div></div>
 <div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Lecture 7 check: 4 questions</b></div><div class="kc-q" data-a="1"><p>Your robot looks like a building in RViz. What is missing?</p><div class="kc-opts"><button>A collision tag</button><button><code>scale="0.001 0.001 0.001"</code> on the mesh</button><button>A joint</button><button>More RAM</button></div><div class="kc-why">The STL is in millimetres. Without the scale, 160 mm becomes 160 m.</div></div><div class="kc-q" data-a="1"><p>Why is the collision shape a box and not the STL?</p><div class="kc-opts"><button>STL is not allowed</button><button>The physics runs much faster</button><button>It prints better</button><button>It looks nicer</button></div><div class="kc-why">Collision is checked on every physics step.</div></div><div class="kc-q" data-a="2"><p>Which joint type does a wheel need?</p><div class="kc-opts"><button>fixed</button><button>revolute</button><button>continuous</button><button>prismatic</button></div><div class="kc-why">It turns forever, with no limits.</div></div><div class="kc-q" data-a="1"><p>What does "watertight" mean for an STL?</p><div class="kc-opts"><button>It can go in water</button><button>The surface has no holes</button><button>It is made of PLA</button><button>It has thick walls</button></div><div class="kc-why">Otherwise the slicer cannot tell inside from outside.</div></div></div>
-<h2 id="fix"><span class="num">7.3</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Wheel swings around like a hammer</td><td>The part was not drawn around the origin</td><td>In CAD, centre the wheel on (0, 0)</td></tr><tr><td>Wheel lies flat</td><td>It was printed and drawn lying down</td><td>Keep <code>rpy="${-pi/2} 0 0"</code> in the wheel joint</td></tr><tr><td>RViz: white robot, "No transform"</td><td>No joint states</td><td>Keep the slider window open</td></tr><tr><td>Package <code>my_robot</code> not found</td><td>Workspace not sourced</td><td><code>source /gazebo_ws/install/setup.bash</code></td></tr><tr><td>Port 6080 is already used</td><td>Your old <code>ros2_container</code> is running</td><td><code>docker stop ros2_container</code></td></tr></table></div><div class="box note"><div class="box-title">🏠 Homework</div><p>Finish your challenge and take a screenshot in RViz. You will drive this robot in Lecture 8.</p></div>
+<h2 id="fix"><span class="num">7.3</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Wheel swings around like a hammer</td><td>The part was not drawn around the origin</td><td>In CAD, centre the wheel on (0, 0)</td></tr><tr><td>Wheel lies flat</td><td>It is drawn lying down</td><td>Keep <code>rpy="${-pi/2} 0 0"</code> in the wheel joint</td></tr><tr><td>RViz: white robot, "No transform"</td><td>No joint states</td><td>Keep the slider window open</td></tr><tr><td>Package <code>my_robot</code> not found</td><td>Workspace not sourced</td><td><code>source ~/rover_ws/install/setup.bash</code></td></tr><tr><td>The agent cannot reach FreeCAD</td><td>The RPC server is off</td><td><b>MCP Addon</b> → <b>Start RPC Server</b></td></tr><tr><td>The agent cannot reach Fusion</td><td>No design is open, or the box is not ticked</td><td>Open a design and check <b>Preferences → General → API</b></td></tr><tr><td>RViz or Gazebo is black or closes</td><td>The VM graphics driver</td><td><code>export LIBGL_ALWAYS_SOFTWARE=1</code>, then launch again</td></tr></table></div><div class="box note"><div class="box-title">🏠 Homework</div><p>Finish your challenge and take a screenshot in RViz. You will drive this robot in Lecture 8.</p></div>
 
 <div class="footer-nav">
   <a href="L06-launch-project.html">← Lecture 6: Launch Files + Project</a>

@@ -18,6 +18,7 @@ WHEEL_R, WHEEL_W = 33, 20              # wheel radius and width
 SHAFT_D, SHAFT_FLAT = 5.6, 3.9         # TT motor shaft + 0.2 mm clearance
 MOTOR_HOLE = 10                        # hole in the side wall for the shaft
 SCREW = 3.2                            # M3 clearance hole
+MOUNT = 30                             # lid holes for cad/lidar_mount.py, at (+-30, +-30)
 
 # Origin of the chassis = middle of the wheel axle (this becomes base_link)
 X0, Y0, Z0 = -AXLE_X, -WIDTH / 2, -HEIGHT / 2
@@ -41,6 +42,9 @@ def lid():                                               # origin: centre, under
     plate = Part.makeBox(LENGTH, WIDTH, WALL, V(-LENGTH / 2, Y0, 0))
     for x, y in POSTS:
         plate = plate.cut(Part.makeCylinder(SCREW / 2, WALL, V(x - X0 - LENGTH / 2, y, 0)))
+    for x in (-MOUNT, MOUNT):
+        for y in (-MOUNT, MOUNT):
+            plate = plate.cut(Part.makeCylinder(SCREW / 2, WALL, V(x, y, 0)))
     return plate.cut(Part.makeCylinder(8, WALL, V(0, 0, 0)))   # cable hole
 
 
