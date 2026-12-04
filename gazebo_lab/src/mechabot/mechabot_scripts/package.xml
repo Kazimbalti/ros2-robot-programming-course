@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mechabot_scripts</name>
+  <version>1.0.0</version>
+  <description>MechaBot: sensor readers, QR detector and maze solver</description>
+  <maintainer email="student@example.com">student</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-pyzbar</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

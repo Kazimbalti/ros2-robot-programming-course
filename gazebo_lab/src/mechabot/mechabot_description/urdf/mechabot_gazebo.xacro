@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Tyres grip, castors slide -->
+  <xacro:macro name="friction" params="link mu">
+    <gazebo reference="${link}">
+      <mu1>${mu}</mu1>
+      <mu2>${mu}</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:friction link="left_wheel_link"  mu="1.5"/>
+  <xacro:friction link="right_wheel_link" mu="1.5"/>
+  <xacro:friction link="front_left_castor_link"  mu="0.01"/>
+  <xacro:friction link="front_right_castor_link" mu="0.01"/>
+  <xacro:friction link="rear_left_castor_link"   mu="0.01"/>
+  <xacro:friction link="rear_right_castor_link"  mu="0.01"/>
+
+  <gazebo>
+    <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <parameters>$(find mechabot_description)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- RPLidar A1 -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>scan</topic>
+      <ignition_frame_id>lidar_link</ignition_frame_id>
+      <update_rate>5</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan><horizontal>
+          <samples>360</samples>
+          <min_angle>0</min_angle>
+          <max_angle>6.2657</max_angle>
+        </horizontal></scan>
+        <range><min>0.15</min><max>12.0</max></range>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- MPU6050 -->
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <topic>imu</topic>
+      <ignition_frame_id>imu_link</ignition_frame_id>
+      <update_rate>100</update_rate>
+      <always_on>true</always_on>
+    </sensor>
+  </gazebo>
+
+  <!-- Raspberry Pi camera -->
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="camera">
+      <topic>camera/image_raw</topic>
+      <ignition_frame_id>camera_link_optical</ignition_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>1.396</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.02</near><far>8</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+</robot>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MechaBot in Gazebo: Drive, Sense &amp; Solve a Maze</title>
+<meta name="description" content="Spawn MechaBot in Gazebo, drive it with ros2_control, read LiDAR, IMU and camera, build worlds and solve a QR maze.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>Reference note 16 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🧭</div>
+  <div class="kicker">Extended reference note 16 · MechaBot</div>
+  <h1>MechaBot in Gazebo: Drive, Sense &amp; Solve a Maze</h1>
+  <div class="subtitle">Drive it, give it senses, build it a world, and let it find its own way.</div>
+  <div class="meta-row"><div class="chip">🌍 Gazebo Fortress</div><div class="chip">⚙️ ros2_control</div><div class="chip">👁️ OpenCV</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li>Spawn a robot that <strong>behaves like the real one</strong>.</li><li>Drive it with <strong>ros2_control</strong>, keyboard and gamepad.</li><li>Use <strong>LiDAR, IMU and camera</strong> in Python.</li><li>Build a world and <strong>solve a maze</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>16.1</span>Now with physics</a><a href="#lab1"><span>Lab 1</span>Spawn the robot</a><a href="#lab2"><span>Lab 2</span>Drive with ros2_control</a><a href="#lab3"><span>Lab 3</span>Keyboard and gamepad</a><a href="#lab4"><span>Lab 4</span>LiDAR and IMU</a><a href="#lab5"><span>Lab 5</span>Camera and OpenCV</a><a href="#lab6"><span>Lab 6</span>Build your own world</a><a href="#lab7"><span>Lab 7</span>Solve the maze</a><a href="#fix"><span>16.2</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">16.1</span>The idea: the same robot, now with physics</h2>
+<p>RViz <b>shows</b> the robot. Gazebo <b>simulates</b> it: weight, grip and sensors. You use the MechaBot from <a href="15-mechabot-design-urdf.html">note 15</a>. At the end it reads signs on the walls and finds its own way out.</p>
+<div class="mermaid">flowchart LR
+K["⌨️ keyboard"] --> X["twist_mux<br/>who may drive?"]
+J["🎮 gamepad"] --> X
+S["🧠 maze_solver"] --> X
+X --> C["wheel_controller"] --> G["🌍 Gazebo"]
+G -->|"bridge: /scan /imu/out /camera"| S
+</div>
+<div class="box note"><div class="box-title">📦 Before you start</div><p>Run the install commands in <a href="15-mechabot-design-urdf.html#lab5">note 15, Lab 5, step 1</a>.</p></div>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Spawn the robot</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>Collision and inertia decide how it behaves</h3></div>
+  <div class="step" id="n1-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start Gazebo</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch mechabot_description gazebo.launch.py</code></pre></div>
+    <p>The launch file does six jobs. Open <code>launch/gazebo.launch.py</code> and find them: Gazebo, robot description, spawn, bridge, controllers, twist_mux.</p>
+  </div>
+  <div class="step" id="n1-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Look under the skin</span></div>
+    <p>Right-click the robot → <b>View</b> → <b>Collisions</b>, then <b>Inertia</b>, then <b>Center of Mass</b>.</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>You see</th><th>Gazebo hits</th></tr><tr><td>Chassis</td><td>the printed mesh</td><td>one box</td></tr><tr><td>Wheels</td><td>the printed mesh</td><td>a <b>sphere</b>: one clean contact point, so no wobble</td></tr><tr><td>Castors</td><td>a ball</td><td>the same ball, almost without friction</td></tr></table></div>
+  </div>
+  <div class="step" id="n1-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Why it doesn't wobble</span></div>
+    <p>The two rear castors float 0.5 mm above the floor. So the weight always rests on both wheels and the front castors:</p>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_base.xacro (part)</div><pre><code>  &lt;xacro:castor name="front_left"  x="0.085"  y="0.065"  gap="0"/&gt;
+  &lt;xacro:castor name="front_right" x="0.085"  y="-0.065" gap="0"/&gt;
+  &lt;xacro:castor name="rear_left"   x="-0.085" y="0.065"  gap="0.0005"/&gt;
+  &lt;xacro:castor name="rear_right"  x="-0.085" y="-0.065" gap="0.0005"/&gt;</code></pre></div>
+  </div>
+  <div class="step" id="n1-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Who grips, who slides</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_gazebo.xacro (part)</div><pre><code>  &lt;!-- Tyres grip, castors slide --&gt;
+  &lt;xacro:macro name="friction" params="link mu"&gt;
+    &lt;gazebo reference="${link}"&gt;
+      &lt;mu1&gt;${mu}&lt;/mu1&gt;
+      &lt;mu2&gt;${mu}&lt;/mu2&gt;
+    &lt;/gazebo&gt;
+  &lt;/xacro:macro&gt;
+  &lt;xacro:friction link="left_wheel_link"  mu="1.5"/&gt;
+  &lt;xacro:friction link="right_wheel_link" mu="1.5"/&gt;
+  &lt;xacro:friction link="front_left_castor_link"  mu="0.01"/&gt;
+  &lt;xacro:friction link="front_right_castor_link" mu="0.01"/&gt;
+  &lt;xacro:friction link="rear_left_castor_link"   mu="0.01"/&gt;
+  &lt;xacro:friction link="rear_right_castor_link"  mu="0.01"/&gt;</code></pre></div>
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Drive with ros2_control</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 35 min</span><h3>From one speed command to two wheel speeds</h3></div>
+  <div class="step" id="n2-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Give each wheel a motor</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_ros2control.xacro (part)</div><pre><code>  &lt;xacro:macro name="motor" params="joint"&gt;
+    &lt;joint name="${joint}"&gt;
+      &lt;command_interface name="velocity"/&gt;
+      &lt;state_interface name="position"/&gt;
+      &lt;state_interface name="velocity"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;ros2_control name="RobotSystem" type="system"&gt;
+    &lt;hardware&gt;
+      &lt;plugin&gt;ign_ros2_control/IgnitionSystem&lt;/plugin&gt;
+    &lt;/hardware&gt;
+    &lt;xacro:motor joint="left_wheel_joint"/&gt;
+    &lt;xacro:motor joint="right_wheel_joint"/&gt;
+  &lt;/ros2_control&gt;</code></pre></div>
+    <p><b>Command</b>: what you ask of the motor. <b>State</b>: what its encoder answers. On the real robot only the <code>&lt;plugin&gt;</code> line changes.</p>
+  </div>
+  <div class="step" id="n2-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">The controller does this maths</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>v<sub>L</sub> = v − ω · L ÷ 2</td><td><code>v_left = v - w*L/2</code></td></tr><tr><td>v<sub>R</sub> = v + ω · L ÷ 2</td><td><code>v_right = v + w*L/2</code></td></tr><tr><td>wheel speed = v<sub>R</sub> ÷ r</td><td><code>speed_right = v_right/r</code></td></tr><tr><td>v = (v<sub>R</sub> + v<sub>L</sub>) ÷ 2</td><td><code>v = (v_right + v_left)/2</code></td></tr><tr><td>ω = (v<sub>R</sub> − v<sub>L</sub>) ÷ L</td><td><code>w = (v_right - v_left)/L</code></td></tr></table></div>
+    <p>L is the distance between the wheels, r is their radius. Both come from your drawing:</p>
+    <div class="cmd file"><div class="cmd-h">📄 controllers.yaml (part)</div><pre><code>    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+    wheel_separation: 0.180
+    wheel_radius: 0.034</code></pre></div>
+  </div>
+  <div class="step" id="n2-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Check and drive</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 control list_controllers</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>wheel_controller        diff_drive_controller/DiffDriveController      active
+joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster  active</pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.3}}'</code></pre></div>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>C</kbd>. The robot stops by itself after half a second.</p>
+  </div>
+  <div class="step" id="n2-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Catch odometry lying</span></div>
+    <p>Odometry counts wheel turns. Put a box in front of the robot, drive into it and read:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 topic echo /wheel_controller/odom --once --field pose.pose.position.x
+ign model -m mechabot -p</code></pre></div>
+    <div class="table-wrap"><table><tr><th>After 24 s of driving into a wall</th><th>Position x</th></tr><tr><td>Odometry says</td><td>5.88 m</td></tr><tr><td>The robot really is at</td><td>1.79 m</td></tr></table></div>
+    <p>The wheels slip, but keep counting. That is why robots also need LiDAR.</p>
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Keyboard and gamepad</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 25 min</span><h3>Three drivers, one robot</h3></div>
+  <div class="step" id="n3-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Keyboard</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+  --ros-args -r cmd_vel:=key_vel</code></pre></div>
+    <p>Keep this window selected. <kbd>i</kbd> forward, <kbd>j</kbd> <kbd>l</kbd> turn, <kbd>k</kbd> stop. <kbd>x</kbd> is slower, <kbd>w</kbd> is faster.</p>
+  </div>
+  <div class="step" id="n3-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Gamepad</span></div>
+    <p>In VMware: <b>VM → Removable Devices</b> → your gamepad → <b>Connect</b>.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 launch mechabot_description joystick.launch.py</code></pre></div>
+    <p>Hold the safety button and push the stick. Nothing moves without the button. Every gamepad is numbered differently, so watch the numbers and put yours in <code>joystick.yaml</code>:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 4</div><pre><code>ros2 topic echo /joy</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 joystick.yaml (part)</div><pre><code>    require_enable_button: true
+    enable_button: 7
+    axis_linear: {x: 3}
+    scale_linear: {x: 0.3}
+    axis_angular: {yaw: 0}
+    scale_angular: {yaw: 1.5}</code></pre></div>
+  </div>
+  <div class="step" id="n3-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Who wins?</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 twist_mux.yaml</div><pre><code>twist_mux:
+  ros__parameters:
+    topics:
+      joystick:   {topic: joy_vel, timeout: 0.5, priority: 99}
+      navigation: {topic: cmd_vel, timeout: 0.5, priority: 90}
+      keyboard:   {topic: key_vel, timeout: 0.5, priority: 80}</code></pre></div>
+    <p>The highest priority wins. A human with a gamepad can always take over from the program.</p>
+  </div>
+</div>
+<h2 id="lab4"><span class="num">L4</span>Lab 4: LiDAR and IMU</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 4 · 35 min</span><h3>Feel the walls, feel the turn</h3></div>
+  <div class="step" id="n4-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start the maze</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch mechabot_description gazebo.launch.py world:=qr_maze</code></pre></div>
+    <figure class="figure-card"><img src="images/mechabot/gazebo.png" alt="MechaBot at the start of the maze. The sign on the far wall says where to go." loading="lazy"><figcaption>MechaBot at the start of the maze. The sign on the far wall says where to go.</figcaption></figure>
+  </div>
+  <div class="step" id="n4-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Three things every sensor needs</span></div>
+    <div class="table-wrap"><table><tr><th></th><th>Where</th><th>LiDAR example</th></tr><tr><td>1. A sensor on a link</td><td><code>mechabot_gazebo.xacro</code></td><td><code>type="gpu_lidar"</code></td></tr><tr><td>2. A system in the world</td><td><code>worlds/qr_maze.sdf</code></td><td><code>ignition-gazebo-sensors-system</code></td></tr><tr><td>3. A bridge to ROS 2</td><td><code>config/bridge.yaml</code></td><td><code>/scan</code> → <code>LaserScan</code></td></tr></table></div>
+    <p>No data? One of the three is missing.</p>
+  </div>
+  <div class="step" id="n4-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Experiment: only 4 rays</span></div>
+    <p>In <code>mechabot_gazebo.xacro</code> set <code>samples</code> to <code>4</code> and <code>max_angle</code> to <code>4.7124</code>. Launch again.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 topic echo /scan --once --field ranges</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see (rounded)</div><pre>array('f', [3.46, 0.49, 0.53, 0.50])</pre></div>
+    <p>Front, left, back, right: the rays go <b>anticlockwise</b>. Now put back <code>360</code> and <code>6.2657</code>: one ray per degree.</p>
+  </div>
+  <div class="step" id="n4-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Read the walls in Python</span></div>
+    <div class="table-wrap"><table><tr><th>Idea</th><th>Python</th></tr><tr><td>Look 15° to each side</td><td><code>for i in range(-width, width + 1)</code></td></tr><tr><td>Skip rays that hit nothing (∞)</td><td><code>if math.isfinite(r)</code></td></tr><tr><td>Keep the nearest</td><td><code>min(...)</code></td></tr></table></div>
+    <div class="cmd file"><div class="cmd-h">📄 read_lidar.py (part)</div><pre><code>def nearest(ranges, centre, width=15):
+    """Nearest hit within +-width degrees. Rays that hit nothing are inf."""
+    rays = [ranges[(centre + i) % len(ranges)] for i in range(-width, width + 1)]
+    return min((r for r in rays if math.isfinite(r)), default=math.inf)</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run mechabot_scripts read_lidar</code></pre></div>
+    <p>Why not the average? One ray that hits nothing is ∞, and then the whole average is ∞.</p>
+  </div>
+  <div class="step" id="n4-5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Read the turn</span></div>
+    <p>The IMU gives a quaternion. You want one angle, the yaw:</p>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>a = 2 (wz + xy)</td><td><code>a = 2*(q.w*q.z + q.x*q.y)</code></td></tr><tr><td>b = 1 − 2 (y² + z²)</td><td><code>b = 1 - 2*(q.y*q.y + q.z*q.z)</code></td></tr><tr><td>ψ = atan2(a, b)</td><td><code>yaw = math.atan2(a, b)</code></td></tr></table></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run mechabot_scripts read_imu</code></pre></div>
+    <p>Turn left with the keyboard: the yaw goes <b>up</b>. Turn right: it goes down.</p>
+  </div>
+  <div class="step" id="n4-6">
+    <div class="step-h"><span class="step-n">6</span><span class="step-t">See it all in RViz</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>cd ~/rover_ws/src/mechabot/mechabot_description
+rviz2 -d rviz/sim.rviz --ros-args -p use_sim_time:=true</code></pre></div>
+    <figure class="figure-card"><img src="images/mechabot/rviz_sim.png" alt="What the robot knows: the LiDAR hits in red and the camera picture. The fixed frame is odom." loading="lazy"><figcaption>What the robot knows: the LiDAR hits in red and the camera picture. The fixed frame is odom.</figcaption></figure>
+  </div>
+</div>
+<h2 id="lab5"><span class="num">L5</span>Lab 5: Camera and OpenCV</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 5 · 25 min</span><h3>Read a sign on the wall</h3></div>
+  <div class="step" id="n5-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">See what the robot sees</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run mechabot_scripts read_camera</code></pre></div>
+    <p>ROS and OpenCV store pictures differently. <code>cv_bridge</code> changes one into the other:</p>
+    <div class="cmd file"><div class="cmd-h">📄 read_camera.py (part)</div><pre><code>    def on_image(self, msg):
+        frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        cv2.imshow('camera', frame)
+        cv2.waitKey(1)</code></pre></div>
+  </div>
+  <div class="step" id="n5-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Find the QR code</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run mechabot_scripts detect_qr</code></pre></div>
+    <figure class="figure-card"><img src="images/mechabot/qr.png" alt="The robot found the code, drew a box around it and read it: left." loading="lazy"><figcaption>The robot found the code, drew a box around it and read it: left.</figcaption></figure>
+    <div class="cmd file"><div class="cmd-h">📄 detect_qr.py (part)</div><pre><code>        for code in decode(frame):
+            box = np.array(code.polygon)
+            x, y = box.mean(axis=0).astype(int).tolist()
+            cv2.polylines(frame, [box], True, (0, 255, 0), 2)
+            cv2.circle(frame, (x, y), 6, (0, 0, 255), -1)                  # centre of the code
+            cv2.circle(frame, (msg.width // 2, y), 8, (0, 255, 255), 2)    # centre of the image
+            cv2.putText(frame, code.data.decode(), (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)</code></pre></div>
+    <p>Red dot: centre of the code. Yellow ring: centre of the picture. If they meet, the robot drives straight at the sign. Docking stations work like this.</p>
+  </div>
+</div>
+<h2 id="lab6"><span class="num">L6</span>Lab 6: Build your own world</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 6 · 40 min</span><h3>Signs with a command, walls with Blender</h3></div>
+  <div class="step" id="n6-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Print a sign</span></div>
+    <p>A Gazebo model is a folder:</p>
+    <div class="cmd file"><div class="cmd-h">📄 models/qr_left</div><pre><code>qr_left/
+├── model.config           its name
+├── model.sdf              its shape
+└── materials/qr_left.png  its picture</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws/src/mechabot/mechabot_description/models
+cp -r qr_left qr_hello &amp;&amp; cd qr_hello
+rm materials/qr_left.png
+qrencode -s 24 -m 2 -o materials/qr_hello.png hello
+sed -i 's/qr_left/qr_hello/g' model.sdf model.config</code></pre></div>
+    <p>Give every picture its <b>own name</b>. With three files called <code>qr.png</code>, Gazebo shows the first one on all three signs.</p>
+  </div>
+  <div class="step" id="n6-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw a maze in Blender</span></div>
+    <p>Make the model folder first:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws/src/mechabot/mechabot_description/models
+mkdir -p my_maze/meshes
+sed 's/qr_left/my_maze/' qr_left/model.config &gt; my_maze/model.config</code></pre></div>
+    <ol><li>Open Blender. Start with the cube. Press <kbd>N</kbd> and set its size to 4 × 4 × 0.1 and its Z to −0.05. The floor is now at z = 0.</li><li><kbd>Ctrl</kbd>+<kbd>A</kbd> → <b>Rotation &amp; Scale</b>.</li><li><kbd>Tab</kbd> for Edit Mode. <kbd>Ctrl</kbd>+<kbd>R</kbd> adds a cut: make cuts 0.1 from each edge, and where you want inner walls.</li><li><kbd>3</kbd> for faces. Select the thin strips on top, press <kbd>E</kbd> and type <code>0.4</code>: the walls rise.</li><li><b>File → Export → Collada</b>, tick <b>Selection Only</b>, save as <code>models/my_maze/meshes/my_maze.dae</code>.</li></ol>
+    <p>Then write its shape:</p>
+    <div class="cmd file"><div class="cmd-h">📄 models/my_maze/model.sdf</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;sdf version="1.8"&gt;
+  &lt;model name="my_maze"&gt;
+    &lt;static&gt;true&lt;/static&gt;
+    &lt;link name="link"&gt;
+      &lt;visual name="v"&gt;
+        &lt;geometry&gt;&lt;mesh&gt;&lt;uri&gt;meshes/my_maze.dae&lt;/uri&gt;&lt;/mesh&gt;&lt;/geometry&gt;
+      &lt;/visual&gt;
+      &lt;collision name="c"&gt;
+        &lt;geometry&gt;&lt;mesh&gt;&lt;uri&gt;meshes/my_maze.dae&lt;/uri&gt;&lt;/mesh&gt;&lt;/geometry&gt;
+      &lt;/collision&gt;
+    &lt;/link&gt;
+  &lt;/model&gt;
+&lt;/sdf&gt;</code></pre></div>
+  </div>
+  <div class="step" id="n6-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Put them in a world</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws/src/mechabot/mechabot_description/worlds
+cp empty.sdf my_world.sdf</code></pre></div>
+    <p>Paste above <code>&lt;/world&gt;</code>:</p>
+    <div class="cmd file"><div class="cmd-h">📄 my_world.sdf (add)</div><pre><code>&lt;include&gt;
+  &lt;uri&gt;model://my_maze&lt;/uri&gt;
+&lt;/include&gt;
+&lt;include&gt;
+  &lt;uri&gt;model://qr_hello&lt;/uri&gt;
+  &lt;pose&gt;1.89 0 0.16 0 0 0&lt;/pose&gt;
+&lt;/include&gt;</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws
+colcon build --symlink-install --packages-select mechabot_description
+source install/setup.bash
+ros2 launch mechabot_description gazebo.launch.py world:=my_world</code></pre></div>
+    <p>Sign in the wrong place? Change its <code>&lt;pose&gt;</code>: x y z, then roll pitch yaw.</p>
+  </div>
+</div>
+<h2 id="lab7"><span class="num">L7</span>Lab 7: Solve the maze</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 7 · 40 min</span><h3>LiDAR, camera and IMU work together</h3></div>
+  <div class="step" id="n7-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">The plan</span></div>
+    <div class="mermaid">stateDiagram-v2
+[*] --> FORWARD
+FORWARD --> TURNING: wall closer than 0.45 m, sign says left or right
+TURNING --> FORWARD: IMU says the turn is done
+FORWARD --> STOPPED: sign says stop
+</div>
+    <div class="table-wrap"><table><tr><th>Sensor</th><th>Its job</th></tr><tr><td>Camera</td><td>What does the sign say?</td></tr><tr><td>LiDAR</td><td>Am I close enough to turn?</td></tr><tr><td>IMU</td><td>Have I turned 90°?</td></tr></table></div>
+  </div>
+  <div class="step" id="n7-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Run it</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch mechabot_description gazebo.launch.py world:=qr_maze</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run mechabot_scripts maze_solver</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>[INFO] [maze_solver]: QR says: left
+[INFO] [maze_solver]: QR says: right
+[INFO] [maze_solver]: QR says: stop
+[INFO] [maze_solver]: Maze solved!</pre></div>
+  </div>
+  <div class="step" id="n7-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Read the brain</span></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>Python</th></tr><tr><td>e = target − yaw</td><td><code>error = self.target - self.yaw</code></td></tr><tr><td>keep e between −π and π</td><td><code>error = math.atan2(math.sin(error), math.cos(error))</code></td></tr><tr><td>ω = 2 e</td><td><code>cmd.angular.z = 2.0 * error</code></td></tr></table></div>
+    <div class="cmd file"><div class="cmd-h">📄 maze_solver.py (part)</div><pre><code>    def loop(self):
+        if self.yaw is None:
+            return
+        cmd = Twist()
+        error = self.target - self.yaw
+        error = math.atan2(math.sin(error), math.cos(error))
+
+        if self.state == 'FORWARD':
+            if self.front &gt; 0.45:
+                cmd.linear.x = 0.2
+                cmd.angular.z = 2.0 * error          # keep the heading straight
+            elif self.order == 'stop':
+                self.state = 'STOPPED'
+                self.get_logger().info('Maze solved!')
+            elif self.order:
+                self.target += TURN[self.order]
+                self.state = 'TURNING'
+        elif self.state == 'TURNING':
+            cmd.angular.z = max(-0.8, min(0.8, 2.0 * error))
+            if abs(error) &lt; 0.03:
+                self.state, self.order, self.front = 'FORWARD', None, math.inf
+
+        self.pub.publish(cmd)</code></pre></div>
+  </div>
+  <div class="step" id="n7-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Make it yours</span></div>
+    <div class="table-wrap"><table><tr><th>Level</th><th>Challenge</th></tr><tr><td>⭐</td><td>Make it drive faster. When does it miss a sign?</td></tr><tr><td>⭐⭐</td><td>Put a box without a sign in the corridor. The robot waits for ever. Make it turn round instead.</td></tr><tr><td>⭐⭐⭐</td><td>Add two corners and two signs to the maze.</td></tr><tr><td>⭐⭐⭐⭐</td><td>Docking: use the red dot and the yellow ring to park exactly in front of the stop sign.</td></tr></table></div>
+  </div>
+</div>
+<h2 id="fix"><span class="num">16.2</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The robot is invisible in Gazebo</td><td>Gazebo can't find the meshes</td><td>Launch with <code>gazebo.launch.py</code>: it sets the path</td></tr><tr><td>The robot jumps or shakes</td><td>Inertia far too big, or parts that touch</td><td>View → Inertia and Collisions</td></tr><tr><td>It doesn't move</td><td>The controller is not active</td><td><code>ros2 control list_controllers</code></td></tr><tr><td>Gazebo is black or closes</td><td>The VM's graphics driver</td><td><code>export LIBGL_ALWAYS_SOFTWARE=1</code>, launch again</td></tr><tr><td><code>Library QUIRC is not linked</code></td><td>Ubuntu's OpenCV can't read QR codes</td><td>Use <code>pyzbar</code>, as in <code>detect_qr.py</code></td></tr><tr><td>It turns the wrong way at a sign</td><td>An old picture was still in the queue</td><td>Queue size 1 in <code>create_subscription</code></td></tr></table></div>
+<p style="opacity:.7;font-size:.85em">Follows the structure of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD model and the code here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="15-mechabot-design-urdf.html">← Note 15: Design MechaBot</a>
+  <a href="index.html#lectures">All lectures</a>
+  <a href="L08-gazebo-sim.html">Lecture 8: Gazebo →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

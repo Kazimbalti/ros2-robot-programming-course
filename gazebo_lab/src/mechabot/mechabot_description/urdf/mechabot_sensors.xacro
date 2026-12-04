@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- LiDAR: the frame sits where the laser leaves the sensor -->
+  <link name="lidar_link">
+    <xacro:cad file="lidar" color="black" x="0.028" z="0.1135"/>
+    <xacro:box_inertia m="0.17" x="0.07" y="0.07" z="0.04"/>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.028 0 0.1135"/>
+  </joint>
+
+  <!-- Camera: x points forward -->
+  <link name="camera_link">
+    <visual><geometry><box size="0.006 0.025 0.024"/></geometry><material name="black"/></visual>
+    <xacro:box_inertia m="0.01" x="0.01" y="0.025" z="0.024"/>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.116 0 0.0795"/>
+  </joint>
+
+  <!-- The same camera in OpenCV's convention: z points forward -->
+  <link name="camera_link_optical"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_link_optical"/>
+    <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <link name="imu_link">
+    <visual><geometry><box size="0.02 0.016 0.003"/></geometry><material name="blue"/></visual>
+    <xacro:box_inertia m="0.01" x="0.02" y="0.016" z="0.01"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.0225"/>
+  </joint>
+</robot>

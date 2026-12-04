@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('limo-book-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design, Print &amp; Describe MechaBot</title>
+<meta name="description" content="Plan a mobile robot, draw it in Fusion, print it, and write its URDF for RViz, step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="projector.css">
+</head>
+<body>
+<button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
+<nav class="coursenav"><div class="inner">
+  <span class="brand">ROS &amp; Robot Programming</span>
+  <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
+</div></nav>
+
+<div class="wrap" data-enriched="1">
+<div class="lesson-progress"><div class="lp-top"><span>Reference note 15 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
+
+<div class="cover">
+  <div class="cover-art" aria-hidden="true">🤖</div>
+  <div class="kicker">Extended reference note 15 · MechaBot</div>
+  <h1>Design, Print &amp; Describe MechaBot</h1>
+  <div class="subtitle">Plan a real robot, draw it in Fusion, print it, and bring it to life in RViz.</div>
+  <div class="meta-row"><div class="chip">✏️ Fusion</div><div class="chip">🖨️ 3D printing</div><div class="chip">🐧 ROS 2 Humble</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h3>🎯 By the end you can…</h3><ul class="outcomes"><li><strong>Plan</strong> a robot and choose its parts with numbers.</li><li>Draw and assemble it in <strong>Fusion</strong>.</li><li>Prepare each part for <strong>printing</strong>.</li><li>Write its <strong>URDF</strong> and read its <strong>TF tree</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ The route</h3><a href="#idea"><span>15.1</span>From a need to a robot</a><a href="#lab1"><span>Lab 1</span>Plan the robot</a><a href="#lab2"><span>Lab 2</span>Draw the chassis</a><a href="#lab3"><span>Lab 3</span>Lids and assembly</a><a href="#lab4"><span>Lab 4</span>Print it</a><a href="#lab5"><span>Lab 5</span>Write the URDF</a><a href="#lab6"><span>Lab 6</span>Frames, TF and RViz</a><a href="#lab7"><span>Lab 7</span>Add the sensors</a><a href="#fix"><span>15.2</span>When things go wrong</a></div>
+</div>
+
+<h2 id="idea"><span class="num">15.1</span>The idea: from a need to a robot</h2>
+<p>MechaBot is a small indoor robot that carries 500 g. You plan it, draw it, print it and describe it to ROS 2. In <a href="16-mechabot-gazebo-maze.html">note 16</a> it solves a maze by itself.</p>
+<div class="mermaid">flowchart LR
+A["📋 Plan"] --> B["✏️ Fusion"]
+B --> C["📦 STL"]
+C --> D["🖨️ Print"]
+C --> E["🤖 URDF"]
+E --> F["👁️ RViz"]
+F --> G["🌍 Gazebo<br/>note 16"]
+</div>
+<figure class="figure-card"><img src="images/mechabot/assembly.png" alt="MechaBot assembled and exploded: chassis, middle lid, top lid, payload plate, two wheels and a LiDAR." loading="lazy"><figcaption>MechaBot assembled and exploded: chassis, middle lid, top lid, payload plate, two wheels and a LiDAR.</figcaption></figure>
+<h2 id="lab1"><span class="num">L1</span>Lab 1: Plan the robot</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 1 · 30 min</span><h3>Twelve decisions before you draw anything</h3></div>
+  <div class="step" id="m1-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Make the twelve decisions</span></div>
+    <div class="table-wrap"><table><tr><th></th><th>Decide</th><th>MechaBot's answer</th></tr><tr><td>1</td><td>Why build it?</td><td>Learn navigation on a robot you made</td></tr><tr><td>2</td><td>Where will it drive?</td><td>Indoors, flat floor</td></tr><tr><td>3</td><td>What must it do?</td><td>Carry 500 g, 0.5 m/s, drive itself</td></tr><tr><td>4</td><td>What shape?</td><td>A box with round corners and removable lids</td></tr><tr><td>5</td><td>How does it steer?</td><td>Two driven wheels + castors (<b>differential drive</b>)</td></tr><tr><td>6</td><td>Which motors?</td><td>2 × 25GA370, 12 V, 200 RPM, with encoders</td></tr><tr><td>7</td><td>Which motor driver?</td><td>L298N, 2 A per motor</td></tr><tr><td>8</td><td>Which computers?</td><td>ESP32 for the motors, Raspberry Pi for ROS 2</td></tr><tr><td>9</td><td>Which sensors?</td><td>RPLidar A1, Pi camera, MPU6050 IMU, 2 ultrasonic</td></tr><tr><td>10</td><td>Which battery?</td><td>3S LiPo, 3300 mAh, with a 5 V converter for the Pi</td></tr><tr><td>11</td><td>How is it connected?</td><td>The diagram below</td></tr><tr><td>12</td><td>Design it, then improve it</td><td>Find the parts' CAD models first, then draw around them</td></tr></table></div>
+  </div>
+  <div class="step" id="m1-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Check the numbers</span></div>
+    <div class="table-wrap"><table><tr><th>Question</th><th>Maths</th><th>MechaBot</th></tr><tr><td>Torque per wheel</td><td>τ = μ · m · g · r ÷ 2</td><td>0.7 × 3.4 × 9.81 × 0.034 ÷ 2 = <b>0.40 N·m</b></td></tr><tr><td>Top speed</td><td>v = RPM ÷ 60 × 2π · r</td><td>200 ÷ 60 × 2π × 0.034 = <b>0.71 m/s</b></td></tr><tr><td>Battery life</td><td>t = capacity ÷ current</td><td>3.3 Ah ÷ 4.5 A = <b>44 min</b></td></tr></table></div>
+    <p>0.40 N·m is the most the tyres can use before they slip. Buy a motor whose datasheet gives more than you need.</p>
+  </div>
+  <div class="step" id="m1-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Draw how it connects</span></div>
+    <div class="mermaid">flowchart LR
+BAT["🔋 12 V battery"] --> DRV["L298N driver"]
+BAT --> BUCK["5 V converter"] --> PI["Raspberry Pi<br/>ROS 2"]
+PI <--> ESP["ESP32"]
+ESP --> DRV --> M["2 motors"]
+M -->|encoders| ESP
+LID["LiDAR"] --> PI
+CAM["Camera"] --> PI
+IMU["IMU + ultrasonic"] --> ESP
+</div>
+    <div class="box warn"><div class="box-title">🔋 LiPo safety</div><p>Never go below 3.2 V per cell. Never charge it alone or damaged.</p></div>
+
+  </div>
+</div>
+<h2 id="lab2"><span class="num">L2</span>Lab 2: Draw the chassis in Fusion</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 2 · 60 min</span><h3>One part, seven features</h3></div>
+  <div class="step" id="m2-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start a component</span></div>
+    <p>Make a new design and save it as <code>mechabot</code>. Right-click the top name in the browser → <b>New Component</b> → <code>chassis</code>. The front of the robot is <b>+X</b>, the floor of the chassis is <b>Z = 0</b>.</p>
+    <p>Keys you need: <kbd>C</kbd> circle, <kbd>D</kbd> dimension, <kbd>O</kbd> offset, <kbd>E</kbd> extrude, <kbd>J</kbd> joint.</p>
+    <figure class="figure-card"><img src="images/mechabot/chassis_steps.png" alt="The chassis grows in four stages." loading="lazy"><figcaption>The chassis grows in four stages.</figcaption></figure>
+  </div>
+  <div class="step" id="m2-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Walls and floor</span></div>
+    <p>Sketch on the <b>XY</b> plane:</p>
+    <ol><li><b>Centre Rectangle</b> on the origin: 230 × 210.</li><li>Sketch <b>Fillet</b> on all four corners: 50.</li><li><b>Offset</b> the outline 2.5 inwards. Finish the sketch.</li><li>Extrude the thin ring <b>100</b> up: the walls.</li><li>Show the sketch again. Extrude the ring and the middle <b>2.5</b>, <b>Join</b>: the floor.</li></ol>
+  </div>
+  <div class="step" id="m2-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Wheel housing</span></div>
+    <p><b>Construct → Offset Plane</b> from XZ, 105 to the side. Sketch on it, with every circle centred at x = 0, z = 21.5:</p>
+    <div class="table-wrap"><table><tr><th>Draw</th><th>Extrude inwards</th><th>Operation</th></tr><tr><td>Circle Ø85, plus a line along the floor. Pick the part above the line</td><td>32.5</td><td>Join</td></tr><tr><td>Circle Ø80</td><td>30</td><td>Cut</td></tr><tr><td>Circle Ø25, the motor hole</td><td>40</td><td>Cut</td></tr></table></div>
+    <p><b>Create → Mirror</b>, type <b>Features</b>: pick the three features and the XZ plane. The other side is done.</p>
+    <p>Why 21.5? The wheel radius is 34, so the floor of the chassis is 34 − 21.5 = <b>12.5 mm</b> above the ground. That is the height of the castors.</p>
+  </div>
+  <div class="step" id="m2-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Castor pads</span></div>
+    <div class="table-wrap"><table><tr><th>Draw on the floor (XY)</th><th>At</th><th>Extrude</th></tr><tr><td>2 circles Ø34, front</td><td>x 85, y ±65</td><td>3 up, Join</td></tr><tr><td>2 circles Ø34, rear</td><td>x −85, y ±65</td><td><b>4</b> up, Join</td></tr><tr><td>Circle Ø16 and one Ø3, 12 from its centre, in each pad</td><td>same centres</td><td>10 up, Cut</td></tr></table></div>
+    <p>Draw the Ø3 hole once, then use <b>Circular Pattern</b>, quantity 3. The rear castors sit 1 mm higher, so the two wheels always touch the ground.</p>
+  </div>
+  <div class="step" id="m2-5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Ledge for the middle lid</span></div>
+    <p>Offset plane at z = 60.5. Draw a 10 × 110 rectangle touching the inside of the front wall and one at the back. Extrude <b>3</b>, Join.</p>
+  </div>
+  <div class="step" id="m2-6">
+    <div class="step-h"><span class="step-n">6</span><span class="step-t">Openings</span></div>
+    <div class="table-wrap"><table><tr><th>Wall</th><th>Opening</th><th>Where (y, z)</th></tr><tr><td>Front</td><td>2 × Ø16: ultrasonic</td><td>±13, 21.5</td></tr><tr><td>Front</td><td>10 × 10: camera</td><td>0, 79.5</td></tr><tr><td>Back</td><td>72 × 25: LCD</td><td>0, 65</td></tr><tr><td>Back</td><td>2 × Ø8: switches</td><td>±20, 35</td></tr><tr><td>Front and back</td><td>2 × Ø3: lid screws</td><td>±50, 95</td></tr></table></div>
+    <p>Have the real part's CAD model? Place it first, then cut the hole around it.</p>
+  </div>
+  <div class="step" id="m2-7">
+    <div class="step-h"><span class="step-n">7</span><span class="step-t">Look inside</span></div>
+    <p><b>Inspect → Section Analysis</b>, pick the XZ plane and drag. Look for walls that are too thin and plastic you don't need.</p>
+    <p>Want to change a size? Double-click its sketch in the <b>timeline</b>. Everything after it updates.</p>
+    <div class="box idea"><div class="box-title">🤖 Let an agent help</div><p>With the Fusion connection from <a href="L07-robot-design.html#lab4">Lecture 7, Lab 4</a>, try: <em>“Add a 72 × 25 mm LCD opening to the back wall of the chassis, centred at z = 65. Then check for interference.”</em> Check its work with Section Analysis.</p></div>
+
+  </div>
+</div>
+<h2 id="lab3"><span class="num">L3</span>Lab 3: Lids, assembly and exploded view</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 3 · 45 min</span><h3>Draw the parts where they belong</h3></div>
+  <div class="step" id="m3-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Draw three more parts</span></div>
+    <p>Make each one a <b>New Component</b> in the same design, on an offset plane at its real height.</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>Plate (length × width × thick, corner)</th><th>Height z</th><th>Then</th></tr><tr><td><code>mid_lid</code></td><td>224 × 204 × 2.5, R47</td><td>63.5</td><td>36-wide slots for the wheel housings, slots for cables</td></tr><tr><td><code>top_lid</code></td><td>230 × 210 × 2.5, R50</td><td>100</td><td>An 8 mm lip that drops inside the walls, LiDAR opening Ø74 at x = 28, 4 screw holes Ø3 at (±85, ±75)</td></tr><tr><td><code>payload_plate</code></td><td>230 × 210 × 3, R50</td><td>124.5</td><td>4 legs Ø10, 22 long, over the screw holes</td></tr></table></div>
+    <figure class="figure-card"><img src="images/mechabot/lids.png" alt="Middle lid, top lid and payload plate." loading="lazy"><figcaption>Middle lid, top lid and payload plate.</figcaption></figure>
+  </div>
+  <div class="step" id="m3-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Add the bought parts</span></div>
+    <p>Draw simple wheels: Ø68 × 26, centred at y ±90, z 21.5. Download a CAD model of your LiDAR and place it at x = 28 on the lid with a <b>Joint</b> (<kbd>J</kbd>).</p>
+  </div>
+  <div class="step" id="m3-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Join them</span></div>
+    <div class="table-wrap"><table><tr><th>Parts</th><th>Tool</th><th>So that</th></tr><tr><td>Chassis and lids</td><td><b>Rigid Group</b></td><td>they move as one</td></tr><tr><td>Each wheel to the chassis</td><td><b>As-Built Joint → Revolute</b></td><td>it spins: drag it</td></tr></table></div>
+    <p>Then <b>Inspect → Interference</b>. MechaBot's printed parts give <b>0</b>. If two parts overlap, they won't fit on your desk either.</p>
+  </div>
+  <div class="step" id="m3-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Make the exploded view</span></div>
+    <p>Switch from <b>Design</b> to <b>Animation</b>. Use <b>Transform Components</b> to lift each part. Press play: it builds itself.</p>
+  </div>
+  <div class="step" id="m3-5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Export for printing and for ROS</span></div>
+    <p>Right-click a component → <b>Save As Mesh</b> → <b>STL</b>, units <b>millimetre</b>. One file for each part that <b>moves</b> or has its own <b>colour</b>.</p>
+    <p>For ROS, put the top lid and the payload plate in one component, <code>lids</code>, and export them as one file: both are red and neither moves.</p>
+    <div class="box tip"><div class="box-title">📍 Write down the positions</div><p><b>Construct → Point at Center</b> and click a round edge. <b>Inspect → Measure</b> shows its X, Y, Z. You need these numbers in Lab 5.</p></div>
+
+  </div>
+</div>
+<h2 id="lab4"><span class="num">L4</span>Lab 4: Print it</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 4 · 25 min</span><h3>Slice first: mistakes are free there</h3></div>
+  <div class="step" id="m4-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Choose the plastic</span></div>
+    <div class="table-wrap"><table><tr><th>Plastic</th><th>Good for</th><th>Nozzle</th></tr><tr><td><b>PLA</b></td><td>Your first robot: easy and stiff</td><td>200–220 °C</td></tr><tr><td>PETG</td><td>Tougher parts, a little heat</td><td>230–250 °C</td></tr><tr><td>ABS</td><td>Hot places. Needs a closed printer</td><td>230–250 °C</td></tr><tr><td>TPU</td><td>Soft parts: tyres</td><td>210–230 °C</td></tr></table></div>
+  </div>
+  <div class="step" id="m4-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Slice all the parts</span></div>
+    <p>Open <b>PrusaSlicer</b>, pick your printer, and drag in one STL at a time.</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>How it lies</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>301 g</td><td>26 h</td></tr><tr><td>Middle lid</td><td>flat</td><td>78 g</td><td>7 h</td></tr><tr><td>Top lid</td><td>upside down</td><td>99 g</td><td>9 h</td></tr><tr><td>Payload plate</td><td>upside down</td><td>105 g</td><td>10 h</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>28 g</td><td>2 h</td></tr></table></div>
+    <p>PLA, 0.2 mm layers, 2 walls, 15% infill, slow default speeds. A fast printer needs much less time.</p>
+  </div>
+  <div class="step" id="m4-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Do you need supports?</span></div>
+    <p>Slice the chassis again with supports: <b>373 g and 30 h</b>. The wheel housing is an arch, so most of it holds itself up. Use <b>tree supports</b> only under the flat openings.</p>
+  </div>
+  <div class="step" id="m4-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Print a test piece</span></div>
+    <p>Print only the first 5 mm of the chassis. Do the castors fit? Then print the rest. Using a print shop? Send the STL and say: <em>PLA, 15% infill</em>.</p>
+    <p>More about fit, settings and failed prints: <a href="L07-robot-design.html#lab5">Lecture 7, Lab 5</a>.</p>
+  </div>
+</div>
+<h2 id="lab5"><span class="num">L5</span>Lab 5: Write the URDF</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 5 · 60 min</span><h3>Links are the parts. Joints say where they go</h3></div>
+  <div class="step" id="m5-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Get the packages</span></div>
+    <p>First do the setup in <a href="L07-robot-design.html#lab1">Lecture 7, Lab 1</a>. Then:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws &amp;&amp; git pull
+sudo apt install -y ros-humble-ros-gz ros-humble-ign-ros2-control \
+  ros-humble-ros2-control ros-humble-ros2-controllers ros-humble-twist-mux \
+  ros-humble-joy ros-humble-teleop-twist-joy ros-humble-teleop-twist-keyboard \
+  ros-humble-joint-state-publisher-gui ros-humble-tf2-tools \
+  ros-humble-cv-bridge python3-pyzbar qrencode
+colcon build --symlink-install --packages-select mechabot_description mechabot_scripts
+source install/setup.bash</code></pre></div>
+    <p>The finished robot is inside. Keep it as the answer and write your own:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cd ~/rover_ws/src/mechabot/mechabot_description/urdf
+cp mechabot_base.xacro ~/answer.xacro
+gedit mechabot_base.xacro</code></pre></div>
+    <p>Delete everything in the file. Steps 3 to 5 fill it again.</p>
+  </div>
+  <div class="step" id="m5-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Understand the one rule</span></div>
+    <p>Fusion exports a part <b>where it sits in the robot</b>. The URDF joint moves it there <b>again</b>. So the visual must move it back:</p>
+    <div class="table-wrap"><table><tr><th>Idea</th><th>Maths</th><th>Xacro</th></tr><tr><td>The wheel sits at P</td><td>P = (0, 0.09, 0.0215)</td><td><code>&lt;joint&gt; &lt;origin xyz="0 0.09 0.0215"/&gt;</code></td></tr><tr><td>Move the mesh back</td><td>−P</td><td><code>&lt;visual&gt; &lt;origin xyz="0 -0.09 -0.0215"/&gt;</code></td></tr><tr><td>Millimetres to metres</td><td>÷ 1000</td><td><code>scale="0.001 0.001 0.001"</code></td></tr><tr><td>Height of the chassis</td><td>c = r − z</td><td><code>${wheel_r - wheel_z}</code></td></tr><tr><td>Inertia of a box</td><td>I<sub>xx</sub> = m (y² + z²) ÷ 12</td><td><code>ixx="${m*(y*y+z*z)/12}"</code></td></tr></table></div>
+    <p>Forget the −P and the wheel swings around the robot like a hammer.</p>
+  </div>
+  <div class="step" id="m5-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">The chassis</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_base.xacro</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;robot xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+
+  &lt;!-- Measured in Fusion, in metres --&gt;
+  &lt;xacro:property name="wheel_r"   value="0.034"/&gt;
+  &lt;xacro:property name="wheel_w"   value="0.026"/&gt;
+  &lt;xacro:property name="wheel_y"   value="0.090"/&gt;
+  &lt;xacro:property name="wheel_z"   value="0.0215"/&gt;
+  &lt;xacro:property name="clearance" value="${wheel_r - wheel_z}"/&gt;
+  &lt;xacro:property name="castor_r"  value="0.00625"/&gt;
+
+  &lt;material name="white"&gt;&lt;color rgba="0.85 0.85 0.82 1"/&gt;&lt;/material&gt;
+  &lt;material name="red"&gt;  &lt;color rgba="0.70 0.12 0.10 1"/&gt;&lt;/material&gt;
+  &lt;material name="blue"&gt; &lt;color rgba="0.10 0.15 0.50 1"/&gt;&lt;/material&gt;
+  &lt;material name="black"&gt;&lt;color rgba="0.10 0.10 0.10 1"/&gt;&lt;/material&gt;
+
+  &lt;!-- A mesh exported from the assembly keeps its assembly position.
+       Moving it by -x -y -z puts it back on its own link. --&gt;
+  &lt;xacro:macro name="cad" params="file color x:=0 y:=0 z:=0"&gt;
+    &lt;visual&gt;
+      &lt;origin xyz="${-x} ${-y} ${-z}"/&gt;
+      &lt;geometry&gt;&lt;mesh filename="package://mechabot_description/meshes/${file}.stl" scale="0.001 0.001 0.001"/&gt;&lt;/geometry&gt;
+      &lt;material name="${color}"/&gt;
+    &lt;/visual&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;xacro:macro name="box_inertia" params="m x y z up:=0"&gt;
+    &lt;inertial&gt;
+      &lt;origin xyz="0 0 ${up}"/&gt;
+      &lt;mass value="${m}"/&gt;
+      &lt;inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}" izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/&gt;
+    &lt;/inertial&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;link name="base_footprint"/&gt;
+
+  &lt;joint name="base_joint" type="fixed"&gt;
+    &lt;parent link="base_footprint"/&gt;
+    &lt;child link="base_link"/&gt;
+    &lt;origin xyz="0 0 ${clearance}"/&gt;
+  &lt;/joint&gt;
+
+  &lt;link name="base_link"&gt;
+    &lt;xacro:cad file="chassis" color="white"/&gt;
+    &lt;collision&gt;
+      &lt;origin xyz="0 0 0.06375"/&gt;
+      &lt;geometry&gt;&lt;box size="0.23 0.15 0.1275"/&gt;&lt;/geometry&gt;
+    &lt;/collision&gt;
+    &lt;xacro:box_inertia m="2.0" x="0.23" y="0.21" z="0.10" up="0.03"/&gt;
+  &lt;/link&gt;
+
+&lt;/robot&gt;</code></pre></div>
+    <div class="table-wrap"><table><tr><th>Tag</th><th>Means</th></tr><tr><td><code>visual</code></td><td>what you see</td></tr><tr><td><code>collision</code></td><td>what can be hit: keep it simple</td></tr><tr><td><code>inertial</code></td><td>how heavy it is</td></tr><tr><td><code>base_footprint</code></td><td>the point on the ground under the robot</td></tr></table></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>ros2 launch mechabot_description display.launch.py</code></pre></div>
+    <p>The white chassis and its sensors appear. No wheels yet.</p>
+  </div>
+  <div class="step" id="m5-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">The red lids and the wheels</span></div>
+    <p>Paste above <code>&lt;/robot&gt;</code>. One macro makes both wheels:</p>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_base.xacro (add)</div><pre><code>  &lt;!-- One colour per link, so the red lids get their own link --&gt;
+  &lt;link name="lid_link"&gt;
+    &lt;xacro:cad file="lids" color="red" z="0.1"/&gt;
+    &lt;xacro:box_inertia m="0.3" x="0.23" y="0.21" z="0.03"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="lid_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="lid_link"/&gt;
+    &lt;origin xyz="0 0 0.1"/&gt;
+  &lt;/joint&gt;
+
+  &lt;xacro:macro name="wheel" params="side sign"&gt;
+    &lt;link name="${side}_wheel_link"&gt;
+      &lt;xacro:cad file="${side}_wheel" color="blue" y="${sign*wheel_y}" z="${wheel_z}"/&gt;
+      &lt;collision&gt;
+        &lt;geometry&gt;&lt;sphere radius="${wheel_r}"/&gt;&lt;/geometry&gt;
+      &lt;/collision&gt;
+      &lt;xacro:box_inertia m="0.1" x="${2*wheel_r}" y="${wheel_w}" z="${2*wheel_r}"/&gt;
+    &lt;/link&gt;
+    &lt;joint name="${side}_wheel_joint" type="continuous"&gt;
+      &lt;parent link="base_link"/&gt;
+      &lt;child link="${side}_wheel_link"/&gt;
+      &lt;origin xyz="0 ${sign*wheel_y} ${wheel_z}"/&gt;
+      &lt;axis xyz="0 1 0"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+  &lt;xacro:wheel side="left"  sign="1"/&gt;
+  &lt;xacro:wheel side="right" sign="-1"/&gt;</code></pre></div>
+    <p><code>continuous</code> means it can turn for ever. <code>axis</code> 0 1 0 means it turns around Y, the line between the two wheels.</p>
+  </div>
+  <div class="step" id="m5-5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">The castors</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_base.xacro (add)</div><pre><code>  &lt;!-- gap: how far the ball is above the floor --&gt;
+  &lt;xacro:macro name="castor" params="name x y gap"&gt;
+    &lt;link name="${name}_castor_link"&gt;
+      &lt;visual&gt;&lt;geometry&gt;&lt;sphere radius="${castor_r}"/&gt;&lt;/geometry&gt;&lt;material name="black"/&gt;&lt;/visual&gt;
+      &lt;collision&gt;&lt;geometry&gt;&lt;sphere radius="${castor_r}"/&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;xacro:box_inertia m="0.05" x="0.02" y="0.02" z="0.02"/&gt;
+    &lt;/link&gt;
+    &lt;joint name="${name}_castor_joint" type="fixed"&gt;
+      &lt;parent link="base_link"/&gt;
+      &lt;child link="${name}_castor_link"/&gt;
+      &lt;origin xyz="${x} ${y} ${castor_r - clearance + gap}"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+  &lt;xacro:castor name="front_left"  x="0.085"  y="0.065"  gap="0"/&gt;
+  &lt;xacro:castor name="front_right" x="0.085"  y="-0.065" gap="0"/&gt;
+  &lt;xacro:castor name="rear_left"   x="-0.085" y="0.065"  gap="0.0005"/&gt;
+  &lt;xacro:castor name="rear_right"  x="-0.085" y="-0.065" gap="0.0005"/&gt;</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>xacro mechabot.urdf.xacro &gt; /tmp/mechabot.urdf
+check_urdf /tmp/mechabot.urdf</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>robot name is: mechabot
+---------- Successfully Parsed XML ---------------
+root Link: base_footprint has 1 child(ren)</pre></div>
+    <p>Stuck? Compare: <code>diff -wB mechabot_base.xacro ~/answer.xacro</code></p>
+  </div>
+</div>
+<h2 id="lab6"><span class="num">L6</span>Lab 6: Frames, TF and RViz</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 6 · 30 min</span><h3>How ROS 2 knows where everything is</h3></div>
+  <div class="step" id="m6-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Move the wheels</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch mechabot_description display.launch.py</code></pre></div>
+    <p>Drag the sliders in the small window. Each wheel spins on its own axle.</p>
+    <figure class="figure-card"><img src="images/mechabot/rviz.png" alt="MechaBot in RViz with its frames: red is x (forward), green is y (left), blue is z (up)." loading="lazy"><figcaption>MechaBot in RViz with its frames: red is x (forward), green is y (left), blue is z (up).</figcaption></figure>
+  </div>
+  <div class="step" id="m6-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">See who does what</span></div>
+    <div class="mermaid">flowchart LR
+J["joint_state_publisher_gui<br/>the sliders"] -->|/joint_states| R["robot_state_publisher<br/>reads the URDF"]
+R -->|"/tf moving joints"| V["RViz"]
+R -->|"/tf_static fixed joints"| V
+</div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run tf2_tools view_frames
+xdg-open frames_*.pdf</code></pre></div>
+    <p>You get a picture of the whole tree. One root, and every link has exactly one parent.</p>
+  </div>
+  <div class="step" id="m6-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Ask where a wheel is</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run tf2_ros tf2_echo base_footprint left_wheel_link</code></pre></div>
+    <p>The height is 0.034: the wheel's radius. The wheel stands exactly on the ground.</p>
+  </div>
+  <div class="step" id="m6-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Break it on purpose</span></div>
+    <div class="table-wrap"><table><tr><th>Do this</th><th>What happens</th></tr><tr><td>Set <b>Fixed Frame</b> to a name that doesn't exist</td><td>The robot turns white</td></tr><tr><td>Close the sliders window and restart RViz</td><td>The wheels lose their place</td></tr><tr><td>Change the wheel joint to <code>fixed</code></td><td>Its slider disappears</td></tr></table></div>
+    <p>Put everything back before you go on.</p>
+  </div>
+</div>
+<h2 id="lab7"><span class="num">L7</span>Lab 7: Add the LiDAR, camera and IMU</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 7 · 25 min</span><h3>A new file for the sensors</h3></div>
+  <div class="step" id="m7-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Split the robot into files</span></div>
+    <p>Xacro can include other files. Open <code>mechabot.urdf.xacro</code>:</p>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot.urdf.xacro</div><pre><code>&lt;?xml version="1.0"?&gt;
+&lt;robot name="mechabot" xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+  &lt;xacro:include filename="$(find mechabot_description)/urdf/mechabot_base.xacro"/&gt;
+  &lt;xacro:include filename="$(find mechabot_description)/urdf/mechabot_sensors.xacro"/&gt;
+  &lt;xacro:include filename="$(find mechabot_description)/urdf/mechabot_gazebo.xacro"/&gt;
+  &lt;xacro:include filename="$(find mechabot_description)/urdf/mechabot_ros2control.xacro"/&gt;
+&lt;/robot&gt;</code></pre></div>
+  </div>
+  <div class="step" id="m7-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Read the sensor file</span></div>
+    <div class="cmd file"><div class="cmd-h">📄 mechabot_sensors.xacro (part)</div><pre><code>  &lt;!-- LiDAR: the frame sits where the laser leaves the sensor --&gt;
+  &lt;link name="lidar_link"&gt;
+    &lt;xacro:cad file="lidar" color="black" x="0.028" z="0.1135"/&gt;
+    &lt;xacro:box_inertia m="0.17" x="0.07" y="0.07" z="0.04"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="lidar_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="lidar_link"/&gt;
+    &lt;origin xyz="0.028 0 0.1135"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- Camera: x points forward --&gt;
+  &lt;link name="camera_link"&gt;
+    &lt;visual&gt;&lt;geometry&gt;&lt;box size="0.006 0.025 0.024"/&gt;&lt;/geometry&gt;&lt;material name="black"/&gt;&lt;/visual&gt;
+    &lt;xacro:box_inertia m="0.01" x="0.01" y="0.025" z="0.024"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="camera_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="camera_link"/&gt;
+    &lt;origin xyz="0.116 0 0.0795"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- The same camera in OpenCV's convention: z points forward --&gt;
+  &lt;link name="camera_link_optical"/&gt;
+  &lt;joint name="camera_optical_joint" type="fixed"&gt;
+    &lt;parent link="camera_link"/&gt;
+    &lt;child link="camera_link_optical"/&gt;
+    &lt;origin rpy="${-pi/2} 0 ${-pi/2}"/&gt;
+  &lt;/joint&gt;</code></pre></div>
+    <p>The camera has <b>two</b> frames. ROS looks along <b>x</b>, OpenCV looks along <b>z</b>. The second frame only turns the axes.</p>
+  </div>
+  <div class="step" id="m7-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Your turn</span></div>
+    <p>Add an <code>ultrasonic_link</code> at x = 0.115, y = 0, z = 0.0215 to <code>mechabot_sensors.xacro</code>. Check it in RViz.</p>
+    <details><summary>Show the answer</summary><div class="cmd file"><div class="cmd-h">📄 mechabot_sensors.xacro (add)</div><pre><code>  &lt;link name="ultrasonic_link"&gt;
+    &lt;visual&gt;&lt;geometry&gt;&lt;box size="0.01 0.045 0.02"/&gt;&lt;/geometry&gt;&lt;material name="blue"/&gt;&lt;/visual&gt;
+    &lt;xacro:box_inertia m="0.01" x="0.01" y="0.045" z="0.02"/&gt;
+  &lt;/link&gt;
+  &lt;joint name="ultrasonic_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child link="ultrasonic_link"/&gt;
+    &lt;origin xyz="0.115 0 0.0215"/&gt;
+  &lt;/joint&gt;</code></pre></div></details>
+  </div>
+</div>
+<h2 id="fix"><span class="num">15.2</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>The robot is 1000 times too big</td><td>STL is in millimetres</td><td>Add <code>scale="0.001 0.001 0.001"</code></td></tr><tr><td>A wheel swings around the robot</td><td>The mesh was not moved back</td><td>Visual origin = −P</td></tr><tr><td>White robot in RViz</td><td>Wrong Fixed Frame, or no <code>/joint_states</code></td><td>Set it to <code>base_footprint</code>; open the sliders</td></tr><tr><td>No mesh at all</td><td>Wrong file name, or not built</td><td><code>colcon build</code>, then <code>source install/setup.bash</code></td></tr><tr><td><code>parent link not found</code></td><td>A typo in a link name</td><td>Compare the names in the joint and the link</td></tr></table></div>
+<p style="opacity:.7;font-size:.85em">Follows the structure of the AMR Mastery course by MechaMind Labs (code under the MIT licence). The CAD model and the code here were rebuilt for this course.</p>
+<div class="footer-nav">
+  <a href="L07-robot-design.html">← Lecture 7: Design</a>
+  <a href="index.html#lectures">All lectures</a>
+  <a href="16-mechabot-gazebo-maze.html">Note 16: Gazebo and the maze →</a>
+</div>
+</div>
+<script src="lab.js"></script>
+<script src="widgets.js"></script>
+<script src="enhance.js"></script>
+<script src="annotate.js" defer></script>
+</body>
+</html>

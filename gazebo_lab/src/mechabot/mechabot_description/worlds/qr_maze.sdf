@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="qr_maze">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>0.4 0.3 -0.9</direction>
+    </light>
+    <scene><ambient>0.8 0.8 0.8 1</ambient><background>0.75 0.82 0.9 1</background><shadows>false</shadows></scene>
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry></collision>
+        <visual name="v">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="maze_walls">
+      <static>true</static>
+      <link name="south">
+        <pose>1.5 -0.55 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>4.2 0.1 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>4.2 0.1 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="north">
+        <pose>0.95 0.55 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>3.1 0.1 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>3.1 0.1 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="back">
+        <pose>-0.55 0 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 1.0 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 1.0 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="east">
+        <pose>3.55 0.45 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 1.9 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 1.9 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="west">
+        <pose>2.45 1.55 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 1.9 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 1.9 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="top">
+        <pose>4.0 2.55 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>3.2 0.1 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>3.2 0.1 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bottom">
+        <pose>4.55 1.45 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>1.9 0.1 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>1.9 0.1 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="end">
+        <pose>5.55 2.0 0.2 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 1.2 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 1.2 0.4</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <uri>model://qr_left</uri>
+      <pose>3.49 0 0.16 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://qr_right</uri>
+      <pose>3 2.49 0.16 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://qr_stop</uri>
+      <pose>5.49 2 0.16 0 0 0</pose>
+    </include>
+  </world>
+</sdf>
