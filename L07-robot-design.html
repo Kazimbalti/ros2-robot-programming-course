@@ -97,65 +97,198 @@ echo "source ~/rover_ws/install/setup.bash" &gt;&gt; ~/.bashrc</code></pre></div
   <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>Sketch, make it solid, cut, repeat</h3></div>
   <div class="step" id="d7-2a">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Draw a circle 66 mm wide</span></div>
-    <p>Press <kbd>Ctrl</kbd>+<kbd>N</kbd> and choose the <b>Part Design</b> workbench. Click <b>New Body</b>, then <b>New Sketch</b>, then the <b>XY</b> plane.</p>
-    <p>Choose <b>Circle From Center</b>, click the origin, then click again to set any size. Select the circle, choose <b>Diameter Dimension</b> and type <b>66</b>. Click <b>Leave Sketch</b>.</p>
+    <p>The orange numbers in each picture match the numbers in the list above it. Click a picture to enlarge it. Rest the mouse on a button to see its name.</p>
+    <h4>Start a part</h4>
+    <ol><li>Open FreeCAD and press <kbd>Ctrl</kbd>+<kbd>N</kbd> for a new document.</li><li>In the workbench list, choose <b>Part Design</b>.</li><li>Click <b>New Body</b> (blue block).</li><li><b>Body</b> appears in the tree on the left.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_01.png" width="1600" height="950" alt="FreeCAD 26.3: A new body in Part Design" loading="lazy"><figcaption>A new body in Part Design</figcaption></figure>
+    <h4>Choose the flat plane to draw on</h4>
+    <ol><li>Click <b>New Sketch</b> (red shapes on white paper). Three coloured planes appear.</li><li>Click the letters <b>XY</b>. The plane turns blue.</li><li>Click <b>OK</b>. The view turns to look straight down.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_02.png" width="1600" height="950" alt="FreeCAD 26.3: The XY plane is selected" loading="lazy"><figcaption>The XY plane is selected</figcaption></figure>
+    <h4>Draw the circle</h4>
+    <ol><li>Click <b>Circle From Center</b>.</li><li>Click the <b>origin</b>, where the red and green lines cross.</li><li>Move the mouse outwards, but don't click. Type <kbd>66</kbd> and press <kbd>Enter</kbd>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_03.png" width="1600" height="950" alt="FreeCAD 26.3: Type the size while you draw" loading="lazy"><figcaption>Type the size while you draw</figcaption></figure>
+    <h4>Check it and leave</h4>
+    <ol><li>The panel must say <b>Fully constrained</b>, and the circle is green. If not, press <kbd>Ctrl</kbd>+<kbd>Z</kbd> and draw it again from the origin.</li><li>Click <b>Leave Sketch</b> (green tick).</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_04.png" width="1600" height="950" alt="FreeCAD 26.3: A finished sketch" loading="lazy"><figcaption>A finished sketch</figcaption></figure>
   </div>
   <div class="step" id="d7-2b">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Make it solid</span></div>
-    <p>Click <b>Pad</b>. Direction: <b>Symmetric</b>. Length: <b>20</b>. OK.</p>
+    <ol><li>Click <b>Pad</b> (yellow block). It turns grey while its panel is open.</li><li>Direction: <b>Symmetric</b>.</li><li>Length: <b>20</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_05.png" width="1600" height="950" alt="FreeCAD 26.3: Pad settings" loading="lazy"><figcaption>Pad settings</figcaption></figure>
     <p>Symmetric puts the middle of the wheel on the origin. In Lab 6 the wheel turns around that point.</p>
   </div>
   <div class="step" id="d7-2c">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Cut one hole</span></div>
-    <p>Click the flat top face, then <b>New Sketch</b>. Draw a circle on the red horizontal axis. Give it a <b>Diameter Dimension</b> of <b>14</b> and a <b>Horizontal Dimension</b> of <b>20</b> from the origin to its centre. Click <b>Leave Sketch</b>, then <b>Pocket</b>, Type: <b>Through all</b>.</p>
+    <h4>Draw on the top face</h4>
+    <ol><li>Click the flat <b>top face</b>. It turns blue.</li><li>Click <b>New Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_06.png" width="1600" height="950" alt="FreeCAD 26.3: The top face is selected" loading="lazy"><figcaption>The top face is selected</figcaption></figure>
+    <h4>Draw the hole</h4>
+    <ol><li>Click <b>Circle From Center</b>.</li><li>Click on the <b>red line</b>, to the right of the origin.</li><li>Move the mouse a little, type <kbd>14</kbd> and press <kbd>Enter</kbd>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_07.png" width="1600" height="950" alt="FreeCAD 26.3: The hole sits on the red line" loading="lazy"><figcaption>The hole sits on the red line</figcaption></figure>
+    <h4>Put it 20 mm from the middle</h4>
+    <ol><li>Click <b>Dimension</b>.</li><li>Click the <b>centre point</b> of the small circle.</li><li>Click the <b>origin</b>.</li><li>Click an empty place below them. A small window opens.</li><li>Length: <b>20</b>.</li><li>Click <b>OK</b>. Then click <b>Leave Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_08.png" width="1600" height="950" alt="FreeCAD 26.3: The distance from the origin to the hole" loading="lazy"><figcaption>The distance from the origin to the hole</figcaption></figure>
+    <h4>Cut it</h4>
+    <ol><li>Click <b>Pocket</b> (blue block with a hole).</li><li>Type: <b>Through all</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_09.png" width="1600" height="950" alt="FreeCAD 26.3: Red shows what will be removed" loading="lazy"><figcaption>Red shows what will be removed</figcaption></figure>
   </div>
   <div class="step" id="d7-2d">
-    <div class="step-h"><span class="step-n">4</span><span class="step-t">Repeat it 5 times</span></div>
-    <p>Select the pocket in the tree and click <b>Polar Pattern</b>. Direction: <b>Normal sketch axis</b>. Occurrences: <b>5</b>.</p>
-    <p>Then cut a hole for the motor shaft in the same way: a circle 5.6 mm wide at the origin, <b>Pocket</b>, <b>Through all</b>.</p>
-    <figure class="figure-card"><img src="images/gazebo/l7_wheel.png" alt="The wheel after step 4, before the shaft hole." loading="lazy"><figcaption>The wheel after step 4, before the shaft hole.</figcaption></figure>
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Repeat it 5 times, then cut the shaft hole</span></div>
+    <h4>Copy the hole around the wheel</h4>
+    <ol><li>Click <b>Pocket</b> in the tree.</li><li>Click <b>Polar Pattern</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_10.png" width="1600" height="950" alt="FreeCAD 26.3: Select the pocket first" loading="lazy"><figcaption>Select the pocket first</figcaption></figure>
+    <ol><li>Axis: <b>Normal sketch axis</b>.</li><li>Occurrences: <b>5</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_11.png" width="1600" height="950" alt="FreeCAD 26.3: Five holes in a full circle" loading="lazy"><figcaption>Five holes in a full circle</figcaption></figure>
+    <h4>Draw the motor shaft hole</h4>
+    <ol><li>Click the <b>top face</b>, between the holes.</li><li>Click <b>New Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_12.png" width="1600" height="950" alt="FreeCAD 26.3: The top face again" loading="lazy"><figcaption>The top face again</figcaption></figure>
+    <ol><li>Click <b>Circle From Center</b>.</li><li>Click the <b>origin</b>.</li><li>Move the mouse a little, type <kbd>5.6</kbd> and press <kbd>Enter</kbd>.</li><li>Click <b>Leave Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_13.png" width="1600" height="950" alt="FreeCAD 26.3: The shaft hole" loading="lazy"><figcaption>The shaft hole</figcaption></figure>
+    <ol><li>Click <b>Pocket</b>.</li><li>Type: <b>Through all</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_14.png" width="1600" height="950" alt="FreeCAD 26.3: Cut the shaft hole" loading="lazy"><figcaption>Cut the shaft hole</figcaption></figure>
+    <figure class="figure-card"><img src="images/freecad/wheel_15.png" width="1600" height="950" alt="FreeCAD 26.3: Your finished wheel" loading="lazy"><figcaption>Your finished wheel</figcaption></figure>
   </div>
   <div class="step" id="d7-2e">
     <div class="step-h"><span class="step-n">5</span><span class="step-t">Check it, then save it</span></div>
-    <p>Open <b>View → Panels → Python console</b> and measure your part:</p>
+    <h4>Measure it</h4>
+    <p>Open <b>View → Panels → Python Console</b>, type this line and press <kbd>Enter</kbd>:</p>
     <div class="cmd"><div class="cmd-h">💻 Python console in FreeCAD</div><pre><code>App.ActiveDocument.Body.Shape.Volume / 1000</code></pre></div>
-    <div class="out"><div class="out-h">✅ You should see</div><pre>52.5</pre></div>
-    <p>That is 52.5 cm³. A different number means one size is wrong. Then select <b>Body</b>, press <kbd>Ctrl</kbd>+<kbd>E</kbd> and save it as <code>C:\robot\wheel.stl</code>.</p>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>52.53748226451283</pre></div>
+    <figure class="figure-card"><img src="images/freecad/wheel_16.png" width="1600" height="950" alt="FreeCAD 26.3: The volume in the Python console" loading="lazy"><figcaption>The volume in the Python console</figcaption></figure>
+    <p>That is 52.5 cm³. A different number means one size is wrong.</p>
+    <h4>Save it</h4>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> and save <code>C:\robot\wheel.FCStd</code>. This file keeps your sketches, so you can change the wheel later.</p>
+    <p>Now make the file for printing and for the robot model. Click <b>Body</b> in the tree, press <kbd>Ctrl</kbd>+<kbd>E</kbd> and open the folder <code>C:\robot</code>.</p>
+    <ol><li>Save as type: <b>STL Mesh</b>. Do this first.</li><li>File name: <code>wheel.stl</code>.</li><li>Click <b>Save</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wheel_17.png" width="940" height="188" alt="FreeCAD 26.3: Choose STL Mesh before you save" loading="lazy"><figcaption>Choose STL Mesh before you save</figcaption></figure>
+    <p>If you skip the type, FreeCAD saves <code>wheel.stl.3mf</code>, which Lab 6 can't use.</p>
   </div>
 </div>
 <h2 id="lab3"><span class="num">L3</span>Lab 3: Fusion: the wheel, then the whole rover</h2>
 <div class="lab">
   <div class="lab-h"><span class="badge">LAB 3 · 45 min</span><h3>Now with named sizes you can change later</h3></div>
   <div class="step" id="d7-3a">
-    <div class="step-h"><span class="step-n">1</span><span class="step-t">Name the sizes</span></div>
-    <p>Open <b>Modify → Change Parameters</b>. Add two user parameters: <code>wheel_d</code> = 66 mm and <code>wheel_w</code> = 20 mm.</p>
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Start a design and name the sizes</span></div>
+    <h4>Choose a design that can hold several parts</h4>
+    <ol><li>Open Fusion and click <b>+</b> next to the tabs. If an information window opens, click <b>OK</b>.</li><li>Choose <b>Hybrid Design</b>.</li><li>Click <b>Create New</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_01.png" width="1502" height="854" alt="Fusion: Hybrid Design: many parts in one file" loading="lazy"><figcaption>Hybrid Design: many parts in one file</figcaption></figure>
+    <p>The other choice, Part Design, holds only one part. A rover has more.</p>
+    <h4>Give the wheel's sizes names</h4>
+    <p>Open <b>Modify → Change Parameters</b>. If an information window opens, click <b>OK</b>.</p>
+    <ol><li>Click <b>+</b>.</li><li>Name: <code>wheel_d</code>.</li><li>Expression: <code>66</code>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_02.png" width="1502" height="602" alt="Fusion: A size with a name" loading="lazy"><figcaption>A size with a name</figcaption></figure>
+    <p>Add a second one: <code>wheel_w</code> = <code>20</code>. Then click the blue <b>OK</b>.</p>
   </div>
   <div class="step" id="d7-3b">
-    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw it</span></div>
-    <div class="table-wrap"><table><tr><th>Step</th><th>In Fusion</th></tr><tr><td>Circle</td><td><b>Create Sketch</b> → XY plane. Press <kbd>C</kbd>, click the origin, type <code>wheel_d</code>. <b>Finish Sketch</b></td></tr><tr><td>Solid</td><td>Press <kbd>E</kbd>. Direction: <b>Symmetric</b>. Measurement: <b>Whole Length</b>. Distance: <code>wheel_w</code></td></tr><tr><td>Hole</td><td>Sketch on the top face: circle 14 wide, centre 20 from the origin. Press <kbd>E</kbd>, Operation: <b>Cut</b>, Extent: <b>All</b></td></tr><tr><td>Repeat</td><td><b>Create → Pattern → Circular Pattern</b>. Type: <b>Features</b>. Quantity: 5</td></tr><tr><td>Save</td><td>Right-click the body → <b>Save As Mesh</b>. Format: STL. Unit: <b>Millimeter</b></td></tr></table></div>
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw the wheel</span></div>
+    <p>It is the same wheel as in Lab 2. In some pictures the panel is called <b>Edit Feature</b>. Yours is called <b>Extrude</b> or <b>Shell</b>, with the same settings.</p>
+    <h4>Make a part called wheel</h4>
+    <ol><li>Click <b>New Component</b> in the <b>Assemble</b> group.</li><li>Component Name: <code>wheel</code>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_03.png" width="1502" height="854" alt="Fusion: Each part of the rover is a component" loading="lazy"><figcaption>Each part of the rover is a component</figcaption></figure>
+    <h4>Draw two circles</h4>
+    <ol><li>Click <b>Create Sketch</b>.</li><li>Click the flat plane, the one lying on the floor.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_04.png" width="1502" height="854" alt="Fusion: Pick the plane on the floor" loading="lazy"><figcaption>Pick the plane on the floor</figcaption></figure>
+    <ol><li>Press <kbd>C</kbd> for a circle.</li><li>Click the <b>origin</b>.</li><li>Type <code>wheel_d</code> and press <kbd>Enter</kbd>.</li><li>Press <kbd>C</kbd> again, click the origin, type <code>5.6</code> and press <kbd>Enter</kbd>. This is the hole for the motor shaft.</li><li>Click <b>Finish Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_05.png" width="1502" height="854" alt="Fusion: fx means that the size comes from your list" loading="lazy"><figcaption>fx means that the size comes from your list</figcaption></figure>
+    <h4>Make it solid</h4>
+    <ol><li>Press <kbd>E</kbd>. Click the area <b>between</b> the two circles.</li><li>Direction: <b>Symmetric</b>.</li><li>Measurement: the second button, <b>Whole Length</b>.</li><li>Distance: <code>wheel_w</code>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_06.png" width="1502" height="854" alt="Fusion: Half of the wheel above the plane, half below" loading="lazy"><figcaption>Half of the wheel above the plane, half below</figcaption></figure>
+    <h4>Cut one hole</h4>
+    <p>Click the top face, then <b>Create Sketch</b>.</p>
+    <ol><li>Press <kbd>C</kbd>.</li><li>Click on the red line, to the right of the origin.</li><li>Type <code>14</code> and press <kbd>Enter</kbd>.</li><li>Press <kbd>D</kbd>. Click the middle of the small circle, then the origin, then an empty place. Type <code>20</code> and press <kbd>Enter</kbd>.</li><li>Click <b>Finish Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_07.png" width="1502" height="854" alt="Fusion: A 14 mm circle, 20 mm from the middle" loading="lazy"><figcaption>A 14 mm circle, 20 mm from the middle</figcaption></figure>
+    <ol><li>Press <kbd>E</kbd> and click the small circle.</li><li>Distance: <code>-wheel_w</code>. The minus sign means down.</li><li>Fusion changes Operation to <b>Cut</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_08.png" width="1502" height="854" alt="Fusion: Red shows what will be removed" loading="lazy"><figcaption>Red shows what will be removed</figcaption></figure>
+    <h4>Repeat it 5 times</h4>
+    <p>Open <b>Create → Pattern → Circular Pattern</b>.</p>
+    <ol><li>Object Type: <b>Features</b>.</li><li>Objects: click the last feature in the timeline at the bottom.</li><li>Axis: click the inside of the shaft hole.</li><li>Quantity: <b>5</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_09.png" width="1502" height="854" alt="Fusion: Five holes in a full circle" loading="lazy"><figcaption>Five holes in a full circle</figcaption></figure>
   </div>
   <div class="step" id="d7-3c">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Change one number</span></div>
-    <p>Set <code>wheel_d</code> to 80 mm. The wheel grows, and the holes stay in place. Set it back to 66.</p>
+    <p>Open <b>Change Parameters</b> again. Set <code>wheel_d</code> to 80 and press <kbd>Enter</kbd>. The wheel grows and the holes stay in place.</p>
+    <figure class="figure-card"><img src="images/fusion/rover_10.png" width="1502" height="854" alt="Fusion: The same wheel, 80 mm wide" loading="lazy"><figcaption>The same wheel, 80 mm wide</figcaption></figure>
+    <p>Set it back to <b>66</b>. Your robot needs that size.</p>
   </div>
   <div class="step" id="d7-3d">
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Draw the chassis</span></div>
-    <p>Save the wheel as <code>wheel</code>. Start a new design and save it as <code>rover</code>. Right-click its name → <b>New Component</b> → <code>chassis</code>. The origin is the middle of the wheel axle, and the front is <b>+X</b>.</p>
-    <div class="table-wrap"><table><tr><th>Step</th><th>In Fusion</th></tr><tr><td>Box</td><td>Sketch on <b>XY</b>. <kbd>R</kbd>: 160 along X, 110 along Y. <kbd>D</kbd>: back edge 120 from the origin, side edge 55. Finish. <kbd>E</kbd>: <b>Symmetric</b>, <b>Whole Length</b>, 40</td></tr><tr><td>Hollow</td><td><b>Modify → Shell</b>. Click the top face. Inside thickness: 2</td></tr><tr><td>4 posts</td><td>Sketch on the inside floor: a circle Ø10 in each corner, 6 from both outer walls. <kbd>E</kbd>: 38 up, <b>Join</b></td></tr><tr><td>4 screw holes</td><td>Sketch on top of the posts: Ø2.8 in the middle of each. <kbd>E</kbd>: 15 down, <b>Cut</b></td></tr><tr><td>Motor holes</td><td>Sketch on <b>XZ</b>: a circle Ø10 on the origin. <kbd>E</kbd>: <b>Symmetric</b>, <b>All</b>, <b>Cut</b></td></tr></table></div>
-    <p>Right-click the body → <b>Properties</b>. The volume must be <b>85.6 cm³</b> (85 600 mm³).</p>
+    <h4>Make room for it</h4>
+    <ol><li>Click <b>(Unsaved)</b> in the Browser, then the round button next to it. Now the whole rover is active.</li><li>Click the <b>eye</b> next to <b>wheel:1</b> to hide the wheel.</li><li>Click <b>New Component</b>. Name: <code>chassis</code>. Click <b>OK</b>.</li></ol>
+    <p>The origin is the middle of the wheel axle, and the front of the robot is <b>+X</b>, the red line to the right.</p>
+    <h4>Draw the box</h4>
+    <p>Click <b>Create Sketch</b> and the plane on the floor.</p>
+    <ol><li>Press <kbd>R</kbd>. Click a point to the left and below the origin, then one to the right and above it.</li><li>Press <kbd>D</kbd>. Click the bottom line, then below it: <b>160</b>.</li><li>Click the right line, then next to it: <b>110</b>.</li><li>Click the left line, then the origin: <b>120</b>.</li><li>Click the bottom line, then the origin: <b>55</b>.</li><li>The lines are black: every size is fixed. Click <b>Finish Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_11.png" width="1502" height="854" alt="Fusion: The box starts 120 mm behind the axle" loading="lazy"><figcaption>The box starts 120 mm behind the axle</figcaption></figure>
+    <p>Press <kbd>E</kbd> and click the rectangle.</p>
+    <ol><li>Direction: <b>Symmetric</b>.</li><li>Measurement: <b>Whole Length</b>.</li><li>Distance: <b>40</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_12.png" width="1502" height="854" alt="Fusion: A block, 40 mm high" loading="lazy"><figcaption>A block, 40 mm high</figcaption></figure>
+    <h4>Make it hollow</h4>
+    <ol><li>Click <b>Shell</b>.</li><li>Click the top face.</li><li>Inside Thickness: <b>2</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_13.png" width="1502" height="854" alt="Fusion: Walls and floor, 2 mm thick" loading="lazy"><figcaption>Walls and floor, 2 mm thick</figcaption></figure>
+    <h4>Add a post for a screw</h4>
+    <p>Click <b>Create Sketch</b>. Open <b>Origin</b> under <b>chassis</b> in the Browser and click <b>XY</b>.</p>
+    <ol><li>Press <kbd>C</kbd>, click near the front right corner and type <b>10</b>.</li><li>Press <kbd>D</kbd>. From the origin to the middle of the circle, along the red line: <b>34</b>.</li><li>Along the green line: <b>49</b>.</li><li>Click <b>Finish Sketch</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_14.png" width="1502" height="854" alt="Fusion: One post in the corner" loading="lazy"><figcaption>One post in the corner</figcaption></figure>
+    <ol><li>Press <kbd>E</kbd> and click the circle.</li><li>Direction: <b>Symmetric</b>, with <b>Whole Length</b>.</li><li>Distance: <b>40</b>.</li><li>Operation: <b>Join</b>. The post becomes part of the box.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_15.png" width="1502" height="854" alt="Fusion: The post is as high as the walls" loading="lazy"><figcaption>The post is as high as the walls</figcaption></figure>
+    <p>Click the top of the walls, then <b>Create Sketch</b>. Press <kbd>C</kbd>, click the middle of the post and type <b>2.8</b>. Click <b>Finish Sketch</b>.</p>
+    <ol><li>Press <kbd>E</kbd> and click the small circle.</li><li>Distance: <b>-15</b>.</li><li>Operation: <b>Cut</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_16.png" width="1502" height="854" alt="Fusion: An M3 screw cuts its own thread in a 2.8 mm hole" loading="lazy"><figcaption>An M3 screw cuts its own thread in a 2.8 mm hole</figcaption></figure>
+    <h4>Copy the post to the other corners</h4>
+    <p>Open <b>Create → Pattern → Rectangular Pattern</b>.</p>
+    <ol><li>Object Type: <b>Features</b>.</li><li>Objects: click the <b>last two extrudes</b> in the timeline: the post and its hole.</li><li>Axes: click the <b>red</b> axis, then the <b>green</b> axis.</li><li>Distribution: <b>Extent</b>.</li><li>Red axis: distance <b>-148</b>, quantity <b>2</b>. Green axis, lower in the panel: <b>98</b>, quantity <b>2</b>.</li><li>All four corners have a post. Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_17.png" width="1502" height="854" alt="Fusion: One post becomes four" loading="lazy"><figcaption>One post becomes four</figcaption></figure>
+    <h4>Make holes for the motors</h4>
+    <p>Click <b>Create Sketch</b> and choose <b>XZ</b> under <b>Origin</b>. Press <kbd>C</kbd>, click the origin and type <b>10</b>. Click <b>Finish Sketch</b>, press <kbd>E</kbd> and click the circle.</p>
+    <ol><li>Direction: <b>Symmetric</b>, with <b>Whole Length</b>.</li><li>Distance: <b>120</b>.</li><li>Operation: <b>Cut</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_18.png" width="1502" height="854" alt="Fusion: One cut goes through both walls" loading="lazy"><figcaption>One cut goes through both walls</figcaption></figure>
+    <h4>Check the volume</h4>
+    <ol><li>Open <b>chassis → Bodies</b> in the Browser and right-click the body.</li><li>Click <b>Properties</b>. The volume must be <b>85.6 cm³</b> (85 644 mm³).</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_19.png" width="1502" height="854" alt="Fusion: The menu of a body. You will use Save As Mesh later" loading="lazy"><figcaption>The menu of a body. You will use Save As Mesh later</figcaption></figure>
   </div>
   <div class="step" id="d7-3e">
     <div class="step-h"><span class="step-n">5</span><span class="step-t">Choose the caster</span></div>
+    <p>The rover needs a third point on the floor. Move the caster and watch the robot's balance.</p>
     <div data-amr="stance" data-robot="rover"></div>
   </div>
   <div class="step" id="d7-3f">
     <div class="step-h"><span class="step-n">6</span><span class="step-t">Add the lid and the wheels</span></div>
-    <ol><li>New component <code>lid</code>. Sketch on the top edge of the chassis: 160 × 110, a Ø3.2 hole over each post, four more at (±30, ±30) from the middle for the LiDAR mount, and a Ø16 cable hole in the middle. Extrude 2 up, <b>New Body</b>.</li><li>Open the <b>Data Panel</b>. Right-click <code>wheel</code> → <b>Insert into Current Design</b>. Do it twice.</li><li><kbd>J</kbd>: click the edge of the wheel's shaft hole, then the edge of the motor hole. Offset <b>4</b>, motion <b>Revolute</b>. Drag the wheel: it turns.</li></ol>
-    <p><b>Inspect → Interference</b> must find nothing. Parts that overlap on screen don't fit on your desk. Then save the chassis as <code>C:\robot\chassis.stl</code>.</p>
+    <h4>Draw the lid</h4>
+    <p>Make the whole rover active again and hide the chassis. Add a component called <code>lid</code>. Sketch on the floor plane.</p>
+    <ol><li>The same rectangle as the chassis: 160, 110, 120 and 55.</li><li>A <b>16</b> mm circle on the red line, left of the origin. It is for the LiDAR cable.</li><li>Its middle is <b>40</b> from the origin.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_20.png" width="1502" height="854" alt="Fusion: The lid, with a hole for the cable" loading="lazy"><figcaption>The lid, with a hole for the cable</figcaption></figure>
+    <p>Click <b>Finish Sketch</b> and show the chassis again.</p>
+    <ol><li>Press <kbd>E</kbd> and click the rectangle, outside the circle.</li><li>Start: <b>Offset</b>.</li><li>Offset: <b>20</b>. The lid starts on top of the walls.</li><li>Distance: <b>2</b>. Operation: <b>New Body</b>.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_21.png" width="1502" height="854" alt="Fusion: The lid sits on the chassis" loading="lazy"><figcaption>The lid sits on the chassis</figcaption></figure>
+    <p>Add the screw holes as you did for the posts: sketch on the lid, one circle, cut it <b>-2</b>, then a rectangular pattern.</p>
+    <div class="table-wrap"><table><tr><th>Holes</th><th>Circle</th><th>From the origin</th><th>Pattern</th></tr><tr><td>4 for the posts</td><td>3.2</td><td>34 along red, 49 along green</td><td>-148 and 98</td></tr><tr><td>4 for the LiDAR mount</td><td>3.2</td><td>10 back along red, 30 along green</td><td>-60 and 60</td></tr></table></div>
+    <figure class="figure-card"><img src="images/fusion/rover_22.png" width="1502" height="854" alt="Fusion: Nine holes in the lid" loading="lazy"><figcaption>Nine holes in the lid</figcaption></figure>
+    <h4>Fit the first wheel</h4>
+    <p>Make the whole rover active. Right-click <b>chassis</b> → <b>Ground To Parent</b>, so that it can't move. Do the same for <b>lid</b>. Show the wheel and press <kbd>J</kbd>.</p>
+    <ol><li>Click the edge of the wheel's shaft hole.</li><li>Click the outer edge of the motor hole.</li><li>Motion Type: <b>Revolute</b>. The wheel can turn.</li><li>Is the wheel inside the box? Click <b>Flip Axis</b>.</li><li>Click the arrow that points into the box. Type <b>-4</b>: a gap of 4 mm.</li><li>Click <b>OK</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_23.png" width="1122" height="750" alt="Fusion: A joint: the wheel turns around the motor hole" loading="lazy"><figcaption>A joint: the wheel turns around the motor hole</figcaption></figure>
+    <h4>Copy it for the other side</h4>
+    <p>Right-click <b>wheel:1</b> → <b>Copy</b>.</p>
+    <ol><li>Right-click <b>(Unsaved)</b>.</li><li>Click <b>Paste</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_24.png" width="1100" height="620" alt="Fusion: Paste a second wheel" loading="lazy"><figcaption>Paste a second wheel</figcaption></figure>
+    <ol><li>Y Distance: <b>200</b>. The copy moves away from the first wheel.</li><li>Click <b>OK</b>. Then press <kbd>J</kbd> and fit it to the other motor hole.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_25.png" width="942" height="570" alt="Fusion: Move the copy to the side" loading="lazy"><figcaption>Move the copy to the side</figcaption></figure>
+    <h4>Do the parts fit?</h4>
+    <p>Open <b>Inspect → Interference</b> and select all the parts.</p>
+    <ol><li>Click <b>Compute</b>.</li><li>This list must be empty. Here, the wheels are 4 mm inside the walls, because the gap was typed as 4 and not -4.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_26.png" width="1502" height="854" alt="Fusion: Green shows parts that overlap" loading="lazy"><figcaption>Green shows parts that overlap</figcaption></figure>
+    <p>Parts that overlap on the screen don't fit on your desk. Right-click a joint → <b>Edit Joint</b> to correct it.</p>
+    <figure class="figure-card"><img src="images/fusion/rover_27.png" width="1502" height="854" alt="Fusion: Your finished rover" loading="lazy"><figcaption>Your finished rover</figcaption></figure>
+    <h4>Save the files</h4>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> and call the design <code>rover</code>. Then right-click the chassis body → <b>Save As Mesh</b>.</p>
+    <ol><li>Open the <b>Format</b> list.</li><li>Choose <b>STL (Binary)</b>. Set Unit Type to <b>Millimeter</b>.</li><li>Click <b>OK</b> and save it as <code>C:\robot\chassis.stl</code>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_28.png" width="1502" height="854" alt="Fusion: Choose STL: Fusion starts with 3MF" loading="lazy"><figcaption>Choose STL: Fusion starts with 3MF</figcaption></figure>
   </div>
   <div class="step" id="d7-3g">
     <div class="step-h"><span class="step-n">7</span><span class="step-t">At home: take it apart</span></div>
-    <p>Switch from <b>Design</b> to <b>Animation</b>. Lift each part with <b>Transform Components</b>, then press play. Yours should look like the picture at the top of this page.</p>
+    <ol><li>Click <b>Design</b> and change it to <b>Animation</b>.</li><li>Click <b>Transform Components</b>. Click a part, drag its arrow and click <b>OK</b>. Lift the lid first.</li><li>Press <b>play</b>.</li></ol>
+    <figure class="figure-card"><img src="images/fusion/rover_29.png" width="1502" height="854" alt="Fusion: The Animation workspace" loading="lazy"><figcaption>The Animation workspace</figcaption></figure>
+    <p>Yours should look like the picture at the top of this page.</p>
   </div>
 </div>
 <h2 id="lab4"><span class="num">L4</span>Lab 4: Design with an AI agent</h2>
@@ -167,11 +300,15 @@ echo "source ~/rover_ws/install/setup.bash" &gt;&gt; ~/.bashrc</code></pre></div
     <div class="cmd"><div class="cmd-h">💻 PowerShell on Windows</div><pre><code>git clone --depth 1 --branch v0.1.33 https://github.com/neka-nat/freecad-mcp.git
 New-Item -ItemType Directory -Force "$env:APPDATA\FreeCAD\v26-3\Mod"
 Copy-Item -Recurse -Force freecad-mcp\addon\FreeCADMCP "$env:APPDATA\FreeCAD\v26-3\Mod"</code></pre></div>
-    <p>Restart FreeCAD, choose the <b>MCP Addon</b> workbench and click <b>Start RPC Server</b>. Do this every time you open FreeCAD.</p>
+    <p>Restart FreeCAD. Then do this every time you open it:</p>
+    <ol><li>Choose the <b>MCP Addon</b> workbench.</li><li>Click <b>Start RPC Server</b>.</li><li>Look at the bottom left: it says <b>RPC Server started</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/ai_freecad.png" width="1200" height="712" alt="FreeCAD: FreeCAD is now listening" loading="lazy"><figcaption>FreeCAD is now listening</figcaption></figure>
   </div>
   <div class="step" id="d7-4b">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Connect Fusion</span></div>
-    <p>Fusion has its own MCP server. Tick <b>Preferences → General → API → Fusion MCP Server</b> and keep a design open.</p>
+    <p>Fusion has its own MCP server. Click your picture at the top right and choose <b>Preferences</b>.</p>
+    <ol><li>Open <b>General → API</b>.</li><li>Tick <b>Fusion MCP Server</b>.</li><li>Click <b>OK</b>. Keep a design open.</li></ol>
+    <figure class="figure-card"><img src="images/l7/ai_fusion.png" width="1000" height="607" alt="Fusion: One tick connects Fusion" loading="lazy"><figcaption>One tick connects Fusion</figcaption></figure>
   </div>
   <div class="step" id="d7-4c">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Tell your agent about them</span></div>
@@ -180,6 +317,10 @@ Copy-Item -Recurse -Force freecad-mcp\addon\FreeCADMCP "$env:APPDATA\FreeCAD\v26
 claude mcp add --scope user --transport http fusion http://127.0.0.1:27182/mcp</code></pre></div>
     <div class="cmd"><div class="cmd-h">💻 PowerShell: Antigravity</div><pre><code>agy mcp add freecad uvx freecad-mcp==0.1.33
 agy mcp add fusion http://127.0.0.1:27182/mcp</code></pre></div>
+    <p>Check it. Both programs must be open. In Claude Code:</p>
+    <div class="cmd"><div class="cmd-h">💻 PowerShell</div><pre><code>claude mcp list</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>freecad: uvx freecad-mcp==0.1.33 - ✔ Connected
+fusion: http://127.0.0.1:27182/mcp (HTTP) - ✔ Connected</pre></div>
   </div>
   <div class="step" id="d7-4d">
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Give it a specification</span></div>
@@ -206,16 +347,34 @@ Save it as an STL file in the folder C:/robot with the name lidar_mount.stl.</co
   <div class="lab-h"><span class="badge">LAB 5 · 25 min</span><h3>Slice before you print: mistakes are free here</h3></div>
   <div class="step" id="d7-5a">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Slice the mount twice</span></div>
-    <p>Open PrusaSlicer, choose your printer and drag in <code>lidar_mount.stl</code>. Click <b>Slice now</b> and write down the time. Then set <b>Supports</b> to <b>Everywhere</b> and slice again.</p>
-    <div class="table-wrap"><table><tr><th>LiDAR mount</th><th>Plastic</th><th>Time</th></tr><tr><td>No supports</td><td>23 g</td><td>1 h 32 min</td></tr><tr><td>With supports</td><td>37 g</td><td>2 h 21 min</td></tr></table></div>
-    <p><strong>The 45° rule:</strong> each layer may stick out a little over the one below. A wall up to 45° prints in the air. Your cone is exactly 45°, so it needs no supports.</p>
-    <p>Pull the slider on the right through the layers. Does one start in the air? That place needs a support.</p>
+    <h4>Tell PrusaSlicer which printer you have</h4>
+    <p>A wizard opens the first time. Our example is a Creality Ender-3. Choose your own printer.</p>
+    <ol><li>Click <b>Other Vendors</b>. Is it a Prusa printer? Then stay on <b>Prusa FFF</b>.</li><li>Tick <b>Creality</b>.</li><li>Click <b>Next</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/print_vendor.png" width="900" height="562" alt="PrusaSlicer: Who made your printer?" loading="lazy"><figcaption>Who made your printer?</figcaption></figure>
+    <ol><li>Tick your printer.</li><li>Click <b>Finish</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/print_ender.png" width="900" height="562" alt="PrusaSlicer: Your printer, with its normal 0.4 mm nozzle" loading="lazy"><figcaption>Your printer, with its normal 0.4 mm nozzle</figcaption></figure>
+    <h4>Slice it</h4>
+    <p>Drag <code>lidar_mount.stl</code> from the folder <code>C:\robot</code> onto the bed.</p>
+    <ol><li>Choose your printer.</li><li>Choose <b>0.20mm NORMAL</b>.</li><li>Set <b>Infill</b> to 20%.</li><li>Click <b>Slice now</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/print_settings.png" width="1100" height="688" alt="PrusaSlicer: Four settings are enough for a first print" loading="lazy"><figcaption>Four settings are enough for a first print</figcaption></figure>
+    <ol><li>Read the plastic and the time.</li><li>Pull the slider down to see the layers inside.</li><li>Look at the cone: each ring is a little wider than the one below.</li></ol>
+    <figure class="figure-card"><img src="images/l7/print_layers.png" width="1100" height="688" alt="PrusaSlicer: Layer 37 of 90" loading="lazy"><figcaption>Layer 37 of 90</figcaption></figure>
+    <h4>Now turn it upside down</h4>
+    <p>Click the small cube at the bottom left to go back.</p>
+    <ol><li>Click the part.</li><li>Type <code>180</code> in the first <b>Rotate</b> box and press <kbd>Enter</kbd>. The box goes back to 0. That is normal.</li><li>Set <b>Supports</b> to <b>Everywhere</b>. If it asks about bridging perimeters, click <b>Yes</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/print_flip.png" width="1100" height="688" alt="PrusaSlicer: The plate now hangs in the air" loading="lazy"><figcaption>The plate now hangs in the air</figcaption></figure>
+    <p>Click <b>Slice now</b> again:</p>
+    <ol><li>There is a new line: <b>Support material</b>.</li><li>It is the green part. You throw it away.</li><li>It costs more plastic and more time.</li></ol>
+    <figure class="figure-card"><img src="images/l7/print_support.png" width="1100" height="688" alt="PrusaSlicer: Green supports hold up the plate" loading="lazy"><figcaption>Green supports hold up the plate</figcaption></figure>
+    <div class="table-wrap"><table><tr><th>LiDAR mount</th><th>Plastic</th><th>Time</th></tr><tr><td>Plate down, no supports</td><td>24 g</td><td>2 h 23 min</td></tr><tr><td>Upside down, with supports</td><td>29 g</td><td>2 h 49 min</td></tr></table></div>
+    <p><strong>The 45° rule:</strong> each layer may stick out a little over the one below. A wall up to 45° prints in the air. Your cone is exactly 45°, so with the plate down it needs no supports. Turn the part back before you print it.</p>
+    <p>Happy? Click <b>Export G-code</b>, save the file on the printer's memory card and start the print.</p>
     <div class="game" data-widget="sort" data-cats="✅ Yes|🧱 Supports"><div class="kc-head"><span class="sim-tag">🎮 Game</span><b>Can it print without supports?</b></div><ul><li data-cat="0">A box, open side up</li><li data-cat="1">A box, open side down</li><li data-cat="0">A wall leaning 30°</li><li data-cat="1">A shelf sticking out 40 mm</li><li data-cat="0">A short bridge of 8 mm</li><li data-cat="0">A small round hole in a wall</li></ul></div>
   </div>
   <div class="step" id="d7-5b">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Choose how it lies on the bed</span></div>
-    <div class="table-wrap"><table><tr><th>Part</th><th>On the bed</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>102 g</td><td>8 h 14 min</td></tr><tr><td>Lid</td><td>flat</td><td>39 g</td><td>3 h 16 min</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>29 g each</td><td>1 h 34 min each</td></tr><tr><td>LiDAR mount</td><td>plate down</td><td>23 g</td><td>1 h 32 min</td></tr></table></div>
-    <p>Estimates for PLA, 0.28 mm layers, 20% infill and default speeds. Your printer profile may be much faster.</p>
+    <div class="table-wrap"><table><tr><th>Part</th><th>On the bed</th><th>Plastic</th><th>Time</th></tr><tr><td>Chassis</td><td>open side up</td><td>97 g</td><td>9 h 36 min</td></tr><tr><td>Lid</td><td>flat</td><td>41 g</td><td>3 h 34 min</td></tr><tr><td>Wheel (print 2)</td><td>flat</td><td>26 g each</td><td>2 h 30 min each</td></tr><tr><td>LiDAR mount</td><td>plate down</td><td>24 g</td><td>2 h 23 min</td></tr></table></div>
+    <p>From PrusaSlicer: Ender-3, PLA, 0.20 mm layers, 20% infill. Your printer may be much faster.</p>
   </div>
   <div class="step" id="d7-5c">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Start with these settings</span></div>
@@ -261,7 +420,8 @@ Save it as an STL file in the folder C:/robot with the name lidar_mount.stl.</co
 colcon build --symlink-install --packages-select my_robot
 source install/setup.bash
 ros2 launch my_robot display.launch.py model:=mybot.urdf.xacro</code></pre></div>
-    <p>You see a box in RViz. You need <code>colcon build</code> only when you add a <em>new</em> file. After an edit, press <kbd>Ctrl</kbd>+<kbd>C</kbd> and launch again.</p>
+    <figure class="figure-card"><img src="images/l7/urdf_1.png" width="732" height="370" alt="RViz: Stage 1: a body" loading="lazy"><figcaption>Stage 1: a body</figcaption></figure>
+    <p>You need <code>colcon build</code> only when you add a <em>new</em> file. After an edit, press <kbd>Ctrl</kbd>+<kbd>C</kbd> and launch again.</p>
     <p><strong>A joint says where the next part sits.</strong> Try it with the LiDAR:</p>
     <div data-amr="urdf" data-robot="rover"></div>
   </div>
@@ -284,6 +444,8 @@ ros2 launch my_robot display.launch.py model:=mybot.urdf.xacro</code></pre></div
 
   &lt;xacro:wheel side="left"  y="0.069"/&gt;
   &lt;xacro:wheel side="right" y="-0.069"/&gt;</code></pre></div>
+    <p>Save, press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal and launch again.</p>
+    <figure class="figure-card"><img src="images/l7/urdf_2.png" width="732" height="370" alt="RViz: Stage 2: two wheels" loading="lazy"><figcaption>Stage 2: two wheels</figcaption></figure>
     <div class="table-wrap"><table><tr><th>Joint type</th><th>Moves</th><th>Use it for</th></tr><tr><td><code>fixed</code></td><td>not at all</td><td>lid, LiDAR</td></tr><tr><td><code>continuous</code></td><td>turns forever</td><td>wheels</td></tr><tr><td><code>revolute</code></td><td>turns between two limits</td><td>robot arm</td></tr><tr><td><code>prismatic</code></td><td>slides</td><td>lift</td></tr></table></div>
   </div>
   <div class="step" id="d7-6c">
@@ -294,6 +456,7 @@ ros2 launch my_robot display.launch.py model:=mybot.urdf.xacro</code></pre></div
     <div class="cmd file"><div class="cmd-h">📄 mybot.urdf.xacro (change)</div><pre><code>        &lt;geometry&gt;
           &lt;mesh filename="file://$(find my_robot)/meshes/wheel.stl" scale="0.001 0.001 0.001"/&gt;
         &lt;/geometry&gt;</code></pre></div>
+    <figure class="figure-card"><img src="images/l7/urdf_3.png" width="732" height="370" alt="RViz: Stage 3: your own wheel, with its five holes" loading="lazy"><figcaption>Stage 3: your own wheel, with its five holes</figcaption></figure>
     <p><strong>Why 0.001?</strong> CAD works in millimetres, ROS in metres.</p>
     <p><strong>Did you draw a part in its place, like the lid?</strong> Then the STL already contains the position P, and the joint adds it again. Move the mesh back by −P:</p>
     <div class="table-wrap"><table><tr><th>Idea</th><th>Maths</th><th>Xacro</th></tr><tr><td>The lid sits at P</td><td>P = (−0.04, 0, 0.02)</td><td><code>&lt;joint&gt; &lt;origin xyz="-0.04 0 0.02"/&gt;</code></td></tr><tr><td>Move the mesh back</td><td>−P</td><td><code>&lt;visual&gt; &lt;origin xyz="0.04 0 -0.02"/&gt;</code></td></tr></table></div>
@@ -337,6 +500,8 @@ ros2 launch my_robot display.launch.py model:=mybot.urdf.xacro</code></pre></div
     &lt;origin xyz="-0.04 0 ${H/2 + 0.002}"/&gt;
   &lt;/joint&gt;</code></pre></div>
     <p>The LiDAR now sits 18 mm higher. In <code>rover.gazebo.xacro</code>, find <code>lidar_joint</code> and change <code>0.017</code> to <code>0.035</code>.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>ros2 launch my_robot display.launch.py</code></pre></div>
+    <figure class="figure-card"><img src="images/l7/urdf_5.png" width="732" height="370" alt="RViz: The finished rover, with the LiDAR on your mount" loading="lazy"><figcaption>The finished rover, with the LiDAR on your mount</figcaption></figure>
   </div>
 </div>
 <h2 id="lab7"><span class="num">L7</span>Lab 7: See it move in RViz</h2>
@@ -362,12 +527,17 @@ root Link: base_footprint has 1 child(ren)
   <div class="step" id="d7-7b">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Move it</span></div>
     <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>ros2 launch my_robot display.launch.py</code></pre></div>
-    <p>Move the sliders. Both wheels must spin around their own centre. Red is x (forward), green is y (left), blue is z (up).</p>
-    <figure class="figure-card"><img src="images/gazebo/l7_rviz.png" alt="The rover in RViz with the LiDAR mount you designed." loading="lazy"><figcaption>The rover in RViz with the LiDAR mount you designed.</figcaption></figure>
+    <ol><li>Pull the <b>left_wheel_joint</b> slider.</li><li>The wheel must spin around its own centre.</li></ol>
+    <figure class="figure-card"><img src="images/l7/rviz_move.png" width="1000" height="761" alt="RViz: One slider for each joint that moves" loading="lazy"><figcaption>One slider for each joint that moves</figcaption></figure>
+    <p>Red is x (forward), green is y (left), blue is z (up). To look around, drag with the mouse. To zoom, use the wheel.</p>
   </div>
   <div class="step" id="d7-7d">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Look under the skin</span></div>
-    <p>In RViz, open <b>RobotModel</b> on the left. Untick <b>Visual Enabled</b> and tick <b>Collision Enabled</b>: this is what Gazebo can hit. Then open <b>Mass Properties</b> and tick <b>Inertia</b>. Put them back.</p>
+    <ol><li>Open <b>RobotModel</b>.</li><li>Untick <b>Visual Enabled</b>.</li><li>Tick <b>Collision Enabled</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/rviz_collision.png" width="1000" height="761" alt="RViz: What Gazebo can hit: boxes and balls" loading="lazy"><figcaption>What Gazebo can hit: boxes and balls</figcaption></figure>
+    <p>Put both ticks back. Then look at the weight:</p>
+    <ol><li>Open <b>Mass Properties</b>.</li><li>Tick <b>Inertia</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l7/rviz_inertia.png" width="1000" height="761" alt="RViz: The red boxes show how the weight is spread. They should be about as big as the parts" loading="lazy"><figcaption>The red boxes show how the weight is spread. They should be about as big as the parts</figcaption></figure>
   </div>
   <div class="step" id="d7-7e">
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Ask where a part is</span></div>
@@ -381,13 +551,15 @@ R -->|"/tf"| V["RViz"]
     <p>The wheel is 69 mm to the left and 33 mm high: its own radius. So it stands on the floor. Now draw the whole tree:</p>
     <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run tf2_tools view_frames
 xdg-open frames_*.pdf</code></pre></div>
+    <figure class="figure-card"><img src="images/l7/tf_tree.png" width="1200" height="218" alt="One tree, with no loose parts" loading="lazy"><figcaption>One tree, with no loose parts</figcaption></figure>
     <p>The LiDAR sees a wall. Where is it for the robot? Move the sliders:</p>
     <div data-widget="tf2d"></div>
   </div>
   <div class="step" id="d7-7c">
     <div class="step-h"><span class="step-n">5</span><span class="step-t">Break it on purpose</span></div>
     <p>Change one thing, launch, look, and change it back. Now you will recognise these mistakes.</p>
-    <div class="table-wrap"><table><tr><th>Change in <code>rover.urdf.xacro</code></th><th>What happens?</th></tr><tr><td>Delete <code>scale="0.001 0.001 0.001"</code> from the wheel</td><td>The wheels are 66 m wide</td></tr><tr><td>Wheel <code>&lt;axis xyz="1 0 0"/&gt;</code></td><td>The wheels tumble instead of rolling</td></tr><tr><td>Wheel <code>type="fixed"</code></td><td>The wheel sliders disappear</td></tr></table></div>
+    <div class="table-wrap"><table><tr><th>Change in <code>rover.urdf.xacro</code></th><th>What happens?</th></tr><tr><td>Delete <code>scale="0.001 0.001 0.001"</code> from the wheel</td><td>1. The wheels seem to be gone. They are 66 m wide, and you are inside one</td></tr><tr><td>Wheel <code>&lt;axis xyz="1 0 0"/&gt;</code></td><td>2. Move a slider: the wheel tumbles instead of rolling</td></tr><tr><td>Wheel <code>type="fixed"</code></td><td>3. It looks fine, but the wheel sliders are gone</td></tr></table></div>
+    <figure class="figure-card"><img src="images/l7/break.png" width="1200" height="268" alt="RViz: The three mistakes" loading="lazy"><figcaption>The three mistakes</figcaption></figure>
   </div>
 </div>
 <h2 id="challenge"><span class="num">7.2</span>Challenge: make it yours</h2>

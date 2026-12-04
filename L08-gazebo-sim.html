@@ -72,7 +72,8 @@ cp empty.sdf first.sdf</code></pre></div>
       &lt;pose&gt;1.0 0 0.12 0 -0.3 0&lt;/pose&gt;
       &lt;link name="link"&gt;
         &lt;collision name="c"&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.8 0.6 0.02&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
-        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.8 0.6 0.02&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.8 0.6 0.02&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;1 0.4 0 1&lt;/ambient&gt;&lt;diffuse&gt;1 0.4 0 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;
       &lt;/link&gt;
     &lt;/model&gt;
 
@@ -84,16 +85,22 @@ cp empty.sdf first.sdf</code></pre></div>
           &lt;inertia&gt;&lt;ixx&gt;0.0001&lt;/ixx&gt;&lt;iyy&gt;0.0001&lt;/iyy&gt;&lt;izz&gt;0.0001&lt;/izz&gt;&lt;/inertia&gt;
         &lt;/inertial&gt;
         &lt;collision name="c"&gt;&lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.05&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;&lt;/collision&gt;
-        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.05&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;&lt;/visual&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.05&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;0 0.3 1 1&lt;/ambient&gt;&lt;diffuse&gt;0 0.3 1 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;
       &lt;/link&gt;
     &lt;/model&gt;</code></pre></div>
   </div>
   <div class="step" id="g8-1c">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Check it and run it</span></div>
     <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>ign sdf -k first.sdf
-ign gazebo -r first.sdf</code></pre></div>
+ign gazebo first.sdf</code></pre></div>
     <div class="out"><div class="out-h">✅ You should see</div><pre>Valid.</pre></div>
-    <p>The ball drops on the ramp and rolls away.</p>
+    <p>Gazebo opens and waits. Your ramp looks very small, so go there first:</p>
+    <ol><li>In the <b>Entity Tree</b>, right-click <b>ramp</b>.</li><li>Click <b>Move To</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/sdf_moveto.png" width="1100" height="688" alt="Gazebo: Everything in your world is in this list" loading="lazy"><figcaption>Everything in your world is in this list</figcaption></figure>
+    <ol><li>Click <b>Play</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/sdf_play.png" width="900" height="716" alt="Gazebo: The ball hangs in the air until you press Play" loading="lazy"><figcaption>The ball hangs in the air until you press Play</figcaption></figure>
+    <figure class="figure-card"><img src="images/l8/sdf_roll.png" width="530" height="300" alt="Gazebo: The ball drops on the ramp and rolls away" loading="lazy"><figcaption>The ball drops on the ramp and rolls away</figcaption></figure>
   </div>
   <div class="step" id="g8-1d">
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Predict, then change</span></div>
@@ -105,11 +112,26 @@ ign gazebo -r first.sdf</code></pre></div>
   <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>Spawn it, then drive it</h3></div>
   <div class="step" id="g1-1">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Start the simulation</span></div>
-    <p>Use the VM from <a href="L07-robot-design.html#lab1">Lecture 7</a>. The first start takes a minute.</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py</code></pre></div><figure class="figure-card"><img src="images/gazebo/sim_rover.jpg" alt="Your rover in Gazebo. Scroll to zoom, drag with the left button to move, and with the middle button to rotate." loading="lazy"><figcaption>Your rover in Gazebo. Scroll to zoom, drag with the left button to move, and with the middle button to rotate.</figcaption></figure>
+    <p>Use the VM from <a href="L07-robot-design.html#lab1">Lecture 7</a>. The first start takes a minute.</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py</code></pre></div>
+    <ol><li><b>Play</b> and <b>Pause</b>.</li><li>The speed. 100% is real time.</li><li>Everything in the world. Your rover is in the list.</li></ol>
+    <figure class="figure-card"><img src="images/l8/gz_window.png" width="1100" height="688" alt="Gazebo: Your rover, with the LiDAR mount you designed" loading="lazy"><figcaption>Your rover, with the LiDAR mount you designed</figcaption></figure>
+    <p>Scroll to zoom. Drag with the left button to move, and with the middle button to rotate.</p>
+
   </div>
   <div class="step" id="g1-2">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Drive it</span></div>
-    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.2</code></pre></div><p>Press <kbd>i</kbd> forward, <kbd>j</kbd>/<kbd>l</kbd> turn, <kbd>k</kbd> stop. Then drop a box from the toolbar in front of the rover and push it. To try your own world, start it with <code>world:=first</code> after one <code>colcon build</code>.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.2</code></pre></div>
+    <ol><li>Click this terminal. It gets the keys.</li><li>Press <kbd>i</kbd> forward, <kbd>j</kbd>/<kbd>l</kbd> turn, <kbd>k</kbd> stop.</li></ol>
+    <figure class="figure-card"><img src="images/l8/gz_drive.png" width="1100" height="688" alt="Gazebo: The terminal must be active, not Gazebo" loading="lazy"><figcaption>The terminal must be active, not Gazebo</figcaption></figure>
+    <h4>Now in your own world</h4>
+    <p>Stop both terminals with <kbd>Ctrl</kbd>+<kbd>C</kbd>. <code>first.sdf</code> is a new file, so build once. <code>gz_args:=-v1</code> starts it paused.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>cd ~/rover_ws
+colcon build --symlink-install --packages-select my_robot
+source install/setup.bash
+ros2 launch my_robot sim.launch.py world:=first gz_args:=-v1</code></pre></div>
+    <ol><li>Click <b>Play</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/own_paused.png" width="800" height="636" alt="Gazebo: Your robot in the world you wrote" loading="lazy"><figcaption>Your robot in the world you wrote</figcaption></figure>
+    <figure class="figure-card"><img src="images/l8/own_hit.png" width="580" height="430" alt="Gazebo: The ball rolls into the rover. Now push it back" loading="lazy"><figcaption>The ball rolls into the rover. Now push it back</figcaption></figure>
   </div>
   <div class="step" id="g1-3">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Read what the launch file does</span></div>
@@ -119,7 +141,10 @@ ign gazebo -r first.sdf</code></pre></div>
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Check the physics</span></div>
     <p>Stop the rover, then compare the wheels with odometry.</p><div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 topic echo --once /joint_states --field position
 ros2 topic echo --once /odom --field pose.pose.position</code></pre></div><div class="table-wrap"><table><tr><th>Maths (driving straight)</th><th>Our test: odometry said 1.505 m</th></tr><tr><td>distance = wheel angle × radius</td><td><code>45.612 * 0.033 = 1.505 m</code></td></tr></table></div>
-    <p>Right-click the rover → <b>View → Collisions</b>: these simple shapes are what Gazebo can hit.</p>
+    <h4>See what Gazebo can hit</h4>
+    <ol><li>In the <b>Entity Tree</b>, right-click <b>rover</b>.</li><li>Point at <b>View</b>.</li><li>Click <b>Collisions</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/gz_collmenu.png" width="1100" height="688" alt="Gazebo: The same menu also shows the joints and the inertia" loading="lazy"><figcaption>The same menu also shows the joints and the inertia</figcaption></figure>
+    <figure class="figure-card"><img src="images/l8/gz_coll.png" width="350" height="280" alt="Gazebo: A ball around each wheel. The tip below says why" loading="lazy"><figcaption>A ball around each wheel. The tip below says why</figcaption></figure>
   </div>
   <div class="step" id="g1-5">
     <div class="step-h"><span class="step-n">5</span><span class="step-t">Two wheels steer it</span></div>
@@ -146,7 +171,9 @@ ros2 topic echo --once /odom --field pose.pose.position</code></pre></div><div c
   <div class="step" id="g2-2">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">See what the robot sees</span></div>
     <p>Stop Terminal 1 with <kbd>Ctrl</kbd>+<kbd>C</kbd> and start a world with something to look at:</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py world:=arena</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>cd ~/rover_ws/src/my_robot
-rviz2 -d rviz/sim.rviz --ros-args -p use_sim_time:=true</code></pre></div><p>Red dots are the LiDAR. The camera picture is on the left.</p>
+rviz2 -d rviz/sim.rviz --ros-args -p use_sim_time:=true</code></pre></div>
+    <ol><li>The camera picture.</li><li><b>LaserScan</b>: untick it and the dots disappear.</li><li>Red dots: the LiDAR hits a wall here.</li></ol>
+    <figure class="figure-card"><img src="images/l8/rviz_scan.png" width="1100" height="688" alt="RViz: What the rover sees in the arena" loading="lazy"><figcaption>What the rover sees in the arena</figcaption></figure>
   </div>
   <div class="step" id="g2-3">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Measure the rate</span></div>
@@ -191,7 +218,23 @@ ros2 launch my_robot sim.launch.py world:=maze</code></pre></div><figure class="
   </div>
   <div class="step" id="g3-2">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">A model from Blender</span></div>
-    <p>Type <code>blender</code> in a terminal and build any scene. Four rules make it work in Gazebo:</p><div class="table-wrap"><table><tr><th>In Blender</th><th>Why</th></tr><tr><td>1. Use metres</td><td>A door is 2 high, not 2000</td></tr><tr><td>2. Floor at z = 0</td><td>Or the robot falls in or floats</td></tr><tr><td>3. <kbd>Ctrl</kbd>+<kbd>A</kbd> → <b>Rotation &amp; Scale</b></td><td>Or the size changes in Gazebo</td></tr><tr><td>4. <b>File → Export → Collada (.dae)</b></td><td>Save it in <code>models/arena/meshes/</code></td></tr></table></div><p>Our arena was made by a short script. Change a number and export again:</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>cd ~/rover_ws/src/my_robot/models/arena
+    
+    <h4>Make a wall</h4>
+    <p>Type <code>blender</code> in a terminal. Click next to the picture to close it.</p>
+    <ol><li>Click <b>Cube</b> in the list.</li><li>Location: X <code>1</code>, Y <code>0</code>, Z <code>0.2</code>. Double-click a number to change it.</li><li>Scale: X <code>0.05</code>, Y <code>1</code>, Z <code>0.2</code>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/bl_wall.png" width="1200" height="750" alt="Blender: A wall: 0.1 m thick, 2 m long, 0.4 m high" loading="lazy"><figcaption>A wall: 0.1 m thick, 2 m long, 0.4 m high</figcaption></figure>
+    <p>The cube is 2 m wide, so a scale of 0.2 makes it 0.4 m high. Half of that is 0.2, so it stands on the floor.</p>
+    <p>Point at the big 3D view and press <kbd>Ctrl</kbd>+<kbd>A</kbd>:</p>
+    <ol><li>Click <b>Rotation &amp; Scale</b>. All scales are now 1.</li></ol>
+    <figure class="figure-card"><img src="images/l8/bl_apply.png" width="500" height="480" alt="Blender: Without this step the size changes in Gazebo" loading="lazy"><figcaption>Without this step the size changes in Gazebo</figcaption></figure>
+    <h4>Export it</h4>
+    <ol><li>Click <b>File</b>.</li><li>Click <b>Export</b>.</li><li>Click <b>Collada</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/bl_export.png" width="760" height="486" alt="Blender: Gazebo can read Collada files" loading="lazy"><figcaption>Gazebo can read Collada files</figcaption></figure>
+    <ol><li>Type <code>~/rover_ws/src/my_robot/models/arena/meshes</code> and press <kbd>Enter</kbd>.</li><li>Click <b>arena.dae</b>.</li><li>Tick <b>Selection Only</b>.</li><li>Click <b>Export COLLADA</b>.</li></ol>
+    <figure class="figure-card"><img src="images/l8/bl_save.png" width="1060" height="633" alt="Blender: The name turns red because you replace the old file. That is fine" loading="lazy"><figcaption>The name turns red because you replace the old file. That is fine</figcaption></figure>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py world:=arena</code></pre></div>
+    <figure class="figure-card"><img src="images/l8/bl_gazebo.png" width="800" height="636" alt="Gazebo: Your wall, 1 m in front of the rover" loading="lazy"><figcaption>Your wall, 1 m in front of the rover</figcaption></figure>
+    <p>Build anything you like. Four rules make it work in Gazebo:</p><div class="table-wrap"><table><tr><th>In Blender</th><th>Why</th></tr><tr><td>1. Use metres</td><td>A door is 2 high, not 2000</td></tr><tr><td>2. Floor at z = 0</td><td>Or the robot falls in or floats</td></tr><tr><td>3. <kbd>Ctrl</kbd>+<kbd>A</kbd> → <b>Rotation &amp; Scale</b></td><td>Or the size changes in Gazebo</td></tr><tr><td>4. <b>File → Export → Collada (.dae)</b></td><td>Save it in <code>models/arena/meshes/</code></td></tr></table></div><p>Our arena was made by a short script. It puts the old arena back. Change a number and run it again:</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>cd ~/rover_ws/src/my_robot/models/arena
 blender -b -P arena.py
 ros2 launch my_robot sim.launch.py world:=arena</code></pre></div><figure class="figure-card"><img src="images/gazebo/sim_arena.jpg" alt="The Blender arena: walls, barrels and a ramp." loading="lazy"><figcaption>The Blender arena: walls, barrels and a ramp.</figcaption></figure>
   </div>
@@ -207,7 +250,8 @@ ros2 launch my_robot sim.launch.py world:=arena</code></pre></div><figure class=
   </div>
   <div class="step" id="g4-2">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">Let it solve the maze</span></div>
-    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py world:=maze</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run my_robot maze_solver.py</code></pre></div><p>One lap takes 3 to 6 minutes. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in Terminal 2 to stop the rover.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py world:=maze</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run my_robot maze_solver.py</code></pre></div><figure class="figure-card"><img src="images/l8/maze_lap.png" width="575" height="470" alt="Gazebo: One real lap: the rover keeps the wall on its right, even in dead ends" loading="lazy"><figcaption>One real lap: the rover keeps the wall on its right, even in dead ends</figcaption></figure>
+    <p>One lap takes 3 to 6 minutes. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in Terminal 2 to stop the rover.</p>
   </div>
 </div>
 <h2 id="lab6"><span class="num">L6</span>Lab 6: A robot that reads signs</h2>
@@ -232,12 +276,14 @@ source install/setup.bash</code></pre></div>
   <div class="step" id="g6-3">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Now in Gazebo</span></div>
     <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=qr_maze</code></pre></div>
+    <p>The maze looks small. Point at it and scroll to zoom in.</p>
     <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts maze_solver</code></pre></div>
     <figure class="figure-card"><img src="images/intelligentbot/gazebo.png" alt="The sign on the far wall says where to go." loading="lazy"><figcaption>The sign on the far wall says where to go.</figcaption></figure>
     <div class="out"><div class="out-h">✅ You should see</div><pre>[INFO] [maze_solver]: QR says: left
 [INFO] [maze_solver]: QR says: right
 [INFO] [maze_solver]: QR says: stop
 [INFO] [maze_solver]: Maze solved!</pre></div>
+    <figure class="figure-card"><img src="images/l8/qr_run.png" width="1100" height="585" alt="Gazebo: After the second sign: the robot turns right" loading="lazy"><figcaption>After the second sign: the robot turns right</figcaption></figure>
     <div class="table-wrap"><table><tr><th>Question</th><th>Sensor</th></tr><tr><td>What does the sign say?</td><td>camera</td></tr><tr><td>Am I close enough to turn?</td><td>LiDAR</td></tr><tr><td>Have I turned 90°?</td><td>IMU</td></tr></table></div>
   </div>
   <div class="step" id="g6-4">
