@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lecture 8 — Simulate It in Gazebo</title>
-<meta name="description" content="Hands-on Lecture 8: drive your own robot in Gazebo Sim, build worlds with text and Blender, solve a maze, and run four bigger robots.">
+<meta name="description" content="Hands-on Lecture 8: drive your own robot in Gazebo Sim, build worlds with text, FreeCAD and Claude Code, solve a maze, and run four bigger robots.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
@@ -13,6 +13,20 @@
 <link rel="stylesheet" href="widgets.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="projector.css">
+<style>
+.wrap.wide{max-width:1360px !important}
+.wide .step>p,.wide .step>ol{max-width:80ch}
+.duo{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:22px; margin:10px 0 18px}
+.wide .lab{overflow:clip}
+.duo .ai{position:sticky; top:130px; max-height:calc(100vh - 145px); overflow-y:auto; align-self:start; border-left:3px solid var(--accent2); padding-left:18px}
+.duo-h{font-weight:800; margin:0 0 8px}
+.duo .figure-card{margin:12px 0 16px}
+.say pre{font-size:.8em}
+.say pre,.say code{white-space:pre-wrap; overflow-wrap:anywhere}
+@media (max-width:900px){ .duo{grid-template-columns:minmax(0,1fr)} .duo .ai{position:static; max-height:none} }
+@media (min-width:1480px) and (max-width:1899px){ .wrap.wide{max-width:calc(100vw - 350px) !important; margin-left:70px} }
+@media print{ .duo .ai{position:static; max-height:none} }
+</style>
 </head>
 <body>
 <button id="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
@@ -21,7 +35,7 @@
   <a href="index.html">Home</a><a href="prerequisites.html">Mission Zero</a><a href="syllabus.html">Syllabus</a><a href="schedule.html">Schedule</a><a href="index.html#lectures">Lectures</a><a href="projects.html">Projects</a><a href="docker.html">&#x1F433; Docker Demo</a>
 </div></nav>
 
-<div class="wrap" data-enriched="1">
+<div class="wrap wide" data-enriched="1">
 <div class="lesson-progress"><div class="lp-top"><span>Lecture 8 · your progress</span><span><b class="lp-count">0 / 0 steps</b> · <a href="#" class="lp-reset">reset</a></span></div><div class="lp-bar"><div class="lp-fill"></div></div></div>
 
 <div class="cover">
@@ -29,12 +43,12 @@
   <div class="kicker">Design &amp; simulate your own robot · Lecture 8 of 15</div>
   <h1>Simulate It in Gazebo</h1>
   <div class="subtitle">Write a world, drive the robot you designed, give it senses, and let it find its own way out of a maze.</div>
-  <div class="meta-row"><div class="chip">⏱ 3 h 40 · hands-on</div><div class="chip">🌍 Gazebo Sim · Blender</div><div class="chip">🐧 VMware · ROS 2 Humble</div></div>
+  <div class="meta-row"><div class="chip">⏱ 3 h 55 · hands-on</div><div class="chip">🌍 Gazebo Sim · FreeCAD · ✨ Claude Code</div><div class="chip">🐧 VMware · ROS 2 Humble</div></div>
   <div class="skill-path" aria-label="Course path"><a class="done" href="01-installation-vmware-ros2-limo-intro.html">L1 · Install</a><a class="done" href="L02-first-node.html">L2 · Nodes</a><a class="done" href="L03-topics.html">L3 · Topics</a><a class="done" href="L04-services.html">L4 · Services &amp; Actions</a><a class="done" href="L05-custom-interfaces.html">L5 · Interfaces &amp; Params</a><a class="done" href="L06-launch-project.html">L6 · Launch + Project</a><a class="done" href="L07-robot-design.html">L7 · Design</a><a class="now" href="L08-gazebo-sim.html">L8 · Gazebo</a><a class="" href="L09-drive-limo.html">L9 · Drive</a><a class="" href="L10-limo-urdf-tf-rviz.html">L10 · URDF/TF</a><a class="" href="L11-limo-lidar-imu.html">L11 · LiDAR/IMU</a><a class="" href="L12-limo-camera-vision.html">L12 · Vision</a><a class="" href="L13-limo-slam-localization.html">L13 · SLAM</a><a class="" href="L14-limo-nav2.html">L14 · Nav2</a><a class="" href="L15-real-limo-mission.html">L15 · Real LIMO</a><a href="projects.html">+ Projects</a></div>
 </div>
 
 <div class="grid2">
-  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Write a world in <strong>SDF</strong>, and explain how it differs from URDF.</li><li>Spawn and drive <strong>your own robot</strong> in Gazebo.</li><li>Read its <strong>LiDAR and camera</strong> in ROS 2, and add an <strong>IMU</strong> yourself.</li><li>Build worlds in <strong>text and Blender</strong>, and <strong>solve a maze</strong>.</li></ul></div>
+  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Write a world in <strong>SDF</strong>, and explain how it differs from URDF.</li><li>Spawn and drive <strong>your own robot</strong> in Gazebo.</li><li>Read its <strong>LiDAR and camera</strong> in ROS 2, and add an <strong>IMU</strong> yourself.</li><li>Build worlds in <strong>text, FreeCAD and Claude Code</strong>, and <strong>solve a maze</strong>.</li></ul></div>
   <div class="card toc"><h3>🗺️ Today's route</h3><a href="#idea"><span>8.1</span>A safe place to crash</a><a href="#lab1"><span>Lab 1</span>Build a world in SDF</a><a href="#lab2"><span>Lab 2</span>Put your robot in Gazebo</a><a href="#lab3"><span>Lab 3</span>Give it senses</a><a href="#lab4"><span>Lab 4</span>Build your own worlds</a><a href="#lab5"><span>Lab 5</span>Solve the maze</a><a href="#lab6"><span>Lab 6</span>A robot that reads signs</a><a href="#challenge"><span>8.2</span>Team challenge</a><a href="#fix"><span>8.3</span>When things go wrong</a><a href="#gallery"><span>8.4</span>Optional: four bigger robots</a></div>
 </div>
 
@@ -51,7 +65,7 @@ B -->|same topics| N
 </div>
 <h2 id="lab1"><span class="num">L1</span>Lab 1: Build a world in SDF</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 1 · 25 min</span><h3>URDF describes your robot. SDF describes everything around it</h3></div>
+  <div class="lab-h"><span class="badge">LAB 1 · 30 min</span><h3>URDF describes your robot. SDF describes everything around it</h3></div>
   <div class="step" id="g8-1a">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Know the difference</span></div>
     <div class="table-wrap"><table><tr><th></th><th>URDF</th><th>SDF</th></tr><tr><td>Describes</td><td>one robot</td><td>a whole world</td></tr><tr><td>Read by</td><td>RViz and Gazebo</td><td>Gazebo</td></tr><tr><td>Position</td><td><code>&lt;origin xyz rpy&gt;</code></td><td><code>&lt;pose&gt;</code> x y z, then roll pitch yaw</td></tr><tr><td>Sizes</td><td>attributes: <code>&lt;box size="1 1 1"/&gt;</code></td><td>tags: <code>&lt;size&gt;1 1 1&lt;/size&gt;</code></td></tr></table></div>
@@ -106,6 +120,19 @@ ign gazebo first.sdf</code></pre></div>
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Predict, then change</span></div>
     <div class="table-wrap"><table><tr><th>Change</th><th>What happens?</th></tr><tr><td>Ramp pitch <code>-0.3</code> → <code>-0.1</code></td><td>The ball rolls more slowly</td></tr><tr><td>Add <code>&lt;static&gt;true&lt;/static&gt;</code> to the ball</td><td>It hangs in the air</td></tr><tr><td>Delete the ball's <code>&lt;collision&gt;</code></td><td>It falls through the floor</td></tr></table></div>
   </div>
+  <div class="step" id="g8-1e">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Let Claude add a gate</span></div>
+    <p>Claude Code runs on Windows, as in <a href="L07-robot-design.html#d7-1e">Lecture 7</a>. Give it your file through the shared folder:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cp first.sdf /mnt/hgfs/robot/</code></pre></div>
+    <div class="cmd say"><div class="cmd-h">✨ Say to Claude</div><pre><code>Read first.sdf. Add a red gate that my robot can drive through: two posts 0.3 m high, 0.6 m apart, with a beam on top. Put it at x = 0, y = 0.8.
+It must not fall over. Save it as gate.sdf.</code></pre></div>
+    <p>Check its work the same way as your own:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cp /mnt/hgfs/robot/gate.sdf .
+ign sdf -k gate.sdf
+ign gazebo gate.sdf</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>Valid.</pre></div>
+    <figure class="figure-card"><img src="images/l8/claude_gate.png" width="984" height="772" alt="Gazebo: The gate beside your ramp. The rover joins in Lab 2" loading="lazy"><figcaption>The gate beside your ramp. The rover joins in Lab 2</figcaption></figure>
+  </div>
 </div>
 <h2 id="lab2"><span class="num">L2</span>Lab 2: Put your robot in Gazebo</h2>
 <div class="lab">
@@ -136,6 +163,9 @@ ros2 launch my_robot sim.launch.py world:=first gz_args:=-v1</code></pre></div>
   <div class="step" id="g1-3">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Read what the launch file does</span></div>
     <div class="table-wrap"><table><tr><th></th><th>Part</th><th>Job</th></tr><tr><td>1</td><td><code>gz_sim.launch.py</code></td><td>Starts Gazebo with a world</td></tr><tr><td>2</td><td><code>robot_state_publisher</code></td><td>Publishes your URDF on <code>/robot_description</code></td></tr><tr><td>3</td><td><code>create</code></td><td>Reads that topic and spawns the robot</td></tr><tr><td>4</td><td><code>parameter_bridge</code></td><td>Connects ROS 2 topics to Gazebo topics</td></tr></table></div>
+    <p>Want to know more? Copy your package, then ask:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cp -r ~/rover_ws/src/my_robot /mnt/hgfs/robot/</code></pre></div>
+    <div class="cmd say"><div class="cmd-h">✨ Say to Claude</div><pre><code>Read my_robot/launch/sim.launch.py. Explain each part in one sentence. Don't change anything.</code></pre></div>
   </div>
   <div class="step" id="g1-4">
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Check the physics</span></div>
@@ -199,12 +229,14 @@ rviz2 -d rviz/sim.rviz --ros-args -p use_sim_time:=true</code></pre></div>
     <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 topic echo --once /imu --field angular_velocity.z</code></pre></div>
     <div class="out"><div class="out-h">✅ You should see</div><pre>0.4999997761753866</pre></div>
     <p>You asked for 0.5 rad/s, and the IMU feels 0.5. No data? One of the three is missing. Stop Terminals 1 and 2 with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+    <p>Still no data? Copy the package again, as in Lab 2, and ask:</p>
+    <div class="cmd say"><div class="cmd-h">✨ Say to Claude</div><pre><code>My IMU gives no data on /imu. Check the sensor, the world plugin and the bridge in my_robot. Tell me which one is wrong and why. Don't fix it: I will.</code></pre></div>
   </div>
 </div>
 <div class="box note"><div class="box-title">☕ Break: 10 minutes</div></div>
 <h2 id="lab4"><span class="num">L4</span>Lab 4: Build your own worlds</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 4 · 30 min</span><h3>One with text, one with Blender</h3></div>
+  <div class="lab-h"><span class="badge">LAB 4 · 40 min</span><h3>One with text, one with FreeCAD, one with Claude</h3></div>
   <div class="step" id="g3-1">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">A maze from text</span></div>
     <p>In the book you draw a maze by hand. Here you type it: <code>#</code> is a wall, <code>S</code> is the start. Change the walls, then:</p><div class="cmd file"><div class="cmd-h">📄 my_robot/worlds/make_maze.py (part)</div><pre><code>MAZE = """
@@ -217,26 +249,57 @@ python3 make_maze.py &gt; maze.sdf
 ros2 launch my_robot sim.launch.py world:=maze</code></pre></div><figure class="figure-card"><img src="images/gazebo/sim_maze.jpg" alt="The text above, as a Gazebo world." loading="lazy"><figcaption>The text above, as a Gazebo world.</figcaption></figure>
   </div>
   <div class="step" id="g3-2">
-    <div class="step-h"><span class="step-n">2</span><span class="step-t">A model from Blender</span></div>
-    
-    <h4>Make a wall</h4>
-    <p>Type <code>blender</code> in a terminal. Click next to the picture to close it.</p>
-    <ol><li>Click <b>Cube</b> in the list.</li><li>Location: X <code>1</code>, Y <code>0</code>, Z <code>0.2</code>. Double-click a number to change it.</li><li>Scale: X <code>0.05</code>, Y <code>1</code>, Z <code>0.2</code>.</li></ol>
-    <figure class="figure-card"><img src="images/l8/bl_wall.png" width="1200" height="750" alt="Blender: A wall: 0.1 m thick, 2 m long, 0.4 m high" loading="lazy"><figcaption>A wall: 0.1 m thick, 2 m long, 0.4 m high</figcaption></figure>
-    <p>The cube is 2 m wide, so a scale of 0.2 makes it 0.4 m high. Half of that is 0.2, so it stands on the floor.</p>
-    <p>Point at the big 3D view and press <kbd>Ctrl</kbd>+<kbd>A</kbd>:</p>
-    <ol><li>Click <b>Rotation &amp; Scale</b>. All scales are now 1.</li></ol>
-    <figure class="figure-card"><img src="images/l8/bl_apply.png" width="500" height="480" alt="Blender: Without this step the size changes in Gazebo" loading="lazy"><figcaption>Without this step the size changes in Gazebo</figcaption></figure>
-    <h4>Export it</h4>
-    <ol><li>Click <b>File</b>.</li><li>Click <b>Export</b>.</li><li>Click <b>Collada</b>.</li></ol>
-    <figure class="figure-card"><img src="images/l8/bl_export.png" width="760" height="486" alt="Blender: Gazebo can read Collada files" loading="lazy"><figcaption>Gazebo can read Collada files</figcaption></figure>
-    <ol><li>Type <code>~/rover_ws/src/my_robot/models/arena/meshes</code> and press <kbd>Enter</kbd>.</li><li>Click <b>arena.dae</b>.</li><li>Tick <b>Selection Only</b>.</li><li>Click <b>Export COLLADA</b>.</li></ol>
-    <figure class="figure-card"><img src="images/l8/bl_save.png" width="1060" height="633" alt="Blender: The name turns red because you replace the old file. That is fine" loading="lazy"><figcaption>The name turns red because you replace the old file. That is fine</figcaption></figure>
-    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py world:=arena</code></pre></div>
-    <figure class="figure-card"><img src="images/l8/bl_gazebo.png" width="800" height="636" alt="Gazebo: Your wall, 1 m in front of the rover" loading="lazy"><figcaption>Your wall, 1 m in front of the rover</figcaption></figure>
-    <p>Build anything you like. Four rules make it work in Gazebo:</p><div class="table-wrap"><table><tr><th>In Blender</th><th>Why</th></tr><tr><td>1. Use metres</td><td>A door is 2 high, not 2000</td></tr><tr><td>2. Floor at z = 0</td><td>Or the robot falls in or floats</td></tr><tr><td>3. <kbd>Ctrl</kbd>+<kbd>A</kbd> → <b>Rotation &amp; Scale</b></td><td>Or the size changes in Gazebo</td></tr><tr><td>4. <b>File → Export → Collada (.dae)</b></td><td>Save it in <code>models/arena/meshes/</code></td></tr></table></div><p>Our arena was made by a short script. It puts the old arena back. Change a number and run it again:</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>cd ~/rover_ws/src/my_robot/models/arena
-blender -b -P arena.py
-ros2 launch my_robot sim.launch.py world:=arena</code></pre></div><figure class="figure-card"><img src="images/gazebo/sim_arena.jpg" alt="The Blender arena: walls, barrels and a ramp." loading="lazy"><figcaption>The Blender arena: walls, barrels and a ramp.</figcaption></figure>
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Draw a wall in FreeCAD</span></div>
+    <div class="duo"><div class="hand"><div class="duo-h">🖱️ By hand in FreeCAD</div>
+    <p>Start FreeCAD on Windows. Click <b>New</b> and choose the <b>Part</b> workbench.</p>
+    <ol><li>Click <b>Cube</b>.</li><li>Click it in the tree. Length: <b>100</b>.</li><li>Width: <b>2000</b>.</li><li>Height: <b>400</b>.</li></ol>
+    <figure class="figure-card"><img src="images/freecad/wall.png" width="1200" height="850" alt="FreeCAD 26.3: A wall: 0.1 m thick, 2 m long, 0.4 m high" loading="lazy"><figcaption>A wall: 0.1 m thick, 2 m long, 0.4 m high</figcaption></figure>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>E</kbd>, choose <b>STL Mesh</b> and save <code>C:\robot\wall.stl</code>.</p>
+    </div><div class="ai"><div class="duo-h">✨ With Claude Code</div>
+    <div class="cmd say"><div class="cmd-h">✨ Say to Claude</div><pre><code>Use the FreeCAD tools. Make a new document called wall_claude with a wall of 100 x 2000 x 400 mm, one corner on the origin. Tell me the volume in cm3. Export it as C:/robot/wall_claude.stl.</code></pre></div>
+    <div class="out"><div class="out-h">✅ The answer must say</div><pre>80000</pre></div>
+    <figure class="figure-card"><img src="images/claude/wall.png" width="1000" height="640" alt="Made by Claude in FreeCAD: The same wall" loading="lazy"><figcaption>The same wall</figcaption></figure>
+    </div></div>
+  </div>
+  <div class="step" id="g3-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Put the wall in Gazebo</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>cp /mnt/hgfs/robot/wall.stl ~/rover_ws/src/my_robot/models/
+cd ~/rover_ws/src/my_robot/worlds
+cp empty.sdf my_world.sdf</code></pre></div>
+    <p>Open <code>my_world.sdf</code> and paste this above <code>&lt;/world&gt;</code>:</p>
+    <div class="cmd file"><div class="cmd-h">📄 my_world.sdf (add)</div><pre><code>    &lt;model name="wall"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;pose&gt;1 -1 0 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;mesh&gt;&lt;uri&gt;model://wall.stl&lt;/uri&gt;&lt;scale&gt;0.001 0.001 0.001&lt;/scale&gt;&lt;/mesh&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;mesh&gt;&lt;uri&gt;model://wall.stl&lt;/uri&gt;&lt;scale&gt;0.001 0.001 0.001&lt;/scale&gt;&lt;/mesh&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;0.8 0.5 0.2 1&lt;/ambient&gt;&lt;diffuse&gt;0.8 0.5 0.2 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;</code></pre></div>
+    <p>FreeCAD writes millimetres and Gazebo reads metres. That is why the scale is <b>0.001</b>.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>cd ~/rover_ws
+colcon build --symlink-install --packages-select my_robot
+ros2 launch my_robot sim.launch.py world:=my_world</code></pre></div>
+    <figure class="figure-card"><img src="images/l8/fc_wall.png" width="984" height="772" alt="Gazebo: Your wall, 1 m in front of the rover" loading="lazy"><figcaption>Your wall, 1 m in front of the rover</figcaption></figure>
+  </div>
+  <div class="step" id="g3-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Let Claude build a whole arena</span></div>
+    <p>One wall took you a few minutes. Now describe a whole room:</p>
+    <div class="cmd say"><div class="cmd-h">✨ Say to Claude</div><pre><code>Use the FreeCAD tools. Build an arena for my robot, in mm, centred on the origin, floor at z = 0:
+- four walls around 4000 x 4000, 100 thick, 400 high
+- three barrels, 240 wide and 400 high, at (0, 1200), (-1100, 600) and (-600, -1200)
+- a ramp of 800 x 600 at (1200, 0), 8 degrees steep, low end towards the origin and in the floor
+Leave the middle free: the robot starts there.
+Export everything as one file, C:/robot/arena.stl.</code></pre></div>
+    <figure class="figure-card"><img src="images/claude/arena.png" width="1000" height="640" alt="Made by Claude in FreeCAD: Check it before you use it: is the middle free?" loading="lazy"><figcaption>Check it before you use it: is the middle free?</figcaption></figure>
+    <p>Your own world file works for this too. Only the name and the place change:</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>cp /mnt/hgfs/robot/arena.stl ~/rover_ws/src/my_robot/models/
+cd ~/rover_ws/src/my_robot/worlds
+sed 's/wall/arena/g; s/1 -1 0 0 0 0/0 0 0 0 0 0/' my_world.sdf &gt; my_arena.sdf
+cd ~/rover_ws
+colcon build --symlink-install --packages-select my_robot
+ros2 launch my_robot sim.launch.py world:=my_arena</code></pre></div>
+    <figure class="figure-card"><img src="images/l8/fc_arena.png" width="984" height="772" alt="Gazebo: Drive up the ramp and around the barrels" loading="lazy"><figcaption>Drive up the ramp and around the barrels</figcaption></figure>
   </div>
 </div>
 <h2 id="lab5"><span class="num">L5</span>Lab 5: Solve the maze</h2>
@@ -301,8 +364,8 @@ X --> C["wheel_controller<br/>ros2_control"] --> G["🌍 Gazebo<br/>or real moto
 </div>
 <h2 id="challenge"><span class="num">8.2</span>Workshop challenge: the rescue</h2>
 <p>Work in pairs for 40 minutes. Then show it live: 2 minutes per team.</p>
-<div class="levels"><div class="lv bronze"><b>🥉 Bronze</b><span>Design a new maze in text and let your rover solve it.</span></div><div class="lv silver"><b>🥈 Silver</b><span>Make the rover follow the <b>left</b> wall instead. Which way is faster?</span></div><div class="lv gold"><b>🥇 Gold</b><span>Add your own Blender model to the maze, and the part you designed in Lecture 7 to the rover.</span></div></div>
-<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Lecture 8 check: 6 questions</b></div><div class="kc-q" data-a="1"><p>The robot is in Gazebo, but <code>ros2 topic list</code> has no <code>/scan</code>. Where do you look first?</p><div class="kc-opts"><button>The STL files</button><button><code>config/bridge.yaml</code></button><button>Blender</button><button>The 3D printer</button></div><div class="kc-why">Gazebo topics reach ROS 2 only through the bridge.</div></div><div class="kc-q" data-a="1"><p>What does <code>use_sim_time</code> do?</p><div class="kc-opts"><button>Makes Gazebo faster</button><button>Makes ROS 2 nodes use Gazebo's clock</button><button>Records a video</button><button>Slows the robot down</button></div><div class="kc-why">If clocks differ, RViz throws sensor data away.</div></div><div class="kc-q" data-a="2"><p>Which file can hold a whole world, with lights and several models?</p><div class="kc-opts"><button>URDF</button><button>STL</button><button>SDF</button><button>YAML</button></div><div class="kc-why">URDF describes one robot. SDF describes a world.</div></div><div class="kc-q" data-a="0"><p>Your Blender model is the wrong size in Gazebo. What did you forget?</p><div class="kc-opts"><button>To apply rotation and scale</button><button>To slice it</button><button>A wheel joint</button><button>To source ROS 2</button></div><div class="kc-why">Press Ctrl+A, then Rotation & Scale, before you export.</div></div><div class="kc-q" data-a="1"><p>Left wheel −5, right wheel +5. The rover…</p><div class="kc-opts"><button>drives backwards</button><button>turns left on the spot</button><button>turns right on the spot</button></div><div class="kc-why">The right side goes forward, so it turns left.</div></div><div class="kc-q" data-a="1"><p>Why does the IMU decide when a turn is over, not a timer?</p><div class="kc-opts"><button>It is faster</button><button>Wheels slip, and a timer can't know</button><button>Timers are not allowed</button></div><div class="kc-why">Measure, don't guess.</div></div></div>
+<div class="levels"><div class="lv bronze"><b>🥉 Bronze</b><span>Design a new maze in text and let your rover solve it.</span></div><div class="lv silver"><b>🥈 Silver</b><span>Make the rover follow the <b>left</b> wall instead. Which way is faster?</span></div><div class="lv gold"><b>🥇 Gold</b><span>Add your own FreeCAD model to the maze, and the part you designed in Lecture 7 to the rover.</span></div></div>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Lecture 8 check: 6 questions</b></div><div class="kc-q" data-a="1"><p>The robot is in Gazebo, but <code>ros2 topic list</code> has no <code>/scan</code>. Where do you look first?</p><div class="kc-opts"><button>The STL files</button><button><code>config/bridge.yaml</code></button><button>FreeCAD</button><button>The 3D printer</button></div><div class="kc-why">Gazebo topics reach ROS 2 only through the bridge.</div></div><div class="kc-q" data-a="1"><p>What does <code>use_sim_time</code> do?</p><div class="kc-opts"><button>Makes Gazebo faster</button><button>Makes ROS 2 nodes use Gazebo's clock</button><button>Records a video</button><button>Slows the robot down</button></div><div class="kc-why">If clocks differ, RViz throws sensor data away.</div></div><div class="kc-q" data-a="2"><p>Which file can hold a whole world, with lights and several models?</p><div class="kc-opts"><button>URDF</button><button>STL</button><button>SDF</button><button>YAML</button></div><div class="kc-why">URDF describes one robot. SDF describes a world.</div></div><div class="kc-q" data-a="0"><p>Your FreeCAD model is 1000 times too big in Gazebo. What did you forget?</p><div class="kc-opts"><button>The scale 0.001</button><button>To slice it</button><button>A wheel joint</button><button>To source ROS 2</button></div><div class="kc-why">FreeCAD writes millimetres. Gazebo reads metres.</div></div><div class="kc-q" data-a="1"><p>Left wheel −5, right wheel +5. The rover…</p><div class="kc-opts"><button>drives backwards</button><button>turns left on the spot</button><button>turns right on the spot</button></div><div class="kc-why">The right side goes forward, so it turns left.</div></div><div class="kc-q" data-a="1"><p>Why does the IMU decide when a turn is over, not a timer?</p><div class="kc-opts"><button>It is faster</button><button>Wheels slip, and a timer can't know</button><button>Timers are not allowed</button></div><div class="kc-why">Measure, don't guess.</div></div></div>
 <h2 id="fix"><span class="num">8.3</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Old robot still there, or two robots</td><td>Gazebo is still running in the background</td><td><code>pkill -f "ign gazebo"</code>, then launch again</td></tr><tr><td>Gazebo is very slow</td><td>The VM has no real graphics card</td><td>Close RViz, or add <code>gz_args:="-r -s"</code> to run without the window</td></tr><tr><td>Gazebo is black or closes at once</td><td>The VM graphics driver</td><td><code>export LIBGL_ALWAYS_SOFTWARE=1</code>, then launch again</td></tr><tr><td>The robot drives on after you quit</td><td>It keeps the last command</td><td>Press <kbd>k</kbd> in the keyboard terminal before you quit</td></tr><tr><td>New maze, but the old one appears</td><td>You saved it in the wrong folder</td><td>Run <code>make_maze.py</code> inside <code>worlds/</code></td></tr><tr><td>The topic <code>/imu</code> is missing</td><td>One of its three parts is missing</td><td>Check the sensor, the world plugin and the bridge</td></tr><tr><td>Red text from MoveIt about octomap</td><td>No 3D camera on the arm</td><td>Ignore it</td></tr></table></div><h2 id="gallery"><span class="num">8.4</span>Optional: meet four bigger robots</h2>
 <div class="lab">
   <div class="lab-h"><span class="badge">OPTIONAL · 35 min</span><h3>Run one at a time: stop the last one first</h3></div>
@@ -315,7 +378,7 @@ source install/setup.bash</code></pre></div>
   </div>
   <div class="step" id="g5-1">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Two that drive like your rover</span></div>
-    <div class="grid2"><div class="card"><h3>☕ Krytn</h3><figure class="figure-card"><img src="images/gazebo/robot_krytn.jpg" alt="A café waiter in a Blender café." loading="lazy"><figcaption>A café waiter in a Blender café.</figcaption></figure></div><div class="card"><h3>🦂 Scorpion</h3><figure class="figure-card"><img src="images/gazebo/robot_scorpion.jpg" alt="Designed in FreeCAD. The tail has three joints." loading="lazy"><figcaption>Designed in FreeCAD. The tail has three joints.</figcaption></figure></div></div><div class="cmd"><div class="cmd-h">💻 Terminal 1: Krytn</div><pre><code>ros2 launch robot_gallery gallery.launch.py robot:=krytn</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal 1: Scorpion</div><pre><code>ros2 launch robot_gallery gallery.launch.py robot:=scorpion</code></pre></div><p>Drive both with the keyboard, then move the tail:</p><div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>ros2 topic pub --once /tail1 std_msgs/msg/Float64 '{data: 0.8}'</code></pre></div>
+    <div class="grid2"><div class="card"><h3>☕ Krytn</h3><figure class="figure-card"><img src="images/gazebo/robot_krytn.jpg" alt="A café waiter in its café." loading="lazy"><figcaption>A café waiter in its café.</figcaption></figure></div><div class="card"><h3>🦂 Scorpion</h3><figure class="figure-card"><img src="images/gazebo/robot_scorpion.jpg" alt="Designed in FreeCAD. The tail has three joints." loading="lazy"><figcaption>Designed in FreeCAD. The tail has three joints.</figcaption></figure></div></div><div class="cmd"><div class="cmd-h">💻 Terminal 1: Krytn</div><pre><code>ros2 launch robot_gallery gallery.launch.py robot:=krytn</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal 1: Scorpion</div><pre><code>ros2 launch robot_gallery gallery.launch.py robot:=scorpion</code></pre></div><p>Drive both with the keyboard, then move the tail:</p><div class="cmd"><div class="cmd-h">💻 Terminal</div><pre><code>ros2 topic pub --once /tail1 std_msgs/msg/Float64 '{data: 0.8}'</code></pre></div>
   </div>
   <div class="step" id="g5-2">
     <div class="step-h"><span class="step-n">2</span><span class="step-t">One that steers like a car</span></div>

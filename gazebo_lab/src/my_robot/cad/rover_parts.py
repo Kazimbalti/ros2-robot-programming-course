@@ -2,7 +2,7 @@
 
 In FreeCAD:    Macro > Macros... > open this file > Execute
 In a terminal: freecadcmd rover_parts.py
-Writes STL (print and simulate) and STEP (open in Fusion 360) to ../meshes
+Writes STL (print and simulate) and STEP (open in FreeCAD) to ../meshes
 """
 import os
 import FreeCAD as App
