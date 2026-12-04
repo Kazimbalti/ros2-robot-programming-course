@@ -29,13 +29,13 @@
   <div class="kicker">Design &amp; simulate your own robot · Lecture 8 of 15</div>
   <h1>Simulate It in Gazebo</h1>
   <div class="subtitle">Write a world, drive the robot you designed, give it senses, and let it find its own way out of a maze.</div>
-  <div class="meta-row"><div class="chip">⏱ 3 h · hands-on</div><div class="chip">🌍 Gazebo Sim · Blender</div><div class="chip">🐧 VMware · ROS 2 Humble</div></div>
+  <div class="meta-row"><div class="chip">⏱ 3 h 40 · hands-on</div><div class="chip">🌍 Gazebo Sim · Blender</div><div class="chip">🐧 VMware · ROS 2 Humble</div></div>
   <div class="skill-path" aria-label="Course path"><a class="done" href="01-installation-vmware-ros2-limo-intro.html">L1 · Install</a><a class="done" href="L02-first-node.html">L2 · Nodes</a><a class="done" href="L03-topics.html">L3 · Topics</a><a class="done" href="L04-services.html">L4 · Services &amp; Actions</a><a class="done" href="L05-custom-interfaces.html">L5 · Interfaces &amp; Params</a><a class="done" href="L06-launch-project.html">L6 · Launch + Project</a><a class="done" href="L07-robot-design.html">L7 · Design</a><a class="now" href="L08-gazebo-sim.html">L8 · Gazebo</a><a class="" href="L09-drive-limo.html">L9 · Drive</a><a class="" href="L10-limo-urdf-tf-rviz.html">L10 · URDF/TF</a><a class="" href="L11-limo-lidar-imu.html">L11 · LiDAR/IMU</a><a class="" href="L12-limo-camera-vision.html">L12 · Vision</a><a class="" href="L13-limo-slam-localization.html">L13 · SLAM</a><a class="" href="L14-limo-nav2.html">L14 · Nav2</a><a class="" href="L15-real-limo-mission.html">L15 · Real LIMO</a><a href="projects.html">+ Projects</a></div>
 </div>
 
 <div class="grid2">
-  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Write a world in <strong>SDF</strong>, and explain how it differs from URDF.</li><li>Spawn and drive <strong>your own robot</strong> in Gazebo.</li><li>Read its <strong>LiDAR and camera</strong> in ROS 2.</li><li>Build worlds in <strong>text and Blender</strong>, and <strong>solve a maze</strong>.</li></ul></div>
-  <div class="card toc"><h3>🗺️ Today's route</h3><a href="#idea"><span>8.1</span>A safe place to crash</a><a href="#lab1"><span>Lab 1</span>Build a world in SDF</a><a href="#lab2"><span>Lab 2</span>Put your robot in Gazebo</a><a href="#lab3"><span>Lab 3</span>Give it senses</a><a href="#lab4"><span>Lab 4</span>Build your own worlds</a><a href="#lab5"><span>Lab 5</span>Solve the maze</a><a href="#challenge"><span>8.2</span>Team challenge</a><a href="#fix"><span>8.3</span>When things go wrong</a><a href="#gallery"><span>8.4</span>Optional: four bigger robots</a></div>
+  <div class="card"><h3>🎯 By the end of today you can…</h3><ul class="outcomes"><li>Write a world in <strong>SDF</strong>, and explain how it differs from URDF.</li><li>Spawn and drive <strong>your own robot</strong> in Gazebo.</li><li>Read its <strong>LiDAR and camera</strong> in ROS 2, and add an <strong>IMU</strong> yourself.</li><li>Build worlds in <strong>text and Blender</strong>, and <strong>solve a maze</strong>.</li></ul></div>
+  <div class="card toc"><h3>🗺️ Today's route</h3><a href="#idea"><span>8.1</span>A safe place to crash</a><a href="#lab1"><span>Lab 1</span>Build a world in SDF</a><a href="#lab2"><span>Lab 2</span>Put your robot in Gazebo</a><a href="#lab3"><span>Lab 3</span>Give it senses</a><a href="#lab4"><span>Lab 4</span>Build your own worlds</a><a href="#lab5"><span>Lab 5</span>Solve the maze</a><a href="#lab6"><span>Lab 6</span>A robot that reads signs</a><a href="#challenge"><span>8.2</span>Team challenge</a><a href="#fix"><span>8.3</span>When things go wrong</a><a href="#gallery"><span>8.4</span>Optional: four bigger robots</a></div>
 </div>
 
 
@@ -102,7 +102,7 @@ ign gazebo -r first.sdf</code></pre></div>
 </div>
 <h2 id="lab2"><span class="num">L2</span>Lab 2: Put your robot in Gazebo</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 2 · 25 min</span><h3>Spawn it, then drive it</h3></div>
+  <div class="lab-h"><span class="badge">LAB 2 · 30 min</span><h3>Spawn it, then drive it</h3></div>
   <div class="step" id="g1-1">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Start the simulation</span></div>
     <p>Use the VM from <a href="L07-robot-design.html#lab1">Lecture 7</a>. The first start takes a minute.</p><div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py</code></pre></div><figure class="figure-card"><img src="images/gazebo/sim_rover.jpg" alt="Your rover in Gazebo. Scroll to zoom, drag with the left button to move, and with the middle button to rotate." loading="lazy"><figcaption>Your rover in Gazebo. Scroll to zoom, drag with the left button to move, and with the middle button to rotate.</figcaption></figure>
@@ -119,12 +119,19 @@ ign gazebo -r first.sdf</code></pre></div>
     <div class="step-h"><span class="step-n">4</span><span class="step-t">Check the physics</span></div>
     <p>Stop the rover, then compare the wheels with odometry.</p><div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 topic echo --once /joint_states --field position
 ros2 topic echo --once /odom --field pose.pose.position</code></pre></div><div class="table-wrap"><table><tr><th>Maths (driving straight)</th><th>Our test: odometry said 1.505 m</th></tr><tr><td>distance = wheel angle × radius</td><td><code>45.612 * 0.033 = 1.505 m</code></td></tr></table></div>
+    <p>Right-click the rover → <b>View → Collisions</b>: these simple shapes are what Gazebo can hit.</p>
+  </div>
+  <div class="step" id="g1-5">
+    <div class="step-h"><span class="step-n">5</span><span class="step-t">Two wheels steer it</span></div>
+    <div data-amr="diff" data-robot="rover"></div>
+    <div class="table-wrap"><table><tr><th>Maths</th><th>In <code>rover.gazebo.xacro</code></th></tr><tr><td>r: wheel radius</td><td><code>&lt;wheel_radius&gt;</code> 0.033</td></tr><tr><td>b: distance between the wheels</td><td><code>&lt;wheel_separation&gt;</code> 0.138</td></tr></table></div>
+    <p>Wrong numbers here mean wrong odometry. Bigger wheels? Change the radius.</p>
   </div>
 </div>
 <div class="box tip"><div class="box-title">💡 Why is the wheel's collision shape a sphere?</div><p>We spun the rover on the spot and compared odometry with the true angle. With a 20 mm wide cylinder it was <strong>more than 100° wrong</strong>. With a sphere it was <strong>under 1° wrong</strong>, because a sphere touches the floor at exactly one point.</p></div>
 <h2 id="lab3"><span class="num">L3</span>Lab 3: Give it senses</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 3 · 25 min</span><h3>A LiDAR and a camera, in a few lines of Xacro</h3></div>
+  <div class="lab-h"><span class="badge">LAB 3 · 35 min</span><h3>A LiDAR and a camera, in a few lines of Xacro</h3></div>
   <div class="step" id="g2-1">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Read the LiDAR</span></div>
     <div class="cmd file"><div class="cmd-h">📄 my_robot/urdf/rover.gazebo.xacro (shortened)</div><pre><code>&lt;gazebo reference="lidar_link"&gt;
@@ -144,6 +151,27 @@ rviz2 -d rviz/sim.rviz --ros-args -p use_sim_time:=true</code></pre></div><p>Red
   <div class="step" id="g2-3">
     <div class="step-h"><span class="step-n">3</span><span class="step-t">Measure the rate</span></div>
     <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 topic hz /scan</code></pre></div><div class="out"><div class="out-h">✅ You should see</div><pre>average rate: 9.1</pre></div><p>It should be 10. It is a little lower because the simulation runs slower than real time. The number in the bottom corner of Gazebo tells you how much.</p>
+  </div>
+  <div class="step" id="g2-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Add a sensor yourself</span></div>
+    <p>An <b>IMU</b> feels turning. Every sensor needs three things. Stop the simulation, then add them:</p>
+    <div class="cmd file"><div class="cmd-h">📄 1. The sensor: rover.gazebo.xacro, above &lt;/robot&gt;</div><pre><code>  &lt;gazebo reference="base_link"&gt;
+    &lt;sensor name="imu" type="imu"&gt;
+      &lt;topic&gt;imu&lt;/topic&gt;
+      &lt;update_rate&gt;50&lt;/update_rate&gt;
+      &lt;always_on&gt;true&lt;/always_on&gt;
+    &lt;/sensor&gt;
+  &lt;/gazebo&gt;</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 2. The physics for it: worlds/empty.sdf, above &lt;light</div><pre><code>    &lt;plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/&gt;</code></pre></div>
+    <div class="cmd file"><div class="cmd-h">📄 3. The bridge to ROS 2: end of config/bridge.yaml</div><pre><code>- topic_name: /imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: ignition.msgs.IMU
+  direction: GZ_TO_ROS</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist '{angular: {z: 0.5}}'</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 topic echo --once /imu --field angular_velocity.z</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>0.4999997761753866</pre></div>
+    <p>You asked for 0.5 rad/s, and the IMU feels 0.5. No data? One of the three is missing. Stop Terminals 1 and 2 with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
   </div>
 </div>
 <div class="box note"><div class="box-title">☕ Break: 10 minutes</div></div>
@@ -170,9 +198,11 @@ ros2 launch my_robot sim.launch.py world:=arena</code></pre></div><figure class=
 </div>
 <h2 id="lab5"><span class="num">L5</span>Lab 5: Solve the maze</h2>
 <div class="lab">
-  <div class="lab-h"><span class="badge">LAB 5 · 25 min</span><h3>Your rover finds its own way</h3></div>
+  <div class="lab-h"><span class="badge">LAB 5 · 30 min</span><h3>Your rover finds its own way</h3></div>
   <div class="step" id="g4-1">
     <div class="step-h"><span class="step-n">1</span><span class="step-t">Follow the right wall</span></div>
+    <p>Feel it first. The rover uses distance gain <b>4</b> and angle gain <b>2</b>. Why not 0?</p>
+    <div data-amr="wall" data-robot="rover"></div>
     <p>Two LiDAR beams, 20° apart, tell the rover how far the wall is and where it points.</p><div class="table-wrap"><table><tr><th>Maths</th><th>Python (<code>scripts/maze_solver.py</code>)</th></tr><tr><td><span style="white-space:nowrap">θ = atan2(b cos 20° − a, b sin 20°)</span></td><td><code>heading = math.atan2(</code><br><code>&nbsp; b*math.cos(GAP) - a,</code><br><code>&nbsp; b*math.sin(GAP))</code></td></tr><tr><td>d = a cos θ</td><td><code>distance = a * math.cos(heading)</code></td></tr><tr><td>ω = 4 (0.25 − d) − 2 θ</td><td><code>w = 4.0 * (WALL - distance)</code><br><code>&nbsp; &nbsp;- 2.0 * heading</code></td></tr></table></div><p><b>a</b> is the beam to the right, <b>b</b> the beam 20° in front of it.</p>
   </div>
   <div class="step" id="g4-2">
@@ -180,11 +210,54 @@ ros2 launch my_robot sim.launch.py world:=arena</code></pre></div><figure class=
     <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch my_robot sim.launch.py world:=maze</code></pre></div><div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run my_robot maze_solver.py</code></pre></div><p>One lap takes 3 to 6 minutes. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in Terminal 2 to stop the rover.</p>
   </div>
 </div>
+<h2 id="lab6"><span class="num">L6</span>Lab 6: A robot that reads signs</h2>
+<div class="lab">
+  <div class="lab-h"><span class="badge">LAB 6 · 25 min</span><h3>IntelligentBot: bigger, with a camera brain and real motor control</h3></div>
+  <div class="step" id="g6-1">
+    <div class="step-h"><span class="step-n">1</span><span class="step-t">Build it once</span></div>
+    <p>Stop the rover. Docker: start at <code>cd</code>.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal in Ubuntu</div><pre><code>sudo apt update
+sudo apt install -y ros-humble-ign-ros2-control ros-humble-ros2-control \
+  ros-humble-ros2-controllers ros-humble-twist-mux ros-humble-cv-bridge python3-pyzbar
+cd ~/rover_ws
+colcon build --symlink-install --packages-select intelligentbot_description intelligentbot_scripts
+source install/setup.bash</code></pre></div>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>Summary: 2 packages finished</pre></div>
+    <p>A yellow <em>deprecated</em> warning is fine.</p>
+  </div>
+  <div class="step" id="g6-2">
+    <div class="step-h"><span class="step-n">2</span><span class="step-t">Program the maze with signs</span></div>
+    <div data-amr="maze"></div>
+  </div>
+  <div class="step" id="g6-3">
+    <div class="step-h"><span class="step-n">3</span><span class="step-t">Now in Gazebo</span></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 1</div><pre><code>ros2 launch intelligentbot_description gazebo.launch.py world:=qr_maze</code></pre></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 2</div><pre><code>ros2 run intelligentbot_scripts maze_solver</code></pre></div>
+    <figure class="figure-card"><img src="images/intelligentbot/gazebo.png" alt="The sign on the far wall says where to go." loading="lazy"><figcaption>The sign on the far wall says where to go.</figcaption></figure>
+    <div class="out"><div class="out-h">✅ You should see</div><pre>[INFO] [maze_solver]: QR says: left
+[INFO] [maze_solver]: QR says: right
+[INFO] [maze_solver]: QR says: stop
+[INFO] [maze_solver]: Maze solved!</pre></div>
+    <div class="table-wrap"><table><tr><th>Question</th><th>Sensor</th></tr><tr><td>What does the sign say?</td><td>camera</td></tr><tr><td>Am I close enough to turn?</td><td>LiDAR</td></tr><tr><td>Have I turned 90°?</td><td>IMU</td></tr></table></div>
+  </div>
+  <div class="step" id="g6-4">
+    <div class="step-h"><span class="step-n">4</span><span class="step-t">Who may drive?</span></div>
+    <p>Run the solver again. While it drives, take over. Click this terminal and hold <kbd>k</kbd>: the robot stops and waits.</p>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3</div><pre><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=key_vel</code></pre></div>
+    <div class="mermaid">flowchart LR
+K["⌨️ you"] --> X["twist_mux<br/>highest number wins"]
+S["🧠 maze_solver"] --> X
+X --> C["wheel_controller<br/>ros2_control"] --> G["🌍 Gazebo<br/>or real motors"]
+</div>
+    <div class="table-wrap"><table><tr><th></th><th>Rover</th><th>IntelligentBot</th></tr><tr><td>Wheels are driven by</td><td>a Gazebo plugin</td><td><b>ros2_control</b></td></tr><tr><td>Works on real motors</td><td>no</td><td>yes: the same controller</td></tr></table></div>
+    <div class="cmd"><div class="cmd-h">💻 Terminal 3 (after Ctrl+C)</div><pre><code>ros2 control list_controllers</code></pre></div>
+  </div>
+</div>
 <h2 id="challenge"><span class="num">8.2</span>Workshop challenge: the rescue</h2>
 <p>Work in pairs for 40 minutes. Then show it live: 2 minutes per team.</p>
 <div class="levels"><div class="lv bronze"><b>🥉 Bronze</b><span>Design a new maze in text and let your rover solve it.</span></div><div class="lv silver"><b>🥈 Silver</b><span>Make the rover follow the <b>left</b> wall instead. Which way is faster?</span></div><div class="lv gold"><b>🥇 Gold</b><span>Add your own Blender model to the maze, and the part you designed in Lecture 7 to the rover.</span></div></div>
-<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Lecture 8 check: 4 questions</b></div><div class="kc-q" data-a="1"><p>The robot is in Gazebo, but <code>ros2 topic list</code> has no <code>/scan</code>. Where do you look first?</p><div class="kc-opts"><button>The STL files</button><button><code>config/bridge.yaml</code></button><button>Blender</button><button>The 3D printer</button></div><div class="kc-why">Gazebo topics reach ROS 2 only through the bridge.</div></div><div class="kc-q" data-a="1"><p>What does <code>use_sim_time</code> do?</p><div class="kc-opts"><button>Makes Gazebo faster</button><button>Makes ROS 2 nodes use Gazebo's clock</button><button>Records a video</button><button>Slows the robot down</button></div><div class="kc-why">If clocks differ, RViz throws sensor data away.</div></div><div class="kc-q" data-a="2"><p>Which file can hold a whole world, with lights and several models?</p><div class="kc-opts"><button>URDF</button><button>STL</button><button>SDF</button><button>YAML</button></div><div class="kc-why">URDF describes one robot. SDF describes a world.</div></div><div class="kc-q" data-a="0"><p>Your Blender model is the wrong size in Gazebo. What did you forget?</p><div class="kc-opts"><button>To apply rotation and scale</button><button>To slice it</button><button>A wheel joint</button><button>To source ROS 2</button></div><div class="kc-why">Press Ctrl+A, then Rotation & Scale, before you export.</div></div></div>
-<h2 id="fix"><span class="num">8.3</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Old robot still there, or two robots</td><td>Gazebo is still running in the background</td><td><code>pkill -f "ign gazebo"</code>, then launch again</td></tr><tr><td>Gazebo is very slow</td><td>The VM has no real graphics card</td><td>Close RViz, or add <code>gz_args:="-r -s"</code> to run without the window</td></tr><tr><td>Gazebo is black or closes at once</td><td>The VM graphics driver</td><td><code>export LIBGL_ALWAYS_SOFTWARE=1</code>, then launch again</td></tr><tr><td>The robot drives on after you quit</td><td>It keeps the last command</td><td>Press <kbd>k</kbd> in the keyboard terminal before you quit</td></tr><tr><td>New maze, but the old one appears</td><td>You saved it in the wrong folder</td><td>Run <code>make_maze.py</code> inside <code>worlds/</code></td></tr><tr><td>Red text from MoveIt about octomap</td><td>No 3D camera on the arm</td><td>Ignore it</td></tr></table></div><h2 id="gallery"><span class="num">8.4</span>Optional: meet four bigger robots</h2>
+<div class="kc" data-widget="kc"><div class="kc-head"><span class="sim-tag">✅ Knowledge check</span><b>Lecture 8 check: 6 questions</b></div><div class="kc-q" data-a="1"><p>The robot is in Gazebo, but <code>ros2 topic list</code> has no <code>/scan</code>. Where do you look first?</p><div class="kc-opts"><button>The STL files</button><button><code>config/bridge.yaml</code></button><button>Blender</button><button>The 3D printer</button></div><div class="kc-why">Gazebo topics reach ROS 2 only through the bridge.</div></div><div class="kc-q" data-a="1"><p>What does <code>use_sim_time</code> do?</p><div class="kc-opts"><button>Makes Gazebo faster</button><button>Makes ROS 2 nodes use Gazebo's clock</button><button>Records a video</button><button>Slows the robot down</button></div><div class="kc-why">If clocks differ, RViz throws sensor data away.</div></div><div class="kc-q" data-a="2"><p>Which file can hold a whole world, with lights and several models?</p><div class="kc-opts"><button>URDF</button><button>STL</button><button>SDF</button><button>YAML</button></div><div class="kc-why">URDF describes one robot. SDF describes a world.</div></div><div class="kc-q" data-a="0"><p>Your Blender model is the wrong size in Gazebo. What did you forget?</p><div class="kc-opts"><button>To apply rotation and scale</button><button>To slice it</button><button>A wheel joint</button><button>To source ROS 2</button></div><div class="kc-why">Press Ctrl+A, then Rotation & Scale, before you export.</div></div><div class="kc-q" data-a="1"><p>Left wheel −5, right wheel +5. The rover…</p><div class="kc-opts"><button>drives backwards</button><button>turns left on the spot</button><button>turns right on the spot</button></div><div class="kc-why">The right side goes forward, so it turns left.</div></div><div class="kc-q" data-a="1"><p>Why does the IMU decide when a turn is over, not a timer?</p><div class="kc-opts"><button>It is faster</button><button>Wheels slip, and a timer can't know</button><button>Timers are not allowed</button></div><div class="kc-why">Measure, don't guess.</div></div></div>
+<h2 id="fix"><span class="num">8.3</span>When things go wrong</h2><div class="table-wrap"><table class="fix"><tr><th>You see…</th><th>Why</th><th>Fix</th></tr><tr><td>Old robot still there, or two robots</td><td>Gazebo is still running in the background</td><td><code>pkill -f "ign gazebo"</code>, then launch again</td></tr><tr><td>Gazebo is very slow</td><td>The VM has no real graphics card</td><td>Close RViz, or add <code>gz_args:="-r -s"</code> to run without the window</td></tr><tr><td>Gazebo is black or closes at once</td><td>The VM graphics driver</td><td><code>export LIBGL_ALWAYS_SOFTWARE=1</code>, then launch again</td></tr><tr><td>The robot drives on after you quit</td><td>It keeps the last command</td><td>Press <kbd>k</kbd> in the keyboard terminal before you quit</td></tr><tr><td>New maze, but the old one appears</td><td>You saved it in the wrong folder</td><td>Run <code>make_maze.py</code> inside <code>worlds/</code></td></tr><tr><td>The topic <code>/imu</code> is missing</td><td>One of its three parts is missing</td><td>Check the sensor, the world plugin and the bridge</td></tr><tr><td>Red text from MoveIt about octomap</td><td>No 3D camera on the arm</td><td>Ignore it</td></tr></table></div><h2 id="gallery"><span class="num">8.4</span>Optional: meet four bigger robots</h2>
 <div class="lab">
   <div class="lab-h"><span class="badge">OPTIONAL · 35 min</span><h3>Run one at a time: stop the last one first</h3></div>
   <div class="step" id="g5-0">
@@ -212,8 +285,9 @@ source install/setup.bash</code></pre></div>
   </div>
 </div>
 
-<div class="box note"><div class="box-title">📚 Sources</div><p>The gallery robots come from the <i>Robotics Challenge</i> by John Vial, adapted for Gazebo Fortress. See <code>gazebo_lab/src/robot_gallery/README.md</code> for credits and licences.</p></div>
+<div class="box note"><div class="box-title">📚 Sources</div><p>The gallery robots come from the <i>Robotics Challenge</i> by John Vial, adapted for Gazebo Fortress. See <code style="overflow-wrap:anywhere">gazebo_lab/src/robot_gallery/README.md</code> for credits and licences.</p></div>
 
+<div class="box tip"><div class="box-title">🚀 Go on with IntelligentBot</div><p>More detail in AMR-Mastery: <a href="AMR08-gazebo.html">driving</a>, <a href="AMR09-sensors.html">sensors</a>, <a href="AMR10-maze.html">build your own sign maze</a>.</p></div>
 
 <div class="footer-nav">
   <a href="L07-robot-design.html">← Lecture 7: Design Your Robot</a>
@@ -223,6 +297,7 @@ source install/setup.bash</code></pre></div>
 </div>
 <script src="lab.js"></script>
 <script src="widgets.js"></script>
+<script src="amr.js"></script>
 <script src="enhance.js"></script>
 <script src="annotate.js" defer></script>
 </body>

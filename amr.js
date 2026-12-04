@@ -1,6 +1,7 @@
 /* ============================================================
-   amr.js: simulators and games for the AMR-Mastery sessions.
-   Put <div data-amr="name"></div> in a page.
+   amr.js: simulators and games for AMR-Mastery and Lectures 7 and 8.
+   Put <div data-amr="name"></div> in a page. They show IntelligentBot;
+   data-robot="rover" (calc, stance, print, urdf, diff, wall) shows the Rover.
      sessions  the row of session numbers, with your progress
      term      a safe Linux terminal with missions
      calc      motor, speed and battery calculator
@@ -86,6 +87,7 @@
     (function f(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (seen) fn(dt); requestAnimationFrame(f); })(0);
   }
   var A = {};
+  function rover(root) { return root.getAttribute('data-robot') === 'rover'; }
 
   /* ------------------------------------------------ session row */
   var SESSIONS = [['01-setup', 'Set up and Linux'], ['02-ros-topics', 'Nodes and topics'], ['03-ros-services', 'Parameters and services'],
@@ -172,19 +174,21 @@
   /* ------------------------------------------------ calculator */
   A.calc = function (root) {
     var body = shell(root, 'Will it move?', 'Change a number. Red means: choose another motor, wheel or battery.');
-    var o = { m: 3.4, deg: 5, d: 68, rpm: 200, tq: 0.5, ah: 3.3, w: 54 };
+    var small = rover(root), volt = small ? 7.4 : 11.1;
+    var o = small ? { m: 1.1, deg: 5, d: 66, rpm: 200, tq: 0.08, ah: 2.2, w: 12 } : { m: 3.4, deg: 5, d: 68, rpm: 200, tq: 0.5, ah: 3.3, w: 54 };
     var R = reads([['t', 'Torque each wheel needs'], ['v', 'Top speed'], ['i', 'Battery current'], ['b', 'Driving time']]);
     function upd() {
-      var r = o.d / 2000, need = o.m * 9.81 * (Math.sin(o.deg * Math.PI / 180) + 0.05) * r / 2 + o.m * 0.5 * r / 2, v = o.rpm / 60 * Math.PI * o.d / 1000, i = o.w / 11.1;
-      R.put('t', need.toFixed(2) + ' N·m', need * 2 < o.tq); R.put('v', v.toFixed(2) + ' m/s', v >= 0.5); R.put('i', i.toFixed(1) + ' A'); R.put('b', Math.round(o.ah * .8 / i * 60) + ' min', o.ah * .8 / i > .5);
+      var r = o.d / 2000, need = o.m * 9.81 * (Math.sin(o.deg * Math.PI / 180) + 0.05) * r / 2 + o.m * 0.5 * r / 2, v = o.rpm / 60 * Math.PI * o.d / 1000, i = o.w / volt;
+      R.put('t', need.toFixed(small ? 3 : 2) + ' N·m', need * 2 < o.tq); R.put('v', v.toFixed(2) + ' m/s', v >= 0.5); R.put('i', i.toFixed(1) + ' A'); R.put('b', Math.round(o.ah * .8 / i * 60) + ' min', o.ah * .8 / i > .5);
     }
-    [['m', 'Robot + load', 1, 15, .1, ' kg'], ['deg', 'Steepest ramp', 0, 20, 1, '°'], ['d', 'Wheel diameter', 40, 150, 1, ' mm'], ['rpm', 'Motor speed', 30, 500, 10, ' RPM'],
-      ['tq', 'Motor torque (datasheet)', .05, 3, .05, ' N·m'], ['ah', 'Battery', 1, 10, .1, ' Ah'], ['w', 'Power used', 10, 150, 1, ' W']].forEach(function (s) { body.appendChild(slider(o, s[0], s[1], s[2], s[3], s[4], s[5], upd)); });
+    [['m', 'Robot + load', .5, 15, .1, ' kg'], ['deg', 'Steepest ramp', 0, 20, 1, '°'], ['d', 'Wheel diameter', 40, 150, 1, ' mm'], ['rpm', 'Motor speed', 30, 500, 10, ' RPM'],
+      ['tq', 'Motor torque (datasheet)', small ? .02 : .05, small ? .5 : 3, small ? .01 : .05, ' N·m'], ['ah', 'Battery', 1, 10, .1, ' Ah'], ['w', 'Power used', 5, 150, 1, ' W']].forEach(function (s) { body.appendChild(slider(o, s[0], s[1], s[2], s[3], s[4], s[5], upd)); });
     body.appendChild(R); upd();
   };
 
   /* ------------------------------------------------ stance */
   A.stance = function (root) {
+    if (rover(root)) return lean(root);
     var body = shell(root, 'Do the wheels touch the floor?', 'The motor shaft and the castors decide if the robot can drive. Find a setting where all of them touch.');
     var o = { r: 30, a: 21.5, c: 12.5 }, c = canvas(620, 210, 'Side view of the robot'), msg = h('p', { class: 'amr-goal' });
     function upd() {
@@ -201,12 +205,33 @@
     body.appendChild(slider(o, 'r', 'Wheel radius', 25, 50, .5, ' mm', upd)); body.appendChild(slider(o, 'a', 'Motor shaft above the chassis floor', 10, 35, .5, ' mm', upd)); body.appendChild(slider(o, 'c', 'Castor height', 5, 25, .5, ' mm', upd)); upd();
   };
 
+  /* the Rover has one caster at the back: a wrong one does not lift a wheel, it tilts the robot */
+  function lean(root) {
+    var body = shell(root, 'How high must the caster be?', 'The Rover stands on two wheels and one caster. Make it level, so the LiDAR looks straight ahead.');
+    var o = { r: 33, a: 20, c: 8 }, c = canvas(620, 230, 'Rover from the side'), msg = h('p', { class: 'amr-goal' });
+    function upd() {
+      var g = c.g, k = colours(), s = 2.3, ground = 205, X = 330, d = o.a + o.c - o.r, t = Math.atan(d / 100), up = o.r + 40 - o.a + 17; c.clear();
+      line(g, [[20, ground], [600, ground]], k.muted, 2);
+      g.save(); g.translate(X, ground - o.r * s); g.rotate(t);
+      g.fillStyle = k.blue; g.globalAlpha = .3; g.fillRect(-120 * s, (o.a - 40) * s, 160 * s, 40 * s); g.globalAlpha = 1; g.strokeStyle = k.blue; g.strokeRect(-120 * s, (o.a - 40) * s, 160 * s, 40 * s);
+      g.fillStyle = k.purple; g.fillRect(-70 * s, (o.a - 72) * s, 60 * s, 30 * s); line(g, [[-10 * s, (o.a - 57) * s], [300, (o.a - 57) * s]], k.red, 2, [6, 5]);
+      g.fillStyle = k.gold; g.fillRect(-100 * s - 8, o.a * s, 16, Math.max(0, o.c - 8) * s); g.beginPath(); g.arc(-100 * s, (o.a + o.c - 5) * s, 5 * s, 0, 7); g.fill();
+      g.restore();
+      g.fillStyle = k.text; g.globalAlpha = .8; g.beginPath(); g.arc(X, ground - o.r * s, o.r * s, 0, 7); g.fill(); g.globalAlpha = 1;
+      var deg = Math.abs(t * 180 / Math.PI).toFixed(1);
+      msg.textContent = Math.abs(d) <= .5 ? '✅ Level. Caster = wheel radius − shaft height = ' + (o.r - o.a).toFixed(1) + ' mm.' : d > 0 ? '❌ Nose down ' + deg + '°. The LiDAR sees the floor after ' + (up / Math.tan(t) / 1000).toFixed(1) + ' m and thinks it is a wall.' : '❌ Nose up ' + deg + '°. The LiDAR looks over low obstacles.';
+    }
+    body.appendChild(c); body.appendChild(msg);
+    body.appendChild(slider(o, 'r', 'Wheel radius', 25, 45, .5, ' mm', upd)); body.appendChild(slider(o, 'a', 'Motor shaft above the chassis floor', 10, 30, .5, ' mm', upd)); body.appendChild(slider(o, 'c', 'Caster height', 5, 30, .5, ' mm', upd)); upd();
+  }
+
   /* ------------------------------------------------ printing */
   A.print = function (root) {
-    var body = shell(root, 'Print time and weight', 'An estimate for the chassis. It starts from a real slicer result: 301 g and 26 hours.');
-    var o = { l: .2, i: 20, w: 2, s: 60 }, R = reads([['g', 'Plastic'], ['t', 'Time'], ['c', 'Cost at £18/kg'], ['q', 'Good for']]);
+    var body = shell(root, 'Print time and weight', 'An estimate for the chassis. It starts from a real slicer result: ' + (rover(root) ? '102 g and 8 hours.' : '301 g and 26 hours.'));
+    var b = rover(root) ? { g: 102, t: 8.2, l: .28, w: 3 } : { g: 301, t: 26, l: .2, w: 2 };
+    var o = { l: b.l, i: 20, w: b.w, s: 60 }, R = reads([['g', 'Plastic'], ['t', 'Time'], ['c', 'Cost at £18/kg'], ['q', 'Good for']]);
     function upd() {
-      var g = 301 * (.62 * o.w / 2 + .25 + .13 * o.i / 20), t = 26 * (g / 301) * (.2 / o.l) * (.35 + .65 * 60 / o.s);
+      var g = b.g * (.62 * o.w / b.w + .25 + .13 * o.i / 20), t = b.t * (g / b.g) * (b.l / o.l) * (.35 + .65 * 60 / o.s);
       R.put('g', Math.round(g) + ' g'); R.put('t', t.toFixed(0) + ' h'); R.put('c', '£' + (g * .018).toFixed(2));
       R.put('q', o.w < 2 || o.i < 10 ? 'looking at, not driving' : o.l < .16 ? 'smooth parts' : o.i > 50 ? 'more than you need' : 'a robot chassis');
     }
@@ -215,12 +240,13 @@
 
   /* ------------------------------------------------ URDF joint */
   A.urdf = function (root) {
-    var body = shell(root, 'Move a joint, read its XML', 'The base frame is in the middle of the chassis floor. Put the LiDAR in the dashed circle, facing forwards.');
-    var o = { x: -.06, y: .04, z: .05, yaw: 90 }, T = { x: .028, y: 0, z: .112 }, c = canvas(640, 250, 'Robot from above and from the side'), pre = h('pre', { class: 'amr-term' }), msg = h('p', { class: 'amr-goal' });
+    var body = shell(root, 'Move a joint, read its XML', (rover(root) ? 'The base frame is on the wheel axle.' : 'The base frame is in the middle of the chassis floor.') + ' Put the LiDAR in the dashed circle, facing forwards.');
+    var small = rover(root), B = small ? { x: -.12, l: .16, w: .11, z: -.02, h: .04 } : { x: -.115, l: .23, w: .21, z: 0, h: .1 };
+    var o = { x: small ? .02 : -.06, y: .04, z: small ? .08 : .05, yaw: 90 }, T = small ? { x: -.04, y: 0, z: .038 } : { x: .028, y: 0, z: .112 }, c = canvas(640, 250, 'Robot from above and from the side'), pre = h('pre', { class: 'amr-term' }), msg = h('p', { class: 'amr-goal' });
     function upd() {
       var g = c.g, k = colours(), s = 800, X = 160, Y = 125, X2 = 480, Y2 = 200, a = o.yaw * Math.PI / 180; c.clear();
       text(g, 'From above', 12, 20, k.muted); text(g, 'From the side', 330, 20, k.muted);
-      g.strokeStyle = k.blue; g.lineWidth = 2; g.strokeRect(X - .115 * s, Y - .105 * s, .23 * s, .21 * s); g.strokeRect(X2 - .115 * s, Y2 - .1 * s, .23 * s, .1 * s);
+      g.strokeStyle = k.blue; g.lineWidth = 2; g.strokeRect(X + B.x * s, Y - B.w / 2 * s, B.l * s, B.w * s); g.strokeRect(X2 + B.x * s, Y2 - (B.z + B.h) * s, B.l * s, B.h * s);
       [[X, Y, 'y'], [X2, Y2, 'z']].forEach(function (p) { line(g, [[p[0], p[1]], [p[0] + 34, p[1]]], '#e5484d', 3); line(g, [[p[0], p[1]], [p[0], p[1] - 34]], p[2] === 'y' ? '#30a46c' : '#3e63dd', 3); text(g, 'x', p[0] + 37, p[1] + 4, k.muted, 11); text(g, p[2], p[0] - 3, p[1] - 38, k.muted, 11); });
       g.setLineDash([4, 4]); g.strokeStyle = k.gold; g.beginPath(); g.arc(X + T.x * s, Y - T.y * s, 30, 0, 7); g.stroke(); g.strokeRect(X2 + T.x * s - 28, Y2 - T.z * s - 14, 56, 28); g.setLineDash([]);
       g.fillStyle = k.purple; g.globalAlpha = .75; g.beginPath(); g.arc(X + o.x * s, Y - o.y * s, 26, 0, 7); g.fill(); g.fillRect(X2 + o.x * s - 26, Y2 - o.z * s - 12, 52, 24); g.globalAlpha = 1;
@@ -242,8 +268,9 @@
     function set(l, r) { return function () { sl.set(l); sr.set(r); }; }
     body.appendChild(c); body.appendChild(sl); body.appendChild(sr);
     body.appendChild(row([btn('Straight', set(8, 8)), btn('On the spot', set(-5, 5)), btn('Circle', set(5, 10)), btn('Stop', set(0, 0), true), btn('↺ Reset', function () { p = { x: 320, y: 150, t: 0 }; trail = []; }, true)])); body.appendChild(R);
+    var rad = rover(root) ? .033 : .034, base = rover(root) ? .138 : .18;
     loop(root, function (dt) {
-      var v = .034 * (o.r + o.l) / 2, w = .034 * (o.r - o.l) / .18, k = colours(), g = c.g;
+      var v = rad * (o.r + o.l) / 2, w = rad * (o.r - o.l) / base, k = colours(), g = c.g;
       p.t += w * dt; p.x += v * Math.cos(p.t) * dt * 200; p.y -= v * Math.sin(p.t) * dt * 200; p.x = (p.x + 640) % 640; p.y = (p.y + 280) % 280;
       trail.push([p.x, p.y]); if (trail.length > 900) trail.shift();
       c.clear(); g.fillStyle = k.green; trail.forEach(function (q) { g.fillRect(q[0] - 1, q[1] - 1, 2, 2); }); robot(g, p.x, p.y, p.t, 40);
@@ -263,8 +290,8 @@
       var w = clamp(o.d * e + o.a * wrap(slope - p.t), -2, 2); p.t += w * dt; p.x += .4 * Math.cos(p.t) * dt; p.y += .4 * Math.sin(p.t) * dt;
       if (p.x > .9) worst = Math.max(worst, Math.abs(e)); trail.push([p.x * S, 235 - p.y * S]);
       if (p.x > 6.3 || p.x < 0 || p.y > top(p.x) || p.y < -.1) { var keep = worst; reset(); worst = keep * 0; }
-      c.clear(); var wl = [], tl = []; for (var x = 0; x <= 6.4; x += .05) { wl.push([x * S, 235 - top(x) * S]); tl.push([x * S, 235 - (top(x) - .45) * S]); }
-      line(g, wl, k.text, 6); line(g, tl, k.gold, 2, [6, 6]); if (trail.length > 1) line(g, trail, k.green, 2); robot(g, p.x * S, 235 - p.y * S, p.t, 24);
+      c.clear(); g.save(); if (rover(root)) { g.translate(0, 240); g.scale(1, -1); } var wl = [], tl = []; for (var x = 0; x <= 6.4; x += .05) { wl.push([x * S, 235 - top(x) * S]); tl.push([x * S, 235 - (top(x) - .45) * S]); }
+      line(g, wl, k.text, 6); line(g, tl, k.gold, 2, [6, 6]); if (trail.length > 1) line(g, trail, k.green, 2); robot(g, p.x * S, 235 - p.y * S, p.t, 24); g.restore();
       R.put('e', d.toFixed(2) + ' m', Math.abs(e) < .08); R.put('m', (worst * 100).toFixed(0) + ' cm', worst < .12);
     });
   };
