@@ -1,0 +1,72 @@
+# Mobile Robot URDF Maker (https://github.com/ali-pahlevani/Mobile_Robot_URDF_Maker)
+# for Lecture 7. ROS 2 Humble + Gazebo Harmonic.
+#
+# This is a SEPARATE image from the main lab (Dockerfile): the URDF Maker needs
+# Gazebo Harmonic, and installing Harmonic removes the Fortress packages
+# (ros-humble-ros-gz) that Lecture 8 and AMR-Mastery use.
+#
+# docker compose up -d --build urdf_maker    then open http://localhost:6081
+
+FROM thinkautonomous/ros2-humble-ubuntu-desktop-vnc:latest
+
+# The first three steps are identical to Dockerfile, so Docker reuses them.
+RUN printf 'Acquire::Retries "8";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::http::Pipeline-Depth "0";\n' > /etc/apt/apt.conf.d/80-retries
+
+ARG ROS_APT_SOURCE_VERSION=1.3.0
+RUN rm -f /etc/apt/sources.list.d/ros2.list /usr/share/keyrings/ros-archive-keyring.gpg \
+ && curl -fsSL --retry 5 -o /tmp/ros2-apt-source.deb \
+    "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.jammy_all.deb" \
+ && dpkg -i /tmp/ros2-apt-source.deb \
+ && rm /tmp/ros2-apt-source.deb
+
+RUN apt-get update \
+ && apt-get install -y --only-upgrade $(dpkg-query -W -f='${Package} ' 'ros-humble-*')
+
+# Gazebo Harmonic, from the Gazebo (OSRF) package server
+RUN curl -fsSL --retry 5 https://packages.osrfoundation.org/gazebo.gpg \
+      -o /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg \
+ && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] http://packages.osrfoundation.org/gazebo/ubuntu-stable jammy main" \
+      > /etc/apt/sources.list.d/gazebo-stable.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends gz-harmonic ros-humble-ros-gzharmonic
+
+# The wizard (PyQt5 + OpenGL), and the ROS tools it uses
+RUN apt-get install -y --no-install-recommends \
+      python3-pyqt5 python3-pyqt5.qtopengl python3-opengl python3-ruamel.yaml \
+      python3-rosdep python3-colcon-common-extensions git \
+      ros-humble-ros2-control ros-humble-ros2-controllers \
+      ros-humble-xacro ros-humble-joint-state-publisher-gui \
+      ros-humble-teleop-twist-keyboard liburdfdom-tools
+
+# The URDF Maker, pinned to one commit so every student gets the same version
+ARG URDF_MAKER_COMMIT=f9c0a01305709d28abc5e933e987e55d6dfd0ae1
+RUN mkdir -p /urdf_maker_ws && cd /urdf_maker_ws \
+ && git init -q \
+ && git remote add origin https://github.com/ali-pahlevani/Mobile_Robot_URDF_Maker.git \
+ && git fetch -q --depth 1 origin ${URDF_MAKER_COMMIT} \
+ && git checkout -q FETCH_HEAD
+
+# Its remaining dependencies, then build it. Humble keeps the vendored
+# gz_ros2_control, which must be built against Harmonic, not Fortress.
+# rosdep must NOT install the Fortress packages (ros-humble-ros-gz-*,
+# libignition-*): they would replace Harmonic. The skipped keys are already
+# provided by gz-harmonic and ros-humble-ros-gzharmonic above.
+ENV GZ_VERSION=harmonic
+RUN cd /urdf_maker_ws \
+ && (rosdep init 2>/dev/null || true) \
+ && rosdep update --rosdistro humble \
+ && rosdep install --from-paths src --ignore-src -y --rosdistro humble \
+      --skip-keys "ros_gz_sim ros_gz_bridge ros_gz_image gz-sim8 gz-plugin2 ament_python python3-pyqt5.qtopengl"
+RUN cd /urdf_maker_ws \
+ && . /opt/ros/humble/setup.sh \
+ && colcon build --symlink-install \
+      --packages-skip gz_ros2_control_demos ign_ros2_control_demos gz_ros2_control_tests \
+ && chown -R 1000:1000 /urdf_maker_ws
+# (uid 1000 is the desktop user "ubuntu": the wizard writes its files into this workspace)
+
+# Every new terminal is ready to use
+RUN printf '\nsource /opt/ros/humble/setup.bash\nsource /urdf_maker_ws/install/setup.bash\n[ -f /gazebo_ws/install/setup.bash ] && source /gazebo_ws/install/setup.bash\n' >> /etc/bash.bashrc
+# No screensaver (it would lock the desktop)
+RUN rm -f /usr/bin/mate-screensaver
+
+WORKDIR /urdf_maker_ws

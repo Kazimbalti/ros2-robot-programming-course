@@ -9,3 +9,19 @@ services:
     security_opt: ["seccomp=unconfined"]
     volumes:
       - ./src:/gazebo_ws/src      # edit these files on your own computer
+
+  # Lecture 7: Mobile Robot URDF Maker (Gazebo Harmonic). Started only when asked:
+  # docker compose up -d --build urdf_maker    then open http://localhost:6081
+  urdf_maker:
+    build:
+      context: .
+      dockerfile: Dockerfile.urdfmaker
+    image: ros2-urdf-maker
+    container_name: urdf_maker
+    profiles: ["urdf_maker"]
+    ports: ["6081:80"]
+    shm_size: 1g
+    security_opt: ["seccomp=unconfined"]
+    volumes:
+      - ./src:/gazebo_ws/src                  # the same files as the main lab
+      - ./urdf_maker_out:/urdf_maker_out      # copy your generated robot here
